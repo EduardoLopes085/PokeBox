@@ -149,3 +149,16 @@ vite.config.ts.timestamp-*
 .DS_Store
 
 .vercel
+
+# Codex / skills
+.agents/
+.codex/
+.codesight/
+security_best_practices_report.md
+context.md/
+
+# Project-local Codex skills
+.agents/
+/.github/skills/
+/.github/agents/impeccable-*.agent.md
+/.github/hooks/impeccable.json
