@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRightLeft, UserRound } from "lucide-react";
+import { ArrowDownLeft, ArrowRightLeft, ArrowUpRight, ShieldCheck, UserRound } from "lucide-react";
 import { acceptTrade, cancelTrade, rejectTrade } from "../../api/trades";
 import { useAcao } from "../../hooks/useAcao";
 import { useConfirmacao } from "../../hooks/useConfirmacao";
@@ -11,6 +11,8 @@ import {
   formatarData,
   proximoPassoTroca,
 } from "../../utils/rotulos";
+import TradeEmblem from "../TradeSafetyDialog/TradeEmblem";
+import dialog from "../TradeSafetyDialog/TradeSafetyDialog.module.css";
 import Aviso from "../Aviso/Aviso";
 import LadoNegociacao from "../LadoNegociacao/LadoNegociacao";
 import s from "../../styles/cartaoNegociacao.module.css";
@@ -36,7 +38,15 @@ export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou }) {
   async function confirmarRecebimento() {
     const confirmou = await pedir({
       titulo: "Confirmar que recebeu as cartas?",
-      mensagem: `Você dá: ${descreverCartas(dou)}. Você recebe: ${descreverCartas(recebo)}. Quando você e @${parceiro.username} confirmarem, as cartas mudam de dono e não dá para desfazer.`,
+      className: dialog.dialog,
+      ilustracao: <TradeEmblem><ArrowRightLeft /></TradeEmblem>,
+      children: (
+        <ul className={dialog.tips}>
+          <li><ArrowUpRight aria-hidden="true" /><span>Você dá <strong>{descreverCartas(dou)}</strong></span></li>
+          <li><ArrowDownLeft aria-hidden="true" /><span>Você recebe <strong>{descreverCartas(recebo)}</strong></span></li>
+        </ul>
+      ),
+      mensagem: `Quando você e @${parceiro.username} confirmarem, as cartas mudam de dono e não dá para desfazer.`,
       textoConfirmar: "Confirmar recebimento",
       textoCancelar: "Voltar",
     });
@@ -90,6 +100,16 @@ export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou }) {
       </div>
 
       <Aviso erro={acao.erro} />
+
+      {podeConfirmar && (
+        <aside className={s.seguranca}>
+          <ShieldCheck size={22} aria-hidden="true" />
+          <div>
+            <strong>Antes de confirmar</strong>
+            <p>Marque a troca em local público, em horário movimentado. Confira as cartas antes de confirmar o recebimento.</p>
+          </div>
+        </aside>
+      )}
 
       <footer className={s.rodape}>
         <p className={`${s.contexto} ${s.proximoPasso}`}>

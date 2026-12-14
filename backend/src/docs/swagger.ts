@@ -2213,10 +2213,19 @@ export const swaggerSpec = {
       },
       CreateOfferRequest: {
         type: "object",
-        required: ["quantity", "items"],
+        required: ["quantity", "items", "safetyAcceptance"],
         additionalProperties: false,
         properties: {
           quantity: { type: "integer", minimum: 1, example: 1 },
+          safetyAcceptance: {
+            type: "object",
+            required: ["confirmed", "version"],
+            additionalProperties: false,
+            properties: {
+              confirmed: { type: "boolean", enum: [true] },
+              version: { type: "integer", enum: [1] },
+            },
+          },
           message: { type: "string", maxLength: 500, example: "Troco meu Mew holo pelo seu Charizard?" },
           items: {
             type: "array",

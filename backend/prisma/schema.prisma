@@ -8,6 +8,7 @@ datasource db {
 }
 
 model User {
+  safetyAcceptances SafetyAcceptance[]
   id            String        @id @default(uuid())
   username      String        @unique
   name          String
@@ -128,6 +129,7 @@ model Listing {
 }
 
 model Offer {
+  safetyAcceptances SafetyAcceptance[]
   id           String             @id @default(uuid())
   listingId    String
   proposerId   String
@@ -146,6 +148,24 @@ model Offer {
 
   @@index([listingId])
   @@index([proposerId])
+}
+
+enum SafetyContext {
+  PROPOSAL
+  CHAT
+}
+
+model SafetyAcceptance {
+  offerId    String
+  userId     String
+  context    SafetyContext
+  version    Int
+  acceptedAt DateTime      @default(now())
+  offer      Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([offerId, userId, context, version])
+  @@index([userId, acceptedAt])
 }
 
 model OfferItem {

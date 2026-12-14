@@ -1,8 +1,10 @@
-import { useEffect, useId, useRef } from "react";
+import { useLayoutEffect, useId, useRef } from "react";
 import styles from "./ConfirmModal.module.css";
 
 export default function ConfirmModal({
   aberto,
+  className = "",
+  ilustracao,
   titulo,
   mensagem,
   textoConfirmar = "Confirmar",
@@ -10,23 +12,30 @@ export default function ConfirmModal({
   perigo = false,
   ocupado = false,
   confirmarDesativado = false,
+  focarTitulo = false,
   onConfirmar,
   onCancelar,
   children,
 }) {
   const ref = useRef(null);
+  const tituloRef = useRef(null);
   const cancelarRef = useRef(null);
   const idTitulo = useId();
   const idMensagem = useId();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!aberto) return;
     const dialog = ref.current;
-    if (aberto && !dialog.open) {
-      dialog.showModal();
-      cancelarRef.current?.focus();
+    dialog.showModal();
+    if (focarTitulo) {
+      tituloRef.current.focus({ preventScroll: true });
+      dialog.scrollTop = 0;
+    } else {
+      cancelarRef.current.focus();
     }
-    if (!aberto && dialog.open) dialog.close();
-  }, [aberto]);
+    // Fechar antes da desmontagem permite ao navegador devolver o foco ao acionador.
+    return () => dialog.close();
+  }, [aberto, focarTitulo]);
 
   function cancelarPeloTeclado(evento) {
     evento.preventDefault();
@@ -36,12 +45,13 @@ export default function ConfirmModal({
   return (
     <dialog
       ref={ref}
-      className={styles.modal}
+      className={`${styles.modal} ${className}`}
       aria-labelledby={idTitulo}
       aria-describedby={mensagem ? idMensagem : undefined}
       onCancel={cancelarPeloTeclado}
     >
-      <h2 id={idTitulo} className={styles.titulo}>
+      {ilustracao}
+      <h2 ref={tituloRef} tabIndex={focarTitulo ? -1 : undefined} id={idTitulo} className={styles.titulo}>
         {titulo}
       </h2>
       {mensagem && (

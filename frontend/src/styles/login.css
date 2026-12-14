@@ -1,128 +1,26 @@
-/* ==========================================================================
-   1. VARIÁVEIS
-   ========================================================================== */
 .login-page {
-  --shade: rgb(5 8 30 / 0.38);
-
-  /* Superfícies derivadas */
-  --input-bg: rgb(255 255 255 / 0.06);
-  --focus-ring: color-mix(in srgb, var(--acento) 30%, transparent);
-  --brand-glow: color-mix(in srgb, var(--acento) 35%, transparent);
-
-  /* Raios */
-  --radius-sm: 12px;
-  --radius-lg: 22px;
-
-  /* Sombras */
-  --shadow-card: 0 20px 60px rgb(0 0 0 / 0.35);
-  --shadow-button: 0 8px 20px var(--brand-glow);
-
-  /* Tipografia */
-  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-
-  /* Transições */
-  --transition-fast: 0.15s;
-  --transition-base: 0.2s;
-  --transition-slow: 0.8s;
-
-  /* Camadas */
-  --z-bg: 0;
-  --z-content: 1;
-}
-
-
-/* ==========================================================================
-   2. BASE E LAYOUT DA PÁGINA
-   Responsabilidade: posicionar o conteúdo e definir o contexto tipográfico.
-   ========================================================================== */
-.login-page {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-bg);
-
   display: grid;
   place-items: center;
-  overflow: auto;
-  box-sizing: border-box;
-  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
-
-  font-family: var(--font-family);
+  min-height: 100dvh;
+  padding: var(--esp-24) var(--esp-16);
   color: var(--texto);
-  text-align: left;
-  letter-spacing: normal;
-  background: linear-gradient(
-    160deg,
-    var(--auth-fundo-inicio),
-    var(--auth-fundo-fim)
-  );
 }
 
-.login-page *,
-.login-page *::before,
-.login-page *::after {
-  box-sizing: border-box;
-}
-
-
-/* ==========================================================================
-   3. BACKGROUND
-   Responsabilidade: apenas a camada visual de fundo.
-   ========================================================================== */
-.login-page .bg {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-bg);
-  background: var(--auth-fundo-inicio) url("/assets/fundo.webp") center / cover
-    no-repeat;
-}
-
-.login-page .bg video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity var(--transition-slow);
-}
-
-.login-page .bg video.on {
-  opacity: 1;
-}
-
-.login-page .bg .shade {
-  position: absolute;
-  inset: 0;
-  background: var(--shade);
-}
-
-
-/* ==========================================================================
-   4. CARD
-   Responsabilidade: o container visual do formulário.
-   ========================================================================== */
 .login-page .card {
-  position: relative;
-  z-index: var(--z-content);
-  width: min(600px, 92vw);
-  padding: 32px 28px;
-
-  background: var(--fundo);
+  width: min(100%, 480px);
+  min-width: 0;
+  padding: clamp(var(--esp-16), 5vw, var(--esp-32));
+  background: var(--superficie);
   border: 1px solid var(--borda-suave);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  border-radius: var(--raio-painel);
 }
 
-
-/* ==========================================================================
-   5. LOGO E SUBTÍTULO
-   ========================================================================== */
 .login-page .logo {
   display: flex;
   align-items: center;
   gap: 14px;
 
-  font-family: var(--fonte-titulo, var(--font-family));
+  font-family: var(--fonte-titulo);
   font-size: clamp(32px, 4vw, 44px);
   font-weight: 800;
   line-height: 1;
@@ -169,18 +67,18 @@
 
   font-size: 16px; /* 16px evita zoom automático no iOS */
   color: var(--texto);
-  background: var(--input-bg);
+  background: var(--fundo);
   border: 1px solid var(--borda-suave);
-  border-radius: var(--radius-sm);
+  border-radius: var(--raio-botao);
   outline: none;
   transition:
-    border-color var(--transition-base),
-    box-shadow var(--transition-base);
+    border-color var(--tempo-medio),
+    box-shadow var(--tempo-medio);
 }
 
 .login-page input:focus {
   border-color: var(--acento);
-  box-shadow: 0 0 0 3px var(--focus-ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 30%, transparent);
 }
 
 .login-page input[aria-invalid="true"] {
@@ -210,12 +108,11 @@
   color: var(--acento-texto);
   background: linear-gradient(135deg, var(--acento), var(--acento-hover));
   border: 0;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-button);
+  border-radius: var(--raio-botao);
   cursor: pointer;
   transition:
-    transform var(--transition-fast),
-    opacity var(--transition-base);
+    transform var(--tempo-rapido),
+    opacity var(--tempo-medio);
 }
 
 .login-page .go:hover {
@@ -295,11 +192,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-page .bg video {
-    display: none;
-  }
-
-  .login-page * {
-    transition-duration: 0.01ms !important;
-  }
+  .login-page .go:hover { transform: none; }
 }

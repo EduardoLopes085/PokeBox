@@ -16,7 +16,7 @@ const newestFirst = [{ createdAt: 'desc' }, { id: 'asc' }] as const;
 export class PrismaOfferRepository implements OfferRepository {
   constructor(private readonly db: Db) {}
 
-  async create({ items, ...data }: NewOffer, db: Db = this.db): Promise<OfferWithDetails> {
+  async create({ items, safetyVersion, ...data }: NewOffer, db: Db = this.db): Promise<OfferWithDetails> {
     const copies = await db.collectionItem.findMany({
       where: { id: { in: items.map((item) => item.collectionItemId) } },
       select: { id: true, cardId: true, condition: true, finish: true, firstEdition: true },
@@ -26,6 +26,9 @@ export class PrismaOfferRepository implements OfferRepository {
     return db.offer.create({
       data: {
         ...data,
+        safetyAcceptances: {
+          create: { userId: data.proposerId, context: 'PROPOSAL', version: safetyVersion },
+        },
         items: {
           create: items.map(({ collectionItemId, quantity }) => {
             const copy = byId.get(collectionItemId);
