@@ -1,5 +1,4 @@
 import { Link, useLocation } from "react-router-dom";
-import BackgroundVideo from "../components/ui/backGroundVideo";
 import Logo from "../components/Logo/Logo";
 import "../styles/login.css";
 
@@ -14,7 +13,6 @@ export default function AuthLayout({
 
   return (
     <div className="login-page">
-      <BackgroundVideo />
       <main className="card">
         <div className="logo">
           <Logo variante="simbolo" tamanho={80} decorativa />
