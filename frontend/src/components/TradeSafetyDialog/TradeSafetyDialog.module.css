@@ -1,0 +1,29 @@
+.tips {
+  display: grid;
+  gap: var(--esp-8);
+  padding-left: var(--esp-16);
+  list-style: disc;
+  font-size: var(--fs-sm);
+}
+
+.tips li::marker { color: var(--acento); }
+
+.agreement {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-12);
+  margin-top: var(--esp-16);
+  padding: var(--esp-12);
+  background: var(--fundo);
+  border-radius: var(--raio-botao);
+  font-size: var(--fs-sm);
+  font-weight: var(--peso-semi);
+  cursor: pointer;
+}
+
+.agreement input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--acento);
+}

@@ -91,6 +91,12 @@ export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou }) {
 
       <Aviso erro={acao.erro} />
 
+      {podeConfirmar && (
+        <p className={s.detalhes}>
+          Marque a troca em local público, em horário movimentado. Confira as cartas antes de confirmar o recebimento.
+        </p>
+      )}
+
       <footer className={s.rodape}>
         <p className={`${s.contexto} ${s.proximoPasso}`}>
           {proximoPassoTroca({ status: troca.status, euConfirmei, parceiroConfirmou, parceiro: parceiro.username })}

@@ -44,11 +44,15 @@ function Propostas() {
 
 describe("FormOferta", () => {
   it("depois de enviar, vai para Propostas na aba Enviadas com o aviso", async () => {
+    const enviado = vi.fn();
     server.use(
       rota.get(url("/collection"), () =>
         HttpResponse.json({ success: true, data: { items: [item("1", "Pikachu", 1)] }, pagination: { hasNextPage: false } })
       ),
-      rota.post(url("/listings/anuncio-1/offers"), () => HttpResponse.json({ success: true, data: { offer: {} } }, { status: 201 }))
+      rota.post(url("/listings/anuncio-1/offers"), async ({ request }) => {
+        enviado(await request.json());
+        return HttpResponse.json({ success: true, data: { offer: {} } }, { status: 201 });
+      })
     );
     const pessoa = userEvent.setup();
     render(
@@ -63,7 +67,22 @@ describe("FormOferta", () => {
     );
 
     await pessoa.click(await screen.findByRole("checkbox", { name: "Oferecer Pikachu" }));
-    await pessoa.click(screen.getByRole("button", { name: "Enviar oferta" }));
+    const enviar = screen.getByRole("button", { name: "Enviar oferta" });
+    await pessoa.click(enviar);
+    const caixa = () => screen.getByRole("checkbox", { name: /Tenho 18 anos/ });
+    const confirmar = () => screen.getByRole("button", { name: "Confirmar e enviar" });
+    expect(confirmar()).toBeDisabled();
+    await pessoa.click(caixa());
+    await pessoa.keyboard("{Escape}");
+    expect(enviado).not.toHaveBeenCalled();
+    await pessoa.click(enviar);
+    expect(caixa()).not.toBeChecked();
+    await pessoa.click(caixa());
+    await pessoa.click(confirmar());
+    await waitFor(() => expect(enviado).toHaveBeenCalledWith(expect.objectContaining({
+      safetyAcceptance: { confirmed: true, version: 1 },
+    })));
+    expect(enviado).toHaveBeenCalledTimes(1);
 
     expect(await screen.findByText("/propostas?aba=enviadas Oferta enviada para @ash.")).toBeInTheDocument();
   });

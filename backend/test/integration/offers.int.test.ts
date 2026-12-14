@@ -26,9 +26,19 @@ describe('POST /listings/:id/offers (RN-06)', () => {
     const listing = await openListing(owner);
     const oak = await oakOf(proposer);
 
+    const missing = await request(ctx.app)
+      .post(`/listings/${listing.id}/offers`)
+      .set(bearer(proposer))
+      .send({ quantity: 1, items: [{ collectionItemId: oak.id, quantity: 1 }] });
+    expect(missing.status).toBe(400);
+
     const offer = await makeOffer(ctx.app, proposer, listing.id, [{ collectionItemId: oak.id, quantity: 1 }]);
 
     expect(offer.status).toBe('PROPOSED');
+    const records = await ctx.container.infra.prisma.safetyAcceptance.findMany({ where: { offerId: offer.id } });
+    expect(records).toEqual([{
+      offerId: offer.id, userId: proposer.id, context: 'PROPOSAL', version: 1, acceptedAt: expect.any(Date),
+    }]);
   });
 
   test('no próprio anúncio → 422', async () => {
@@ -39,7 +49,7 @@ describe('POST /listings/:id/offers (RN-06)', () => {
     const res = await request(ctx.app)
       .post(`/listings/${listing.id}/offers`)
       .set(bearer(owner))
-      .send({ quantity: 1, items: [{ collectionItemId: oak.id, quantity: 1 }] });
+      .send({ safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: oak.id, quantity: 1 }] });
 
     expect(res.status).toBe(422);
   });
@@ -54,7 +64,7 @@ describe('POST /listings/:id/offers (RN-06)', () => {
     const res = await request(ctx.app)
       .post(`/listings/${listing.id}/offers`)
       .set(bearer(proposer))
-      .send({ quantity: 1, items: [{ collectionItemId: oak.id, quantity: 1 }] });
+      .send({ safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: oak.id, quantity: 1 }] });
 
     expect(res.status).toBe(404);
   });
@@ -69,11 +79,11 @@ describe('POST /listings/:id/offers (RN-06)', () => {
     const notMine = await request(ctx.app)
       .post(`/listings/${listing.id}/offers`)
       .set(bearer(proposer))
-      .send({ quantity: 1, items: [{ collectionItemId: othersOak.id, quantity: 1 }] });
+      .send({ safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: othersOak.id, quantity: 1 }] });
     const tooMany = await request(ctx.app)
       .post(`/listings/${listing.id}/offers`)
       .set(bearer(proposer))
-      .send({ quantity: 1, items: [{ collectionItemId: myOak.id, quantity: 5 }] });
+      .send({ safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: myOak.id, quantity: 5 }] });
 
     expect(notMine.status).toBe(403);
     expect(tooMany.status).toBe(422);
@@ -89,7 +99,7 @@ describe('POST /listings/:id/offers (RN-06)', () => {
     const res = await request(ctx.app)
       .post(`/listings/${listing.id}/offers`)
       .set(bearer(proposer))
-      .send({ quantity: 1, items: [{ collectionItemId: oak.id, quantity: 1 }] });
+      .send({ safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: oak.id, quantity: 1 }] });
 
     expect(res.status).toBe(409);
   });
@@ -157,7 +167,7 @@ describe('PATCH /offers/:id/status (RN-06)', () => {
     const res = await request(ctx.app)
       .post(`/listings/${listing.id}/offers`)
       .set(bearer(late))
-      .send({ quantity: 1, items: [{ collectionItemId: (await oakOf(late)).id, quantity: 1 }] });
+      .send({ safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: (await oakOf(late)).id, quantity: 1 }] });
 
     expect(res.status).toBe(422);
   });

@@ -67,10 +67,12 @@ describe("CartaoTroca", () => {
     const { cartao } = renderizar({ troca: concluida });
     expect(within(cartao).getByText("Concluída")).toHaveAttribute("data-status", "ACCEPTED");
     expect(within(cartao).getByText(/finalizada em/)).toBeVisible();
+    expect(within(cartao).queryByText(/local público/)).toBeNull();
   });
 
   it("ninguém confirmou: as duas partes podem confirmar o recebimento", () => {
     const dono = renderizar();
+    expect(within(dono.cartao).getByText(/local público, em horário movimentado/)).toBeVisible();
     expect(within(dono.cartao).getByText("Confirme quando receber as cartas.")).toBeVisible();
     expect(within(dono.cartao).getByRole("button", { name: "Confirmar recebimento" })).toBeEnabled();
     expect(within(dono.cartao).getByRole("button", { name: "Recusar troca" })).toBeEnabled();

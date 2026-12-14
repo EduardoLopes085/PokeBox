@@ -297,3 +297,9 @@ WHERE COALESCE(l.anunciado, 0) + ci."reservedQuantity" > ci."quantity";
 ```
 
 Também vale conferir que não sobrou oferta aceita sem troca (a consulta do passo 1 tem que dar 0).
+
+## Aceite do aviso de segurança
+
+`SafetyAcceptance` registra a declaração por oferta, conta, contexto e versão. A data `acceptedAt` vem do PostgreSQL. O registro `PROPOSAL` é criado junto com a oferta. A migration não atribui declarações a ofertas anteriores. O contexto `CHAT` fica reservado para o primeiro acesso de cada participante à conversa. Excluir a oferta ou conta em cascata remove os respectivos aceites.
+
+Na versão 1, o participante declara “Tenho 18 anos ou mais e li as orientações de segurança.” O aviso aborda golpes e furtos, encontros em local público movimentado, privacidade e conferência das cartas. Alterações de conteúdo exigem atualizar a versão no formulário e na validação da API.

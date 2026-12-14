@@ -6,9 +6,19 @@ import {
 } from './offer.schema.js';
 
 const uuid = (n: number) => `f323730d-c965-42b2-b3f4-${String(n).padStart(12, '0')}`;
-const validCreate = { quantity: 1, items: [{ collectionItemId: uuid(1), quantity: 1 }] };
+const validCreate = { safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: uuid(1), quantity: 1 }] };
 
 describe('createOfferSchema', () => {
+  it.each([
+    undefined,
+    { confirmed: false, version: 1 },
+    { confirmed: true, version: 2 },
+    { confirmed: true, version: 1, userId: uuid(2) },
+    { confirmed: true, version: 1, acceptedAt: new Date().toISOString() },
+  ])('recusa declaração inválida ou ausente: %j', (safetyAcceptance) => {
+    expect(createOfferSchema.safeParse({ ...validCreate, safetyAcceptance }).success).toBe(false);
+  });
+
   it('aceita o corpo mínimo válido', () => {
     expect(createOfferSchema.safeParse(validCreate).success).toBe(true);
   });

@@ -39,6 +39,7 @@ export interface NewOffer {
   proposerId: string;
   quantity: number;
   message?: string | null;
+  safetyVersion: number;
   items: NewOfferItem[];
 }
 

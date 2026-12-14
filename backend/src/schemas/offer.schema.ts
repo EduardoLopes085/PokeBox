@@ -22,6 +22,7 @@ const offerItem = z
 export const createOfferSchema = z
   .object({
     quantity: z.number().int().min(1),
+    safetyAcceptance: z.object({ confirmed: z.literal(true), version: z.literal(1) }).strict(),
     message: message.optional(),
     items: z
       .array(offerItem)
