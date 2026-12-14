@@ -28,10 +28,10 @@ export function usePendencias() {
   const session = useSession();
   const { pathname } = useLocation();
   const ultimaContagem = useRef(0);
-  const { dados, recarregar } = useCarregar(() => {
+  const { dados, recarregar } = useCarregar(async () => {
     ultimaContagem.current = Date.now();
-    return session ? contar() : Promise.resolve(null);
-  }, session ? session.user?.username ?? "logado" : "");
+    return session ? { session, contagem: await contar() } : null;
+  }, session);
 
   useEffect(() => {
     if (Date.now() - ultimaContagem.current >= INTERVALO_MINIMO_MS) recarregar();
@@ -42,5 +42,5 @@ export function usePendencias() {
     return () => window.removeEventListener(EVENTO_PENDENCIAS, recarregar);
   }, [recarregar]);
 
-  return session && dados ? dados : SEM_PENDENCIAS;
+  return session && dados?.session === session ? dados.contagem : SEM_PENDENCIAS;
 }

@@ -118,6 +118,7 @@ describe("usePendencias", () => {
     atual.ofertas = 4;
     act(() => service.entrar({ name: "Misty", username: "misty" }));
 
+    expect(result.current.pendencias.ofertas).toBe(0);
     await waitFor(() => expect(result.current.pendencias.ofertas).toBe(4));
     expect(pedidos.length).toBeGreaterThan(pedidosDoAsh);
   });
