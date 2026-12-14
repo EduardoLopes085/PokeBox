@@ -24,7 +24,12 @@ describe("Troca entre dois colecionadores", () => {
     cy.findByRole("checkbox", { name: "Oferecer Psyduck" }).check();
     cy.findByRole("spinbutton", { name: "Quantidade de Psyduck oferecida" }).should("have.value", "1");
     cy.findByRole("button", { name: "Enviar oferta" }).click();
+    cy.findByRole("heading", { name: "Antes de negociar" }).should("have.focus");
+    cy.findByRole("button", { name: "Confirmar e enviar" }).should("be.disabled");
     cy.findByRole("checkbox", { name: /Tenho 18 anos/ }).check();
+    cy.findByRole("button", { name: "Voltar" }).click();
+    cy.findByRole("button", { name: "Enviar oferta" }).should("have.focus").click();
+    cy.findByRole("checkbox", { name: /Tenho 18 anos/ }).should("not.be.checked").check();
     cy.findByRole("button", { name: "Confirmar e enviar" }).click();
     cy.location("pathname").should("eq", "/propostas");
     cy.location("search").should("eq", "?aba=enviadas");

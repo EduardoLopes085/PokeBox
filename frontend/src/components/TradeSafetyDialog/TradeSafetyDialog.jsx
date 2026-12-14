@@ -12,6 +12,7 @@ export default function TradeSafetyDialog({ onConfirm, onCancel }) {
   return (
     <ConfirmModal
       aberto
+      focarTitulo
       titulo="Antes de negociar"
       mensagem="O PokeBox é exclusivo para pessoas com 18 anos ou mais. Encontros com desconhecidos envolvem riscos de golpes e furtos."
       textoConfirmar="Confirmar e enviar"

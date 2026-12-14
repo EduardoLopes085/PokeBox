@@ -71,9 +71,11 @@ describe("FormOferta", () => {
     await pessoa.click(enviar);
     const caixa = () => screen.getByRole("checkbox", { name: /Tenho 18 anos/ });
     const confirmar = () => screen.getByRole("button", { name: "Confirmar e enviar" });
+    expect(screen.getByRole("heading", { name: "Antes de negociar" })).toHaveFocus();
     expect(confirmar()).toBeDisabled();
     await pessoa.click(caixa());
     await pessoa.keyboard("{Escape}");
+    expect(enviar).toHaveFocus();
     expect(enviado).not.toHaveBeenCalled();
     await pessoa.click(enviar);
     expect(caixa()).not.toBeChecked();
@@ -85,6 +87,41 @@ describe("FormOferta", () => {
     expect(enviado).toHaveBeenCalledTimes(1);
 
     expect(await screen.findByText("/propostas?aba=enviadas Oferta enviada para @ash.")).toBeInTheDocument();
+  });
+
+  it("descarta o aceite ao voltar ou falhar e mantém as cartas selecionadas", async () => {
+    const enviado = vi.fn();
+    server.use(
+      rota.get(url("/collection"), () =>
+        HttpResponse.json({ data: { items: [item("1", "Pikachu", 1)] }, pagination: { hasNextPage: false } })
+      ),
+      rota.post(url("/listings/anuncio-1/offers"), () => {
+        enviado();
+        return HttpResponse.json({ error: "Falha temporária" }, { status: 503 });
+      })
+    );
+    const pessoa = userEvent.setup();
+    renderizar();
+    const carta = await screen.findByRole("checkbox", { name: "Oferecer Pikachu" });
+    await pessoa.click(carta);
+    const enviar = screen.getByRole("button", { name: "Enviar oferta" });
+    const caixa = () => screen.getByRole("checkbox", { name: /Tenho 18 anos/ });
+    await pessoa.click(enviar);
+    await pessoa.click(caixa());
+    await pessoa.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(enviar).toHaveFocus();
+    expect(enviado).not.toHaveBeenCalled();
+
+    await pessoa.click(enviar);
+    expect(caixa()).not.toBeChecked();
+    await pessoa.click(caixa());
+    await pessoa.click(screen.getByRole("button", { name: "Confirmar e enviar" }));
+    expect(await screen.findByText(/Tente de novo em instantes/)).toBeVisible();
+    expect(carta).toBeChecked();
+    await pessoa.click(enviar);
+    expect(caixa()).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Confirmar e enviar" })).toBeDisabled();
+    expect(enviado).toHaveBeenCalledTimes(1);
   });
 
   it("a barra de envio mostra quantas cartas estão marcadas e só habilita o botão com alguma", async () => {
