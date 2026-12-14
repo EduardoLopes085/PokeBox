@@ -10,16 +10,17 @@ import Header from "./header";
 
 const url = (caminho) => `${CONFIG.apiBaseUrl}${caminho}`;
 
-function apiDasPendencias() {
+function apiDasPendencias(quantidade = 1, trocas = 0) {
   const pedidos = [];
   server.use(
     rota.get(url("/offers/me"), () => {
       pedidos.push("offers");
-      return HttpResponse.json({ success: true, data: { sent: [], received: [{ id: "o1", onHold: false }] } });
+      return HttpResponse.json({ success: true, data: { sent: [], received: Array.from({ length: quantidade }, (_, id) => ({ id, onHold: false })) } });
     }),
     rota.get(url("/trades/me"), () => {
       pedidos.push("trades");
-      return HttpResponse.json({ success: true, data: { sent: [], received: [] } });
+      const sent = Array.from({ length: trocas }, (_, id) => ({ id, status: "PROPOSED", proposerConfirmedAt: null }));
+      return HttpResponse.json({ success: true, data: { sent, received: [] } });
     })
   );
   return pedidos;
@@ -36,12 +37,12 @@ describe("Header", () => {
     expect(within(nav).getByRole("group", { name: "Explorar" })).toBeInTheDocument();
     expect(within(nav).getByRole("group", { name: "Minha área" })).toBeInTheDocument();
     expect(within(nav).getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "Home",
+      "Início",
       "Cartas",
       "Marketplace",
       "Coleção",
       "Wishlist",
-      "Anúncios",
+      "Meus anúncios",
       "Propostas",
       "Trocas",
     ]);
@@ -60,7 +61,7 @@ describe("Header", () => {
     expect(within(minhaArea).getAllByRole("link").map((link) => link.textContent.replace(/\d+$/, ""))).toEqual([
       "Coleção",
       "Wishlist",
-      "Anúncios",
+      "Meus anúncios",
       "Propostas",
       "Trocas",
     ]);
@@ -68,13 +69,30 @@ describe("Header", () => {
     expect(screen.getByRole("button", { name: "Menu da conta de Ash Ketchum" })).toBeInTheDocument();
   });
 
-  it("marca o link da página atual com aria-current, e a Home só na raiz", () => {
+  it("limita o selo visual e preserva a contagem completa e o destino com filtros", async () => {
+    apiDasPendencias(104, 2);
+    renderWithProviders(<Header />);
+    const propostas = await screen.findByRole("link", { name: "Propostas, 104 aguardando resposta" });
+    expect(propostas).toHaveTextContent("99+");
+    expect(propostas).toHaveAttribute("href", "/propostas?aba=recebidas&status=PROPOSED");
+    const menu = screen.getByRole("button", { name: "Abrir menu" });
+    expect(menu).toHaveAccessibleDescription(/Propostas aguardando resposta: 104. Trocas aguardando confirmação: 2/);
+    const trocas = screen.getByRole("link", { name: "Trocas, 2 esperando sua confirmação" });
+    expect(trocas).toHaveAttribute("href", "/trocas?aba=enviadas&status=PROPOSED");
+    await userEvent.click(menu);
+    expect(menu).not.toHaveTextContent("99+");
+    await userEvent.click(within(navegacao()).getByRole("link", { name: "Meus anúncios" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(within(navegacao()).getByRole("link", { name: "Meus anúncios" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("marca o link da página atual com aria-current, e Início só na raiz", () => {
     apiDasPendencias();
     renderWithProviders(<Header />, { rota: "/marketplace?page=2" });
 
     const nav = navegacao();
     expect(within(nav).getByRole("link", { name: "Marketplace" })).toHaveAttribute("aria-current", "page");
-    expect(within(nav).getByRole("link", { name: "Home" })).not.toHaveAttribute("aria-current");
+    expect(within(nav).getByRole("link", { name: "Início" })).not.toHaveAttribute("aria-current");
     expect(within(nav).getByRole("link", { name: "Cartas" })).not.toHaveAttribute("aria-current");
   });
 
@@ -88,11 +106,11 @@ describe("Header", () => {
     expect(menu).toHaveFocus();
   });
 
-  it("marca a Home na raiz", () => {
+  it("marca Início na raiz", () => {
     apiDasPendencias();
     renderWithProviders(<Header />, { service: criarSessaoFalsa(null) });
 
-    expect(within(navegacao()).getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    expect(within(navegacao()).getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
   });
 
   it("marca Propostas mesmo quando o link leva filtros na URL", async () => {

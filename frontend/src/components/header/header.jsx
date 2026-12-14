@@ -15,7 +15,6 @@ import { Link, NavLink } from "react-router-dom";
 import Logo from "../Logo/Logo";
 import MenuUsuario from "../MenuUsuario/MenuUsuario";
 import BuscaGeral from "./BuscaGeral";
-import { useSession } from "../../auth/useSession";
 import { usePendencias } from "../../hooks/usePendencias";
 import styles from "./header.module.css";
 
@@ -32,14 +31,16 @@ function GrupoNav({ id, titulo, children }) {
   );
 }
 
-const SEM_PENDENCIAS = { ofertas: 0, trocas: 0 };
-
-function MinhaAreaLogada({ aoNavegar }) {
-  const pendencias = usePendencias();
-  return <MinhaArea aoNavegar={aoNavegar} pendencias={pendencias} />;
+function Selo({ total }) {
+  if (total === 0) return null;
+  return (
+    <span key={total} className={styles.selo} aria-hidden="true">
+      {total > 99 ? "99+" : total}
+    </span>
+  );
 }
 
-function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS }) {
+function MinhaArea({ aoNavegar, pendencias }) {
   return (
     <GrupoNav id="grupo-minha-area" titulo="Minha área">
       <NavLink to="/colecao" className={classeDoLink} onClick={aoNavegar}>
@@ -54,7 +55,7 @@ function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS }) {
 
       <NavLink to="/anuncios" className={classeDoLink} onClick={aoNavegar}>
         <Megaphone size={16} aria-hidden="true" />
-        <span>Anúncios</span>
+        <span>Meus anúncios</span>
       </NavLink>
 
       <NavLink
@@ -65,7 +66,7 @@ function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS }) {
       >
         <Inbox size={16} aria-hidden="true" />
         <span>Propostas</span>
-        {pendencias.ofertas > 0 && <span className={styles.selo} aria-hidden="true">{pendencias.ofertas}</span>}
+        <Selo total={pendencias.ofertas} />
       </NavLink>
 
       <NavLink
@@ -76,7 +77,7 @@ function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS }) {
       >
         <ArrowLeftRight size={16} aria-hidden="true" />
         <span>Trocas</span>
-        {pendencias.trocas > 0 && <span className={styles.selo} aria-hidden="true">{pendencias.trocas}</span>}
+        <Selo total={pendencias.trocas} />
       </NavLink>
     </GrupoNav>
   );
@@ -85,7 +86,8 @@ function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS }) {
 export default function Header() {
   const [menuAberto, setMenuAberto] = useState(false);
   const menuButton = useRef(null);
-  const session = useSession();
+  const pendencias = usePendencias();
+  const total = pendencias.ofertas + pendencias.trocas;
 
   function fecharMenu() {
     setMenuAberto(false);
@@ -121,11 +123,16 @@ export default function Header() {
               onKeyDown={handleMenuKey}
               onClick={() => setMenuAberto(!menuAberto)}
               aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+              aria-describedby={!menuAberto && total > 0 ? "resumo-pendencias" : undefined}
               aria-expanded={menuAberto}
               aria-controls="menu-navegacao"
             >
               {menuAberto ? <X size={24} /> : <Menu size={24} />}
+              {!menuAberto && <Selo total={total} />}
             </button>
+            <span id="resumo-pendencias" className={styles.resumo} role="status" aria-atomic="true">
+              {total > 0 && `Propostas aguardando resposta: ${pendencias.ofertas}. Trocas aguardando confirmação: ${pendencias.trocas}.`}
+            </span>
           </div>
         </div>
 
@@ -140,7 +147,7 @@ export default function Header() {
           <GrupoNav id="grupo-explorar" titulo="Explorar">
             <NavLink to="/" end className={classeDoLink} onClick={fecharMenu}>
               <Home size={16} aria-hidden="true" />
-              <span>Home</span>
+              <span>Início</span>
             </NavLink>
 
             <NavLink to="/catalogo" className={classeDoLink} onClick={fecharMenu}>
@@ -154,7 +161,7 @@ export default function Header() {
             </NavLink>
           </GrupoNav>
 
-          {session ? <MinhaAreaLogada aoNavegar={fecharMenu} /> : <MinhaArea aoNavegar={fecharMenu} />}
+          <MinhaArea aoNavegar={fecharMenu} pendencias={pendencias} />
         </nav>
       </div>
     </header>

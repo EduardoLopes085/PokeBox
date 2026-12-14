@@ -150,7 +150,8 @@
 }
 
 .botaoMenu {
-  display: flex;
+  position: relative;
+  display: none;
   align-items: center;
   justify-content: center;
 
@@ -177,27 +178,41 @@
   color: var(--acento);
 }
 
-.botaoMenu {
-  display: none;
+.botaoMenu .selo {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  box-shadow: 0 0 0 2px var(--superficie);
 }
 
 /* Navegação */
 
 .navegacao {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-evenly;
-  gap: var(--esp-8);
+  gap: clamp(8px, 1.6vw, 24px);
 
   padding-top: var(--esp-12);
   border-top: 1px solid var(--borda-suave);
 }
 
 .grupo {
-  display: contents;
+  display: flex;
+  align-items: center;
+  gap: var(--esp-4);
 }
 
+/* O separador cede espaço aos atalhos conforme chegam pendências. */
+.navegacao::before {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--borda-suave);
+}
+
+.grupo:first-child { order: -1; }
+
+.resumo,
 .tituloGrupo {
   position: absolute;
   width: 1px;
@@ -208,7 +223,10 @@
 }
 
 .linkNav {
+  position: relative;
   display: flex;
+  min-height: var(--alvo-min);
+  white-space: nowrap;
   align-items: center;
   gap: var(--esp-8);
 
@@ -225,23 +243,42 @@
     background-color var(--tempo-rapido);
 }
 
-.linkNav:hover {
-  color: var(--acento);
-  background-color: color-mix(in srgb, var(--acento) 10%, transparent);
+.linkNav:is(:hover, :focus-visible) {
+  color: var(--texto);
+  background: var(--superficie-hover);
 }
 
-.ativo {
-  color: var(--acento);
-  background-color: color-mix(in srgb, var(--acento) 12%, transparent);
-  font-weight: var(--peso-semi);
+.linkNav.ativo { color: var(--acento); }
+
+.linkNav::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--esp-12) 0;
+  height: 3px;
+  border-radius: var(--raio-pilula);
+  background: var(--acento);
+  transform: scaleX(0);
 }
 
-@media (min-width: 1024px) {
-  .navegacao { justify-content: space-between; }
+.ativo::after { transform: scaleX(1); }
 
-  .grupo {
-    display: flex;
-    gap: var(--esp-8);
+@media (prefers-reduced-motion: no-preference) {
+  .linkNav::after {
+    transition: transform var(--tempo-medio) var(--curva-entrar);
+  }
+
+  .linkNav svg {
+    transition: transform var(--tempo-medio) var(--curva-entrar);
+  }
+
+  .linkNav:is(:hover, :focus-visible) svg { transform: translateY(-2px); }
+
+  .selo { animation: atualizarSelo 360ms var(--curva-entrar); }
+
+  @keyframes atualizarSelo {
+    from { transform: scale(.65); opacity: 0; }
+    55% { transform: scale(1.15); }
+    to { transform: scale(1); opacity: 1; }
   }
 }
 
@@ -252,30 +289,32 @@
   min-width: 20px;
   height: 20px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background-color: var(--acento);
   color: var(--acento-texto);
-  font-size: 0.75rem;
-  font-weight: var(--peso-medio);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--peso-semi);
   line-height: 1;
 }
 
 /* Tablet */
 
-@media (min-width: 769px) and (max-width: 960px) {
-  .navegacao {
-    flex-wrap: nowrap;
-    column-gap: var(--esp-4);
-  }
-
+@media (min-width: 769px) and (max-width: 1100px) {
+  .navegacao { gap: var(--esp-8); }
+  .grupo { gap: 0; }
   .linkNav {
-    padding-right: var(--esp-8);
-    padding-left: var(--esp-8);
+    gap: var(--esp-4);
+    padding-inline: var(--esp-8);
   }
+}
 
-  .linkNav svg {
-    display: none;
-  }
+@media (min-width: 769px) and (max-width: 960px) {
+  .linkNav svg { display: none; }
+  .linkNav { padding-inline: var(--esp-4); }
+  .linkNav::after { inset-inline: var(--esp-4); }
+  .grupo { flex: 1 0 auto; justify-content: space-between; }
+  .navegacao::before { flex: none; height: 22px; width: 1px; }
 }
 
 /* Tablet e celular */
@@ -308,6 +347,8 @@
     padding-top: var(--esp-12);
   }
 
+  .navegacao::before { display: none; }
+
   .navegacaoAberta {
     display: flex;
   }
@@ -332,8 +373,12 @@
   .linkNav {
     min-height: var(--alvo-min);
     padding: var(--esp-8);
-    flex-wrap: wrap;
   }
+
+  .grupo .linkNav:nth-of-type(3) { grid-column: 1 / -1; }
+  .linkNav .selo { margin-left: auto; }
+  .linkNav.ativo { background: color-mix(in srgb, var(--acento) 9%, transparent); }
+  .linkNav::after { inset: var(--esp-8) auto var(--esp-8) 0; width: 3px; height: auto; }
 }
 
 @media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
@@ -356,6 +401,11 @@
 
   .topo {
     gap: var(--esp-8);
+  }
+
+  .linkNav {
+    gap: var(--esp-4);
+    padding-inline: var(--esp-4);
   }
 
   .logo {
