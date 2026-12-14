@@ -71,7 +71,8 @@ describe("Troca entre dois colecionadores", () => {
       cy.findByRole("button", { name: "Confirmar recebimento" }).click();
     });
     cy.findByRole("dialog", { name: "Confirmar que recebeu as cartas?" }).within(() => {
-      cy.findByText(/Você dá: 1× Psyduck\. Você recebe: 1× Rowlet\./).should("be.visible");
+      cy.findByText("Você dá").should("be.visible").and("contain.text", "1× Psyduck");
+      cy.findByText("Você recebe").should("be.visible").and("contain.text", "1× Rowlet");
       cy.findByRole("button", { name: "Confirmar recebimento" }).click();
     });
     cy.findByText("Recebimento confirmado. Aguardando @ash confirmar.").should("be.visible");

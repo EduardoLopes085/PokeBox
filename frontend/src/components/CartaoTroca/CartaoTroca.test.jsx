@@ -119,7 +119,8 @@ describe("CartaoTroca", () => {
 
     await userEvent.click(within(cartao).getByRole("button", { name: "Confirmar recebimento" }));
     const modal = screen.getByRole("dialog", { name: "Confirmar que recebeu as cartas?" });
-    expect(within(modal).getByText(/Você dá: 1× Rowlet\. Você recebe: 1× Psyduck\./)).toBeVisible();
+    expect(within(modal).getByText("Você dá")).toHaveTextContent("Você dá 1× Rowlet");
+    expect(within(modal).getByText("Você recebe")).toHaveTextContent("Você recebe 1× Psyduck");
     expect(within(modal).getByText(/Quando você e @misty confirmarem, as cartas mudam de dono/)).toBeVisible();
     await userEvent.click(within(modal).getByRole("button", { name: "Confirmar recebimento" }));
 

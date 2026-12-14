@@ -3,6 +3,8 @@ import styles from "./ConfirmModal.module.css";
 
 export default function ConfirmModal({
   aberto,
+  className = "",
+  ilustracao,
   titulo,
   mensagem,
   textoConfirmar = "Confirmar",
@@ -43,11 +45,12 @@ export default function ConfirmModal({
   return (
     <dialog
       ref={ref}
-      className={styles.modal}
+      className={`${styles.modal} ${className}`}
       aria-labelledby={idTitulo}
       aria-describedby={mensagem ? idMensagem : undefined}
       onCancel={cancelarPeloTeclado}
     >
+      {ilustracao}
       <h2 ref={tituloRef} tabIndex={focarTitulo ? -1 : undefined} id={idTitulo} className={styles.titulo}>
         {titulo}
       </h2>
