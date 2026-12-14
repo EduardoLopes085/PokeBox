@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http as rota, HttpResponse } from "msw";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
@@ -37,6 +37,18 @@ function renderizar() {
   );
 }
 
+function abrirEAguardarLeitura(enviar) {
+  vi.useFakeTimers();
+  try {
+    fireEvent.click(enviar);
+    expect(screen.getByRole("button", { name: "Aguarde 5 s" })).toBeDisabled();
+    act(() => vi.advanceTimersByTime(5000));
+    expect(screen.getByRole("button", { name: "Confirmar e enviar" })).toBeDisabled();
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 function Propostas() {
   const { pathname, search, state } = useLocation();
   return <p>{`${pathname}${search} ${state?.aviso}`}</p>;
@@ -72,12 +84,12 @@ describe("FormOferta", () => {
     const caixa = () => screen.getByRole("checkbox", { name: /Tenho 18 anos/ });
     const confirmar = () => screen.getByRole("button", { name: "Confirmar e enviar" });
     expect(screen.getByRole("heading", { name: "Antes de negociar" })).toHaveFocus();
-    expect(confirmar()).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Aguarde/ })).toBeDisabled();
     await pessoa.click(caixa());
     await pessoa.keyboard("{Escape}");
     expect(enviar).toHaveFocus();
     expect(enviado).not.toHaveBeenCalled();
-    await pessoa.click(enviar);
+    abrirEAguardarLeitura(enviar);
     expect(caixa()).not.toBeChecked();
     await pessoa.click(caixa());
     await pessoa.click(confirmar());
@@ -112,7 +124,7 @@ describe("FormOferta", () => {
     expect(enviar).toHaveFocus();
     expect(enviado).not.toHaveBeenCalled();
 
-    await pessoa.click(enviar);
+    abrirEAguardarLeitura(enviar);
     expect(caixa()).not.toBeChecked();
     await pessoa.click(caixa());
     await pessoa.click(screen.getByRole("button", { name: "Confirmar e enviar" }));
@@ -120,7 +132,7 @@ describe("FormOferta", () => {
     expect(carta).toBeChecked();
     await pessoa.click(enviar);
     expect(caixa()).not.toBeChecked();
-    expect(screen.getByRole("button", { name: "Confirmar e enviar" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Aguarde/ })).toBeDisabled();
     expect(enviado).toHaveBeenCalledTimes(1);
   });
 

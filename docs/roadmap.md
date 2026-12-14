@@ -6,7 +6,7 @@ Os marcos abaixo descrevem o trabalho planejado. Cada entrega deve demonstrar o 
 
 ## [01 · Acesso e segurança nas trocas](https://github.com/EduardoLopes085/PokeBox/milestone/1)
 
-- Antes de enviar cada proposta, exigir uma única caixa desmarcada que reúna a declaração de 18 anos ou mais e a leitura do aviso. Registrar conta, proposta, data do banco e versão do aviso na mesma transação da oferta. Orientar encontros em local público, em horário movimentado, e conferência das cartas antes de confirmar. Tratar recusa e contas existentes.
+- Antes de enviar cada proposta, exigir uma única caixa desmarcada que reúna a declaração de 18 anos ou mais e a leitura do aviso. Liberar o botão após cinco segundos de aviso visível e com a caixa marcada. Pausar a contagem em aba oculta e reiniciar ao reabrir. Registrar conta, proposta, data do banco e versão do aviso na mesma transação da oferta. Orientar encontros em local público, em horário movimentado, e conferência das cartas antes de confirmar. Tratar recusa e contas existentes.
 - Remover o vídeo de login e cadastro. Reorganizar os formulários, preservar o retorno à página de origem e oferecer mensagens de erro por campo.
 - Implementar [política de senha](https://github.com/EduardoLopes085/PokeBox/issues/6), [verificação de e-mail](https://github.com/EduardoLopes085/PokeBox/issues/4) e [recuperação de acesso](https://github.com/EduardoLopes085/PokeBox/issues/5). Planejar a transição das contas pendentes antes de exigir confirmação de e-mail para negociar.
 
@@ -31,7 +31,7 @@ Os marcos abaixo descrevem o trabalho planejado. Cada entrega deve demonstrar o 
 ## [04 · Chat privado e denúncias](https://github.com/EduardoLopes085/PokeBox/milestone/4)
 
 - Entregar a [conversa por proposta](https://github.com/EduardoLopes085/PokeBox/issues/7) entre anunciante e proponente pelo WebSocket do marco 03. Somente texto, histórico paginado, não lidas e balão de digitação efêmero. Excluir mídia, áudio e presença online do escopo.
-- No primeiro acesso de cada participante ao chat da proposta, exigir a mesma declaração antes de liberar o histórico ou o envio. Registrar o aceite com contexto `CHAT`, separado de `PROPOSAL`. Reabrir em outro dispositivo dispensa novo aceite da mesma versão. Cancelar mantém a conversa fechada.
+- No primeiro acesso de cada participante ao chat da proposta, reutilizar o aviso com a mesma declaração e a espera de cinco segundos antes de liberar o histórico ou o envio. Registrar o aceite com contexto `CHAT`, separado de `PROPOSAL`. Reabrir em outro dispositivo dispensa novo aceite da mesma versão. Cancelar mantém a conversa fechada.
 - Validar tamanho, frequência e linguagem no servidor. Mostrar feedback antes do envio e oferecer bloqueio e denúncia pelo chat, perfil e troca. Registrar motivo, descrição e referência ao conteúdo para análise restrita.
 - Exibir eventos da negociação no chat. Três horas após a conclusão, mover a conversa para o histórico e impedir novos envios no servidor. Definir retenção e acesso às evidências antes da abertura pública.
 

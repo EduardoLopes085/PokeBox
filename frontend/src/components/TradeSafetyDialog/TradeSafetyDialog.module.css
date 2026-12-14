@@ -158,7 +158,62 @@ dialog.dialog {
   opacity: 1;
 }
 
+.dialog button:has(.action) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.action {
+  display: grid;
+  place-items: center;
+}
+
+.label, .countdown {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-8);
+}
+
+.countdown {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--acento) 16%, var(--fundo));
+  border-bottom: 3px solid var(--acento);
+  transform-origin: left;
+}
+
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill { display: none; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .fill {
+    animation-name: fillButton;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  @keyframes fillButton {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
   dialog.dialog[open] { animation: arrive 300ms var(--curva-entrar); }
   .emblem::before, .emblem::after { animation: deal var(--tempo-lento) var(--curva-entrar) both; }
   .emblem svg { animation: stamp 320ms var(--curva-entrar); }
