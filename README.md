@@ -262,6 +262,8 @@ Outras dívidas, sem issue:
 
 ### Próximos passos
 
+O [roadmap de trocas presenciais](docs/roadmap.md) organiza as entregas, dependências e critérios de aceite do MVP. [Marcos no GitHub](https://github.com/EduardoLopes085/PokeBox/milestones)
+
 - Anúncio em formato de leilão, quando várias pessoas querem a mesma carta ([#234](https://github.com/GeracaoBezerra/PokeBox/issues/234)).
 - Marketplace no estilo da OLX, ideia do professor na apresentação: chat entre quem anuncia e quem quer trocar, notificações, anúncio com fotos da carta real e cidade, e reputação depois das trocas ([#255](https://github.com/GeracaoBezerra/PokeBox/issues/255)).
 - Tratamento melhor das cartas sem imagem na TCGdex.
