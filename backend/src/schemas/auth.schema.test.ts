@@ -44,7 +44,7 @@ describe('registerSchema', () => {
     expect(() => registerSchema.parse({ ...payloadValido, email })).toThrow();
   });
 
-  it('rejeita senha com menos de 15 caracteres', () => {
+  it('rejeita senha com menos de 8 caracteres', () => {
     expect(() => registerSchema.parse({ ...payloadValido, password: '1234567' })).toThrow();
   });
 
@@ -52,12 +52,12 @@ describe('registerSchema', () => {
     expect(() => registerSchema.parse({ ...payloadValido, password: 'a'.repeat(73) })).toThrow();
   });
 
-  it.each(['123456789012345', 'abcabcabcabcabc', 'password1234567', 'PATRICK@TESTE.COM',
+  it.each(['12345678', '123456789012345', 'abcabcabcabcabc', 'password1234567', 'PATRICK@TESTE.COM',
     ' '.repeat(15), 'á'.repeat(35) + 'abc', 'colecionador_01'])('recusa senha previsível ou inválida %s', password => {
     expect(registerSchema.safeParse({ ...payloadValido, username: 'colecionador_01', password }).success).toBe(false);
   });
 
-  it.each(['vento sobre mar', 'á'.repeat(35) + 'ab', 'um lindo jardim 🌻'])('preserva a senha válida %s', password => {
+  it.each(['Sol7!mar', '8Q4m!6Tk2#93', 'vento sobre mar', 'á'.repeat(35) + 'ab', 'um lindo jardim 🌻'])('preserva a senha válida %s', password => {
     expect(registerSchema.parse({ ...payloadValido, password }).password).toBe(password);
   });
 

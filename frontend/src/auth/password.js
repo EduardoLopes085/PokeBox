@@ -2,7 +2,7 @@ export function passwordError(password, { username = '', email = '' } = {}) {
   if (!password) return 'Informe sua senha.';
   if (new TextEncoder().encode(password).length > 72) return 'Máximo de 72 bytes. Acentos e emojis podem ocupar mais de um byte.';
   const key = password.trim().toLowerCase();
-  if (Array.from(password.trim()).length < 15) return 'Use pelo menos 15 caracteres.';
+  if (Array.from(password.trim()).length < 8) return 'Use pelo menos 8 caracteres.';
   if ([username, email, email.split('@')[0]].some(value => key === value.trim().toLowerCase())) {
     return 'Escolha uma senha diferente do usuário e do e-mail.';
   }

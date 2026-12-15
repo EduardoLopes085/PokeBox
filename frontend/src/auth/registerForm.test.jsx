@@ -27,6 +27,18 @@ function credentials() {
 const click = (user, name) => user.click(screen.getByRole("button", { name }));
 
 describe("Cadastro por etapas", () => {
+  it.each([["Sol7!mar", "Senha aceita"], ["8Q4m!6Tk2#93", "Força estimada da senha: alta"]])(
+    "permite avançar com senha válida (%#)", async (password, hint) => {
+      const { user } = setup();
+      credentials();
+      fill("Senha", password);
+      fill("Confirmar senha", password);
+      expect(screen.getByRole("status", { name: "Força da senha" })).toHaveTextContent(hint);
+      await click(user, "Continuar");
+      expect(screen.getByLabelText("Cidade")).toHaveFocus();
+    }
+  );
+
   it("explica a força da senha sem enviar os dados", async () => {
     const { user, post } = setup();
     credentials();

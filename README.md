@@ -250,7 +250,7 @@ Issues abertas na entrega:
 | [#252](https://github.com/GeracaoBezerra/PokeBox/issues/252) | Verificação de e-mail: toda conta nasce com `accountStatus = PENDING_VERIFICATION` e `emailVerified = false`, mas não há e-mail de ativação, então nada muda esse status. O login e o perfil público aceitam conta pendente |
 | [#253](https://github.com/GeracaoBezerra/PokeBox/issues/253) | Recuperação de senha: quem esquece a senha perde o acesso à conta. A ideia é um e-mail com link para definir uma senha nova |
 
-**Senhas de novos cadastros.** Use uma frase única com pelo menos 15 caracteres e até 72 bytes em UTF-8, limite do bcrypt. Espaços nas pontas ficam fora da contagem mínima. O cadastro rejeita repetições, algumas sequências previsíveis e senhas iguais ao usuário, ao e-mail ou à parte antes do @. A estimativa de força é local. Contas existentes e credenciais do seed continuam funcionando.
+**Senhas de novos cadastros.** Use uma frase única com pelo menos 8 caracteres e até 72 bytes em UTF-8, limite do bcrypt. Espaços nas pontas ficam fora da contagem mínima. O cadastro rejeita repetições, algumas sequências previsíveis e senhas iguais ao usuário, ao e-mail ou à parte antes do @. A estimativa de força é local. Contas existentes e credenciais do seed continuam funcionando.
 
 Outras dívidas, sem issue:
 

@@ -8,12 +8,15 @@ import { UFS } from "../utils/perfil";
 function PasswordHint({ values }) {
   const password = values.password ?? "";
   const error = passwordError(password, values);
-  const long = Array.from(password.trim()).length >= 20 && new Set(password.toLowerCase()).size >= 10;
-  const level = !password ? 0 : error ? 1 : long ? 3 : 2;
+  const trimmed = password.trim();
+  const length = Array.from(trimmed).length;
+  const groups = [/\p{Ll}/u, /\p{Lu}/u, /\p{N}/u, /[\p{P}\p{S}]/u].filter(rule => rule.test(trimmed)).length;
+  const varied = new Set(trimmed).size >= 8 && (length >= 20 || (length >= 12 && groups >= 3));
+  const level = !password ? 0 : error ? 1 : varied ? 3 : 2;
   const hints = [
-    "Use pelo menos 15 caracteres. Experimente uma frase.",
+    "Use pelo menos 8 caracteres. Experimente uma frase.",
     error,
-    "Senha aceitável. Mais palavras ajudam.",
+    "Senha aceita. Mais palavras ajudam.",
     "Força estimada da senha: alta.",
   ];
   return (

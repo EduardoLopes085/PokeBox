@@ -35,13 +35,13 @@ describe("Validator com as regras de cadastro", () => {
     expect(validator.validate(valido)).toEqual({});
   });
 
-  it("aceita senha com exatamente 15 caracteres", () => {
-    expect(validator.validate({ ...valido, password: "vento sobre mar", confirmPassword: "vento sobre mar" })).toEqual({});
+  it("aceita senha com exatamente 8 caracteres", () => {
+    expect(validator.validate({ ...valido, password: "Sol7!mar", confirmPassword: "Sol7!mar" })).toEqual({});
   });
 
-  it("recusa senha com menos de 15 caracteres", () => {
+  it("recusa senha com menos de 8 caracteres", () => {
     expect(validator.validate({ ...valido, password: "1234567", confirmPassword: "1234567" }).password)
-      .toBe("Use pelo menos 15 caracteres.");
+      .toBe("Use pelo menos 8 caracteres.");
   });
 
   it("recusa senha com mais de 72 caracteres", () => {
@@ -50,7 +50,7 @@ describe("Validator com as regras de cadastro", () => {
       .toBe("Máximo de 72 bytes. Acentos e emojis podem ocupar mais de um byte.");
   });
 
-  it.each(["colecionador_01", "ASH@POKEBOX.DEV", "abcabcabcabcabc", "123456789012345", "á".repeat(36) + "!"])(
+  it.each(["colecionador_01", "ASH@POKEBOX.DEV", "abcabcabcabcabc", "12345678", "123456789012345", "á".repeat(36) + "!"])(
     "rejeita senhas previsíveis, pessoais ou acima de 72 bytes (%#)", password => {
       const email = "ASH@POKEBOX.DEV";
       expect(validator.validate({ ...valido, email, username: "colecionador_01", password }).password).toBeTruthy();
