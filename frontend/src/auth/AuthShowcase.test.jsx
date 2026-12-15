@@ -8,26 +8,39 @@ describe("Apresentação no acesso", () => {
     vi.restoreAllMocks();
   });
 
-  it("avança, pausa na navegação manual e retoma sob demanda", () => {
+  it.each([
+    ["login", "Antes de trocar", "De volta", "anúncios hoje"],
+    ["register", "Seu fichário", "Viu uma carta", "às repetidas"],
+  ])("alterna os temas de %s com o mouse sobre o painel", (mode, first, second, third) => {
     vi.useFakeTimers();
-    render(<AuthShowcase />);
+    render(<AuthShowcase mode={mode} />);
     const title = () => screen.getByRole("heading");
-    expect(title()).toHaveTextContent("Sua coleção");
-    act(() => vi.advanceTimersByTime(8500));
-    expect(title()).toHaveTextContent("De olho naquela");
+    const tick = () => act(() => vi.advanceTimersByTime(6500));
+    fireEvent.mouseEnter(screen.getByRole("region"));
+    expect(title()).toHaveTextContent(first);
+    tick();
+    expect(title()).toHaveTextContent(second);
     fireEvent.click(screen.getByRole("button", { name: "Próximo slide" }));
-    act(() => vi.advanceTimersByTime(8500));
-    expect(title()).toHaveTextContent("Suas repetidas");
+    expect(title()).toHaveTextContent(third);
+    tick();
+    expect(title()).toHaveTextContent(first);
+    fireEvent.click(screen.getByRole("button", { name: "Pausar slides" }));
+    tick();
+    expect(title()).toHaveTextContent(first);
     fireEvent.click(screen.getByRole("button", { name: "Reproduzir slides" }));
-    act(() => vi.advanceTimersByTime(8500));
-    expect(title()).toHaveTextContent("Sua coleção");
+    tick();
+    expect(title()).toHaveTextContent(second);
   });
 
-  it("respeita movimento reduzido e mantém os controles disponíveis", () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+  it("reinicia o intervalo ao voltar para a aba", () => {
+    vi.useFakeTimers();
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     render(<AuthShowcase />);
-    expect(screen.getByRole("button", { name: "Reproduzir slides" })).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Slide anterior" }));
-    expect(screen.getByRole("heading")).toHaveTextContent("Suas repetidas");
+    act(() => vi.advanceTimersByTime(6500));
+    expect(screen.getByRole("heading")).toHaveTextContent("Antes de trocar");
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event("visibilitychange"));
+    act(() => vi.advanceTimersByTime(6500));
+    expect(screen.getByRole("heading")).toHaveTextContent("De volta");
   });
 });

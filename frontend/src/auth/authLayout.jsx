@@ -3,7 +3,7 @@ import Logo from "../components/Logo/Logo";
 import AuthShowcase from "./AuthShowcase";
 import "../styles/login.css";
 
-export default function AuthLayout({ title, subtitle, footerText, footerLinkTo, footerLinkLabel, children }) {
+export default function AuthLayout({ mode, title, subtitle, footerText, footerLinkTo, footerLinkLabel, children }) {
   const location = useLocation();
 
   return (
@@ -22,7 +22,7 @@ export default function AuthLayout({ title, subtitle, footerText, footerLinkTo, 
           </div>
         </div>
       </section>
-      <AuthShowcase />
+      <AuthShowcase mode={mode} />
     </main>
   );
 }

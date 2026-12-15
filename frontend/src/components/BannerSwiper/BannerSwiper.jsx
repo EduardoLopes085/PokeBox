@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Link } from "react-router-dom";
@@ -16,7 +16,7 @@ import expansoesMobile from "../../assets/banners/pokebox-expansoes-mobile.webp"
 import batalhaDesktop from "../../assets/banners/pokebox-batalha-desktop.webp";
 import batalhaMobile from "../../assets/banners/pokebox-batalha-mobile.webp";
 
-const mediaQuery = "(prefers-reduced-motion: reduce)";
+import useSlideshow from "../../hooks/useSlideshow";
 
 const banners = [
   {
@@ -52,56 +52,23 @@ const banners = [
   },
 ];
 
-function subscribe(callback) {
-  const query = window.matchMedia(mediaQuery);
-
-  query.addEventListener("change", callback);
-
-  return () => {
-    query.removeEventListener("change", callback);
-  };
-}
-
-function getSnapshot() {
-  return window.matchMedia(mediaQuery).matches;
-}
-
-function getServerSnapshot() {
-  return false;
-}
-
 export default function BannerSwiper() {
   const slider = useRef(null);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const reduzirMovimento = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
-  );
-
-  useEffect(() => {
-    if (reduzirMovimento || paused || hovered) return;
-    const timer = setTimeout(() => slider.current?.slideNext(), 5000);
-    return () => clearTimeout(timer);
-  }, [active, reduzirMovimento, paused, hovered]);
+  const { paused, reduced, toggle, focusHandlers } = useSlideshow(active, 5000, () => slider.current?.slideNext());
 
   return (
     <section
       className={styles.bannerSection}
       aria-label="Destaques da PokeBox"
-      onPointerEnter={(event) => setHovered(event.pointerType === "mouse")}
-      onPointerLeave={() => setHovered(false)}
     >
       <Swiper
         className={styles.swiper}
         onSwiper={(swiper) => { slider.current = swiper; }}
         onSlideChange={(swiper) => setActive(swiper.realIndex)}
-        onSliderFirstMove={() => setPaused(true)}
         slidesPerView={1}
         loop={true}
-        speed={reduzirMovimento ? 0 : 420}
+        speed={reduced ? 0 : 420}
       >
         {banners.map((banner, index) => (
           <SwiperSlide key={banner.id}>
@@ -132,7 +99,7 @@ export default function BannerSwiper() {
 
                 <Link
                   to={banner.link}
-                  onFocus={() => setPaused(true)}
+                  {...focusHandlers}
                   className={styles.bannerButton}
                 >
                   {banner.textoBotao}
@@ -150,21 +117,17 @@ export default function BannerSwiper() {
             className={styles.indicator}
             aria-current={active === index ? "true" : undefined}
             aria-label={`Mostrar destaque ${index + 1} de ${banners.length}: ${banner.titulo}`}
-            onClick={() => {
-              setPaused(true);
-              slider.current?.slideToLoop(index);
-            }}
+            {...focusHandlers}
+            onClick={() => slider.current?.slideToLoop(index)}
           />
         ))}
-        {!reduzirMovimento && (
-          <button
-            type="button"
-            aria-label={paused ? "Retomar destaques" : "Pausar destaques"}
-            onClick={() => setPaused(!paused)}
-          >
-            {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-          </button>
-        )}
+        <button
+          type="button"
+          aria-label={paused ? "Retomar destaques" : "Pausar destaques"}
+          onClick={toggle}
+        >
+          {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        </button>
       </div>
     </section>
   );
