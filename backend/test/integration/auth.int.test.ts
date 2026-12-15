@@ -13,7 +13,7 @@ afterAll(() => ctx.close());
 
 function newAccount() {
   const username = uniqueName('auth');
-  return { username, name: 'Conta de Teste', email: `${username}@teste.dev`, password: 'senha-forte-123' };
+  return { username, name: 'Conta de Teste', city: 'Fortaleza', state: 'CE', email: `${username}@teste.dev`, password: 'senha-forte-123' };
 }
 
 describe('POST /auth/register', () => {
@@ -26,6 +26,34 @@ describe('POST /auth/register', () => {
     expect(res.body.data.token).toEqual(expect.any(String));
     expect(res.body.data.user).toMatchObject({ username: account.username, email: account.email });
     expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|senha-forte-123/);
+  });
+
+  test('grava o perfil no cadastro e mantém os dados privados fora da coleção pública', async () => {
+    const account = newAccount();
+    const privateFields = {
+      phone: '85912345678', cep: '60000000', street: 'Rua de Teste',
+      number: '12', neighborhood: 'Centro', complement: 'Bloco A',
+    };
+    const res = await request(ctx.app).post('/auth/register')
+      .send({ ...account, ...privateFields, city: ' Fortaleza ', state: 'ce', role: 'ADMIN' }).expect(201);
+    const me = await request(ctx.app).get('/auth/me').set(bearer(res.body.data.token)).expect(200);
+    expect(me.body.data.user).toMatchObject({ ...privateFields, city: 'Fortaleza', state: 'CE', role: 'USER' });
+
+    const collection = await request(ctx.app).get(`/users/${account.username}/collection`).expect(200);
+    expect(collection.body.data.user.username).toBe(account.username);
+    for (const key of Object.keys(privateFields)) {
+      expect(res.body.data.user).not.toHaveProperty(key);
+      expect(collection.body.data.user).not.toHaveProperty(key);
+    }
+  });
+
+  test('localização ou contato inválido não cria conta parcial', async () => {
+    const account = newAccount();
+    const res = await request(ctx.app).post('/auth/register')
+      .send({ ...account, city: ' ', state: 'ZZ', phone: '1', cep: '123' }).expect(400);
+    expect(res.body.details.map((item: { field: string }) => item.field))
+      .toEqual(expect.arrayContaining(['city', 'state', 'phone', 'cep']));
+    await request(ctx.app).post('/auth/register').send(account).expect(201);
   });
 
   test('e-mail repetido → 409', async () => {

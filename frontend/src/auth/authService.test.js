@@ -107,6 +107,8 @@ describe("AuthService", () => {
 
     const resultado = await service.register({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash_ketchum",
       email: "ash@pokebox.dev",
       password: "senha-forte",
@@ -124,13 +126,15 @@ describe("AuthService", () => {
 
     const resultado = await service.register({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
       password: "senha-forte",
       confirmPassword: "senha-forte",
     });
 
-    expect(resultado).toEqual({ ok: false, message: "E-mail ou username já cadastrado" });
+    expect(resultado).toEqual({ ok: false, conflict: true, message: "E-mail ou nome de usuário já cadastrado." });
   });
 
   it("cria sessão e manda só os campos da API quando o cadastro é válido", async () => {
@@ -141,6 +145,8 @@ describe("AuthService", () => {
 
     const resultado = await service.register({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
       password: "senha-forte",
@@ -150,6 +156,8 @@ describe("AuthService", () => {
     expect(resultado.ok).toBe(true);
     expect(gateway.register).toHaveBeenCalledWith({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
       password: "senha-forte",

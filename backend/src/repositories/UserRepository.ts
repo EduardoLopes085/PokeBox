@@ -47,7 +47,9 @@ export type ExistingUser = Prisma.UserGetPayload<{ select: typeof existingUserFi
 export type PublicProfileUser = Prisma.UserGetPayload<{ select: typeof publicProfileFields }>;
 export type CollectorSummary = Pick<PublicProfileUser, 'username' | 'name'>;
 
-export interface NewUser {
+export interface NewUser extends UserProfileChanges {
+  city: string;
+  state: string;
   username: string;
   name: string;
   email: string;

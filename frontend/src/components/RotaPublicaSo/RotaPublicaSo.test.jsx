@@ -24,6 +24,18 @@ function servicoQueEntra() {
   return { ...service, login: entrar, register: entrar };
 }
 
+async function cadastrar() {
+  await userEvent.type(screen.getByLabelText("Nome"), "Ash");
+  await userEvent.type(screen.getByLabelText("Nome de usuário"), "ash");
+  await userEvent.type(screen.getByLabelText("E-mail"), "ash@teste.dev");
+  await userEvent.type(screen.getByLabelText("Senha"), "senha-forte");
+  await userEvent.type(screen.getByLabelText("Confirmar senha"), "senha-forte");
+  await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
+  await userEvent.type(screen.getByLabelText("Cidade"), "Fortaleza");
+  await userEvent.selectOptions(screen.getByLabelText("UF"), "CE");
+  await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+}
+
 function montar(service, entrada) {
   render(
     <MemoryRouter initialEntries={[entrada]}>
@@ -75,7 +87,7 @@ describe("RotaPublicaSo", () => {
     montar(servicoQueEntra(), { pathname: "/login", state: { de: "/colecao" } });
 
     await userEvent.click(screen.getByRole("link", { name: "Criar conta" }));
-    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+    await cadastrar();
 
     expect(await screen.findByText("Em /colecao")).toBeInTheDocument();
   });
@@ -92,7 +104,7 @@ describe("RotaPublicaSo", () => {
   it("cadastro sem página de origem vai para a home", async () => {
     montar(servicoQueEntra(), "/register");
 
-    await userEvent.click(screen.getByRole("button", { name: "Criar conta" }));
+    await cadastrar();
 
     expect(await screen.findByText("Em /")).toBeInTheDocument();
   });

@@ -20,6 +20,7 @@ function zodAceita(username: string) {
   return registerSchema.safeParse({
     username,
     name: 'Nome Valido',
+    city: 'Fortaleza', state: 'CE',
     email: 'valido@teste.com',
     password: 'senhaForte123',
   }).success;

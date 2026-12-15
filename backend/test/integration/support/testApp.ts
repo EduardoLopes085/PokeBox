@@ -50,7 +50,7 @@ export async function registerUser(app: Express, prefix = 'u'): Promise<TestUser
   const email = `${username}@teste.dev`;
   const password = 'senha-de-teste-123';
 
-  const res = await request(app).post('/auth/register').send({ username, name: `Teste ${username}`, email, password });
+  const res = await request(app).post('/auth/register').send({ username, name: `Teste ${username}`, email, password, city: 'Fortaleza', state: 'CE' });
   if (res.status !== 201) {
     throw new Error(`cadastro de ${username} falhou: ${res.status} ${JSON.stringify(res.body)}`);
   }
