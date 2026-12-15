@@ -8,7 +8,8 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout
-      subtitle="Crie sua conta e comece a montar a coleção dos seus sonhos."
+      title="Crie sua conta"
+      subtitle="Seu nome e usuário aparecem no perfil público."
       footerText="Já tem conta?"
       footerLinkTo="/login"
       footerLinkLabel="Entrar"

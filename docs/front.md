@@ -22,6 +22,10 @@ Na home, os destaques têm pausa manual e param ao focar o link. Com movimento r
 | `/perfil` | Meu perfil e conta | login |
 | qualquer outra | Página 404 | pública |
 
+O cadastro em `/register` valida primeiro nome, usuário, e-mail e senha. A segunda etapa exige cidade e UF, com uma seção opcional de telefone e endereço. Voltar preserva os dados na memória do formulário. O envio final usa uma única chamada a `POST /auth/register`. Um conflito de cadastro devolve o foco à primeira etapa. O armazenamento da sessão continua limitado ao token, nome e usuário.
+
+O painel de apresentação em `AuthShowcase` usa cartas do projeto e a [arte de Haunter do repositório PokeAPI/sprites](https://github.com/PokeAPI/sprites/blob/master/sprites/pokemon/other/official-artwork/93.png) como máscara local. O carrossel inicia pausado quando há preferência por movimento reduzido. A navegação manual interrompe a rotação.
+
 As rotas com login passam pela `RotaPrivada`, que manda para `/login` e volta para a página de origem depois de entrar; `/login` e `/register` passam pela `RotaPublicaSo`, que manda quem já está logado para a origem ou para a home (`frontend/src/App.jsx`).
 
 ## O que cada entrega trouxe

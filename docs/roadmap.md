@@ -14,7 +14,7 @@ Os marcos abaixo descrevem o trabalho planejado. Cada entrega deve demonstrar o 
 
 ## [02 · Perfis e descoberta por cidade](https://github.com/EduardoLopes085/PokeBox/milestone/2)
 
-- Padronizar cidade e UF por município. Solicitar os dados no cadastro e permitir que usuários antigos completem o perfil antes de negociar. Preservar privacidade do endereço e do CEP.
+- Padronizar cidade e UF por município. Manter cidade e UF obrigatórias no cadastro e permitir que usuários antigos completem o perfil antes de negociar. Telefone, CEP e endereço são opcionais. Preservar privacidade do endereço e do CEP.
 - Evoluir `/u/:username` com avatar, biografia, data de entrada, coleção pública, cartas disponíveis e total de trocas concluídas. Acrescentar avaliações e leilões à medida que os respectivos marcos forem entregues.
 - Filtrar anúncios e colecionadores por cidade ou estado. Permitir controlar visibilidade e descoberta regional. A participação como interessado em um leilão fica privada por padrão.
 
