@@ -3,6 +3,7 @@ import { registerSchema, loginSchema } from './auth.schema.js';
 const payloadValido = {
   username: 'paahdiego',
   name: 'Patrick Silva',
+  city: 'Fortaleza', state: 'CE',
   email: 'patrick@teste.com',
   password: 'senhaForte123',
 };
@@ -11,6 +12,12 @@ describe('registerSchema', () => {
   it('aceita um payload valido', () => {
     expect(() => registerSchema.parse(payloadValido)).not.toThrow();
   });
+
+  it.each([{ city: undefined }, { state: undefined }, { city: '123' }, { state: 'ZZ' }, { cep: '1' }, { phone: '12' }])(
+    'recusa perfil inválido %j', (campos) => {
+      expect(registerSchema.safeParse({ ...payloadValido, ...campos }).success).toBe(false);
+    },
+  );
 
   it('normaliza o email para minusculas', () => {
     const resultado = registerSchema.parse({ ...payloadValido, email: 'PATRICK@TESTE.COM' });

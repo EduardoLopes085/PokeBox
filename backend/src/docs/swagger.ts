@@ -1758,8 +1758,16 @@ export const swaggerSpec = {
     schemas: {
       RegisterRequest: {
         type: "object",
-        required: ["username", "name", "email", "password"],
+        required: ["username", "name", "email", "password", "city", "state"],
         properties: {
+          city: { type: "string", minLength: 2, maxLength: 100, example: "Fortaleza" },
+          state: { type: "string", description: "UF brasileira", example: "CE" },
+          phone: { type: "string", pattern: "^[0-9]{10,11}$", nullable: true },
+          cep: { type: "string", pattern: "^[0-9]{8}$", nullable: true },
+          street: { type: "string", maxLength: 150, nullable: true },
+          number: { type: "string", maxLength: 10, nullable: true },
+          complement: { type: "string", maxLength: 100, nullable: true },
+          neighborhood: { type: "string", maxLength: 100, nullable: true },
           username: {
             type: "string",
             pattern: "^[a-z0-9_]{3,20}$",

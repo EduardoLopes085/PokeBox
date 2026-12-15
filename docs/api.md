@@ -28,7 +28,7 @@ Em `GET /collection` e `GET /wishlist`, a resposta paginada inclui `data.filters
 
 | Rota | | O que faz |
 |---|---|---|
-| `POST /auth/register` | | cria conta (`username`, `name`, `email`, `password`) e devolve o token |
+| `POST /auth/register` | | exige `username`, `name`, `email`, `password`, `city` e `state` (UF brasileira). Aceita `phone` com DDD (10 ou 11 dígitos), `cep` (8 dígitos), `street`, `number`, `complement` e `neighborhood` opcionais. A conta e o perfil são gravados juntos. O token permite consultar os dados privados em `GET /auth/me` |
 | `POST /auth/login` | | login com e-mail e senha, devolve o token |
 | `GET /auth/me` | 🔒 | dados do usuário logado |
 | `GET /auth/admin-check` | 🔒 ADMIN | testa o acesso de admin |

@@ -36,7 +36,7 @@ function setup(stored: UserWithCredentials | null = ashWithPassword) {
   return { users, hasher, tokens, service: new AuthService(users, hasher, tokens) };
 }
 
-const newUser = { username: 'gary', name: 'Gary Oak', email: 'gary@pokebox.dev', password: 'senhaForte123' };
+const newUser = { city: 'Fortaleza', state: 'CE' as const, username: 'gary', name: 'Gary Oak', email: 'gary@pokebox.dev', password: 'senhaForte123' };
 
 describe('AuthService.register', () => {
   it('cria o usuário com a senha em hash e devolve o token', async () => {
@@ -46,6 +46,7 @@ describe('AuthService.register', () => {
 
     expect(users.findByEmailOrUsername).toHaveBeenCalledWith('gary@pokebox.dev', 'gary');
     expect(users.create).toHaveBeenCalledWith({
+      city: 'Fortaleza', state: 'CE',
       username: 'gary',
       name: 'Gary Oak',
       email: 'gary@pokebox.dev',
