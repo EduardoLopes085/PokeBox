@@ -1789,10 +1789,10 @@ export const swaggerSpec = {
           },
           password: {
             type: "string",
-            minLength: 8,
+            minLength: 15,
             maxLength: 72,
-            description: "O limite de 72 é do bcrypt, que trunca acima disso.",
-            example: "senhaForte123",
+            description: "Mínimo de 15 caracteres sem contar espaços nas pontas. Máximo de 72 bytes UTF-8. Evite repetições, sequências previsíveis, usuário ou e-mail como senha.",
+            example: "aquarela na serra",
           },
         },
       },

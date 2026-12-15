@@ -22,7 +22,7 @@ function zodAceita(username: string) {
     name: 'Nome Valido',
     city: 'Fortaleza', state: 'CE',
     email: 'valido@teste.com',
-    password: 'senhaForte123',
+    password: 'aquarela na serra',
   }).success;
 }
 

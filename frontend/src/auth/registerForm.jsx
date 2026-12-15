@@ -1,11 +1,31 @@
 import { useState } from "react";
 import { ArrowLeft, ChevronDown, LockKeyhole } from "lucide-react";
+import { passwordError } from "./password";
 import Field from "../components/ui/field";
 import { useRegisterForm } from "../hooks/useRegisterForm";
 import { UFS } from "../utils/perfil";
 
+function PasswordHint({ values }) {
+  const password = values.password ?? "";
+  const error = passwordError(password, values);
+  const long = Array.from(password.trim()).length >= 20 && new Set(password.toLowerCase()).size >= 10;
+  const level = !password ? 0 : error ? 1 : long ? 3 : 2;
+  const hints = [
+    "Use pelo menos 15 caracteres. Experimente uma frase.",
+    error,
+    "Senha aceitável. Mais palavras ajudam.",
+    "Força estimada da senha: alta.",
+  ];
+  return (
+    <div id="password-hint" className="passwordHint" data-level={level} role="status" aria-label="Força da senha">
+      <span aria-hidden="true" />
+      {hints[level]}
+    </div>
+  );
+}
+
 export default function RegisterForm({ onSuccess }) {
-  const { form, step, errors, message, loading, expanded, setExpanded, bind, submit, back } = useRegisterForm(onSuccess);
+  const { values, form, step, errors, message, loading, expanded, setExpanded, bind, submit, back } = useRegisterForm(onSuccess);
   const [show, setShow] = useState(false);
 
   function input(name, label, props) {
@@ -36,12 +56,14 @@ export default function RegisterForm({ onSuccess }) {
           <Field htmlFor="password" label="Senha" error={errors.password}>
             <div className="field">
               <input {...bind("password")} type={show ? "text" : "password"} autoComplete="new-password"
-                placeholder="8 a 72 caracteres" required />
+                aria-describedby={errors.password ? "password-erro" : "password-hint"}
+                placeholder="Use uma frase única" required />
               <button type="button" className="eye" aria-pressed={show} aria-label="Mostrar senha" onClick={() => setShow(!show)}>
                 {show ? "ocultar" : "mostrar"}
               </button>
             </div>
           </Field>
+          {!errors.password && <PasswordHint values={values} />}
           {input("confirmPassword", "Confirmar senha", { type: show ? "text" : "password", autoComplete: "new-password", placeholder: "Repita sua senha", required: true })}
         </>
       ) : (

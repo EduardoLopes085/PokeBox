@@ -144,17 +144,17 @@ test: ## roda o smoke test da API (precisa de 'make dev' em outro terminal)
 	@echo ""
 	@$(MAKE) --no-print-directory clean-users > /dev/null 2>&1 || true
 	@printf '%-34s' "health -> 200";              curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/health
-	@printf '%-34s' "register valido -> 201";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"senhaForte123","city":"Fortaleza","state":"CE"}'
-	@printf '%-34s' "email duplicado -> 409";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"senhaForte123","city":"Fortaleza","state":"CE"}'
-	@printf '%-34s' "username duplicado -> 409";  curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Outra Pessoa","email":"outro@teste.com","password":"senhaForte123","city":"Fortaleza","state":"CE"}'
+	@printf '%-34s' "register valido -> 201";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'
+	@printf '%-34s' "email duplicado -> 409";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'
+	@printf '%-34s' "username duplicado -> 409";  curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Outra Pessoa","email":"outro@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'
 	@printf '%-34s' "corpo invalido -> 400";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"AB","name":"x","email":"nao-eh-email","password":"123"}'
-	@printf '%-34s' "login valido -> 200";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"senhaForte123"}'
+	@printf '%-34s' "login valido -> 200";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"aquarela-na-serra"}'
 	@printf '%-34s' "senha errada -> 401";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"senhaErrada"}'
 	@printf '%-34s' "email inexistente -> 401";   curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"naoexiste@teste.com","password":"qualquer"}'
 	@printf '%-34s' "rota inexistente -> 404";    curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/nao-existe
 	@printf '%-34s' "me sem token -> 401";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me
 	@printf '%-34s' "me token invalido -> 401";   curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me -H 'Authorization: Bearer token.invalido.aqui'
-	@TOKEN=$$(curl -s -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"senhaForte123"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])'); \
+	@TOKEN=$$(curl -s -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"aquarela-na-serra"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])'); \
 	printf '%-34s' "me com token -> 200";         curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me -H "Authorization: Bearer $$TOKEN"; \
 	printf '%-34s' "sem a palavra Bearer -> 401"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me -H "Authorization: $$TOKEN"; \
 	printf '%-34s' "USER em rota admin -> 403";   curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/admin-check -H "Authorization: Bearer $$TOKEN"
@@ -224,8 +224,8 @@ test-profile: ## smoke test do perfil publico (#12) com os usuarios do seed
 	printf '%-34s' "privado some -> $$((PUBLIC-1))"; curl -s $$P | $(COUNT); \
 	curl -s -o /dev/null -X PATCH $(API)/collection/$$ITEM -H "$$A" -H "$$J" -d '{"isPublic":true}'; \
 	printf '%-34s' "restaurado -> $$PUBLIC";      curl -s $$P | $(COUNT); \
-	curl -s -o /dev/null -X POST $(API)/auth/register -H "$$J" -d '{"username":"perfil_off","name":"Perfil Off","email":"perfil@teste.com","password":"senhaForte123","city":"Fortaleza","state":"CE"}'; \
-	OFF=$$($(LOGIN) '{"email":"perfil@teste.com","password":"senhaForte123"}' | $(JSON) 'd["data"]["token"]'); \
+	curl -s -o /dev/null -X POST $(API)/auth/register -H "$$J" -d '{"username":"perfil_off","name":"Perfil Off","email":"perfil@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'; \
+	OFF=$$($(LOGIN) '{"email":"perfil@teste.com","password":"aquarela-na-serra"}' | $(JSON) 'd["data"]["token"]'); \
 	printf '%-34s' "conta nova -> 200";           curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/users/perfil_off/collection; \
 	curl -s -o /dev/null -X DELETE $(API)/user/me -H "Authorization: Bearer $$OFF"; \
 	printf '%-34s' "conta desativada -> 404";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/users/perfil_off/collection; \

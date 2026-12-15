@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { passwordError } from './password.rule.js';
 
 import { updateUserSchema, usernameRule } from './user.schema.js';
 
@@ -20,10 +21,10 @@ export const registerSchema = z.object({
   neighborhood: profile.neighborhood,
   name: z.string().trim().min(2, 'name: mínimo 2 caracteres').max(120),
   email: z.email('email inválido').toLowerCase(),
-  password: z
-    .string()
-    .min(8, 'password: mínimo 8 caracteres')
-    .max(72, 'password: máximo 72 caracteres'),
+  password: z.string(),
+}).superRefine((fields, ctx) => {
+  const message = passwordError(fields.password, fields);
+  if (message) ctx.addIssue({ code: 'custom', path: ['password'], message });
 });
 
 export const loginSchema = z.object({

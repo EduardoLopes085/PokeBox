@@ -76,10 +76,10 @@ describe('POST /auth/register', () => {
     expect(res.status).toBe(409);
   });
 
-  test('senha curta → 400 com details', async () => {
+  test.each(['123', 'abcabcabcabcabc', 'á'.repeat(36) + '!'])('senha inválida → 400 com details (%#)', async password => {
     const res = await request(ctx.app)
       .post('/auth/register')
-      .send({ ...newAccount(), password: '123' });
+      .send({ ...newAccount(), password });
 
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
