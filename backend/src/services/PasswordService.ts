@@ -24,23 +24,33 @@ export class PasswordService {
   async request(email: string) {
     const token = randomBytes(32).toString('hex');
     const tokenHash = digest(token);
-    const userId = await this.db.$transaction(async tx => {
+    const account = await this.db.$transaction(async tx => {
       // Serialize issuance with password changes. Never hold a lock during mail delivery.
       const [user] = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM "User" WHERE email = ${email} FOR UPDATE`;
-      if (!user || !await tx.user.count({ where: { id: user.id, email, ...eligible } })) return;
-      const data = { tokenHash, expiresAt: new Date(Date.now() + 15 * 60_000) };
+      if (!user) return;
+      const current = await tx.user.findFirst({
+        where: { id: user.id, email, ...eligible }, select: { id: true, tokenVersion: true },
+      });
+      if (!current) return;
+      const data = { pendingHash: tokenHash };
       await tx.passwordReset.upsert({
         where: { userId: user.id }, update: data, create: { userId: user.id, ...data },
       });
-      return user.id;
+      return current;
     });
-    if (!userId) return;
+    if (!account) return;
+    const pending = { userId: account.id, pendingHash: tokenHash };
     try {
       await this.mailer.sendReset(email, token);
     } catch (error) {
-      await this.db.passwordReset.deleteMany({ where: { userId, tokenHash } });
+      await this.db.passwordReset.updateMany({ where: pending, data: { pendingHash: null } });
       throw error;
     }
+    // A newer request replaces pendingHash. A password change deletes the entire row.
+    await this.db.passwordReset.updateMany({
+      where: { ...pending, user: { ...eligible, email, tokenVersion: account.tokenVersion } },
+      data: { tokenHash, expiresAt: new Date(Date.now() + 15 * 60_000), pendingHash: null },
+    });
   }
 
   async reset(token: string, password: string) {

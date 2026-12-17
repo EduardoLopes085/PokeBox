@@ -18,8 +18,9 @@ model EmailVerification {
 
 model PasswordReset {
   userId    String   @id
-  tokenHash String   @unique
-  expiresAt DateTime
+  tokenHash String?  @unique
+  expiresAt DateTime?
+  pendingHash String?
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
