@@ -12,28 +12,46 @@ export class EmailVerificationService {
   async send({ id, email }: { id: string; email: string }) {
     const token = randomBytes(32).toString('hex');
     const tokenHash = hash(token);
-    const now = Date.now();
+    const eligible = { id, email, accountStatus: 'PENDING_VERIFICATION' as const, deletedAt: null, emailVerified: false };
     await this.db.$transaction(async tx => {
       // Serialize issuance for the same account, including simultaneous resends.
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${id} FOR UPDATE`;
       const user = await tx.user.findFirst({
-        where: { id, email, accountStatus: 'PENDING_VERIFICATION', deletedAt: null, emailVerified: false },
-        select: { emailVerification: { select: { createdAt: true } } },
+        where: eligible,
+        select: {
+          emailVerification: { select: { createdAt: true } },
+          pendingEmailVerification: { select: { createdAt: true } },
+        },
       });
       if (!user) throw new AppError(409, 'Não há confirmação pendente para esta conta.');
-      if (user.emailVerification && now - user.emailVerification.createdAt.getTime() < 60000) {
+      const now = new Date();
+      // A reservation abandoned by a stopped process expires after the same cooldown.
+      if ([user.emailVerification, user.pendingEmailVerification].some(row =>
+        row && now.getTime() - row.createdAt.getTime() < 60000)) {
         throw new AppError(429, 'Aguarde um minuto antes de solicitar outro link.');
       }
-      const data = { email, tokenHash, createdAt: new Date(now), expiresAt: new Date(now + 86400000) };
-      await tx.emailVerification.upsert({ where: { userId: id }, create: { userId: id, ...data }, update: data });
+      const data = { tokenHash, createdAt: now };
+      await tx.pendingEmailVerification.upsert({ where: { userId: id }, create: { userId: id, ...data }, update: data });
     });
 
+    const attempt = { userId: id, tokenHash };
     try {
       await this.mailer.sendVerification(email, token);
     } catch {
-      await this.db.emailVerification.deleteMany({ where: { userId: id, tokenHash } });
+      await this.db.pendingEmailVerification.deleteMany({ where: attempt });
       throw new AppError(503, 'Não foi possível enviar o e-mail. Tente novamente.');
     }
+
+    const activated = await this.db.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${id} FOR UPDATE`;
+      const reservation = await tx.pendingEmailVerification.deleteMany({ where: attempt });
+      if (!reservation.count || !await tx.user.count({ where: eligible })) return false;
+      const now = Date.now();
+      const data = { email, tokenHash, createdAt: new Date(now), expiresAt: new Date(now + 86400000) };
+      await tx.emailVerification.upsert({ where: { userId: id }, create: { userId: id, ...data }, update: data });
+      return true;
+    });
+    if (!activated) throw new AppError(409, 'A solicitação de confirmação não está mais disponível.');
   }
 
   async confirm(token: string) {
@@ -48,6 +66,7 @@ export class EmailVerificationService {
       if (!updated.count) throw invalid();
       const consumed = await tx.emailVerification.deleteMany({ where: { tokenHash, expiresAt: { gt: new Date() } } });
       if (!consumed.count) throw invalid();
+      await tx.pendingEmailVerification.deleteMany({ where: { userId: entry.userId } });
     });
   }
 }

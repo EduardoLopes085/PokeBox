@@ -640,6 +640,12 @@ export const swaggerSpec = {
         },
       },
     },
+    "/auth/verification-options": {
+      get: {
+        tags: ["Auth"], summary: "Consultar disponibilidade da confirmação de e-mail",
+        responses: { 200: { description: "data.enabled indica se a confirmação está habilitada" } },
+      },
+    },
     "/auth/verify-email": {
       post: {
         tags: ["Auth"],
@@ -662,8 +668,8 @@ export const swaggerSpec = {
         responses: {
           200: { description: "Novo link enviado" },
           401: { description: "Sessão inválida" },
-          409: { description: "Conta sem confirmação pendente" },
-          429: { description: "Aguarde o intervalo de reenvio ou a renovação do limite por IP" },
+          409: { description: "Conta sem confirmação pendente ou solicitação substituída" },
+          429: { description: "Intervalo de 60 segundos e limites por hora de 5 tentativas por conta e 60 por IP" },
           503: { description: "Caixa local indisponível" },
         },
       },

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import request from 'supertest';
+import { EmailVerificationService } from '../../src/services/EmailVerificationService.js';
 import { registerUser, startTestApp, type TestApp } from './support/testApp.js';
 
 const messages: string[] = [];
@@ -75,8 +76,70 @@ test('link expirado ou de conta suspensa não ativa o cadastro', async () => {
 
 test('indisponibilidade preserva a conta e permite uma nova tentativa', async () => {
   unavailable = true;
-  const user = await registerUser(ctx.app);
-  unavailable = false;
+  const user = await registerUser(ctx.app).finally(() => { unavailable = false; });
   await resend(user.token).expect(200);
   await confirm(token()).expect(200);
+});
+
+test('falha no reenvio preserva o link de ativação e o prazo originais', async () => {
+  const user = await registerUser(ctx.app);
+  const first = token();
+  const db = ctx.container.infra.prisma;
+  const where = { userId: user.id };
+  const before = await db.emailVerification.update({ where, data: { createdAt: old } });
+  unavailable = true;
+  try {
+    await resend(user.token).expect(503);
+  } finally {
+    unavailable = false;
+  }
+  expect(await db.emailVerification.findUnique({ where })).toEqual(before);
+  expect(await db.pendingEmailVerification.count({ where })).toBe(0);
+  await confirm(first).expect(200);
+});
+
+test('confirmação durante o envio impede a reativação do link por uma resposta atrasada', async () => {
+  const user = await registerUser(ctx.app);
+  const first = token();
+  const db = ctx.container.infra.prisma;
+  const where = { userId: user.id };
+  await db.emailVerification.update({ where, data: { createdAt: old } });
+  let late = '';
+  const verification = new EmailVerificationService(db, {
+    async sendVerification(_, value) {
+      late = value;
+      await confirm(first).expect(200);
+    },
+    async sendReset() {},
+    async sendPasswordChanged() {},
+  });
+  await expect(verification.send(user)).rejects.toMatchObject({ statusCode: 409 });
+  expect(await db.emailVerification.count({ where })).toBe(0);
+  expect(await db.pendingEmailVerification.count({ where })).toBe(0);
+  await confirm(late).expect(400);
+});
+
+test('a sexta tentativa é limitada por conta sem bloquear outra conta no mesmo IP', async () => {
+  const a = await registerUser(ctx.app);
+  const b = await registerUser(ctx.app);
+  const db = ctx.container.infra.prisma;
+  for (let i = 0; i < 5; i++) await resend(a.token).expect(429);
+  for (const user of [a, b]) {
+    await db.emailVerification.update({ where: { userId: user.id }, data: { createdAt: old } });
+  }
+  await resend(a.token).expect(429);
+  await resend(b.token).expect(200);
+});
+
+test('a disponibilidade pública corresponde à configuração das rotas', async () => {
+  const result = await request(ctx.app).get('/auth/verification-options').expect(200);
+  expect(result.body.data.enabled).toBe(true);
+  const disabled = await startTestApp({ MAILPIT_URL: undefined, LOCAL_APP_URL: undefined });
+  try {
+    const response = await request(disabled.app).get('/auth/verification-options').expect(200);
+    expect(response.body.data.enabled).toBe(false);
+    await request(disabled.app).post('/auth/verify-email').send({}).expect(404);
+  } finally {
+    await disabled.close();
+  }
 });

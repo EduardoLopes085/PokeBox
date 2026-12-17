@@ -27,6 +27,10 @@ export function createAuthRoutes(auth: AuthMiddleware, controller: AuthControlle
     res.json({ success: true, data: { enabled: Boolean(controller.passwords) } });
   });
 
+  router.get('/verification-options', (_req, res) => {
+    res.json({ success: true, data: { enabled: Boolean(controller.verification) } });
+  });
+
   if (controller.passwords) {
     router.post('/forgot-password', limit(20), limit(5, req => {
       const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -38,7 +42,8 @@ export function createAuthRoutes(auth: AuthMiddleware, controller: AuthControlle
 
   if (controller.verification) {
     router.post('/verify-email', limit(60), controller.verifyEmail);
-    router.post('/resend-verification', auth.requireAuth, limit(5), controller.resendVerification);
+    router.post('/resend-verification', auth.requireAuth,
+      limit(5, req => currentUser(req).id), limit(60), controller.resendVerification);
   }
 
   router.get('/me', auth.requireAuth, controller.me);

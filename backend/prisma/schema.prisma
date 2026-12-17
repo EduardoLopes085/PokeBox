@@ -16,6 +16,13 @@ model EmailVerification {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
+model PendingEmailVerification {
+  userId    String   @id
+  tokenHash String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model PasswordReset {
   userId    String   @id
   tokenHash String?  @unique
@@ -28,6 +35,7 @@ model User {
   tokenVersion Int @default(0)
   passwordReset PasswordReset?
   emailVerification EmailVerification?
+  pendingEmailVerification PendingEmailVerification?
   safetyAcceptances SafetyAcceptance[]
   id            String        @id @default(uuid())
   username      String        @unique

@@ -120,13 +120,14 @@ A documentação completa, com exemplos de corpo e resposta, está no **Swagger 
 
 ## Confirmação de e-mail local
 
-O Compose de desenvolvimento fornece `MAILPIT_URL` e `LOCAL_APP_URL`. Sem uma das duas variáveis ou com `NODE_ENV=production`, as rotas abaixo não são montadas. O login e os requisitos para negociar permanecem iguais.
+O Compose de desenvolvimento fornece `MAILPIT_URL` e `LOCAL_APP_URL`. Sem uma das duas variáveis ou com `NODE_ENV=production`, a API desabilita a confirmação e o reenvio. O cadastro e o perfil continuam disponíveis, sem o campo adicional de confirmação. O login e os requisitos para negociar permanecem iguais.
 
 | Operação | Resultado |
 | --- | --- |
 | `POST /auth/register` | HTTP 201 com `data.user.verificationStatus` igual a `sent` ou `failed`. Uma falha de envio preserva a conta e a sessão. |
 | `GET /auth/me` | Uma conta pendente recebe `data.user.verificationStatus = pending`. |
-| `POST /auth/resend-verification` | Usa a sessão, sem e-mail no corpo. HTTP 200 ao enviar, 401 sem sessão, 409 sem pendência, 429 antes de 60 s ou após cinco solicitações por IP na hora, 503 em falha na caixa. |
+| `GET /auth/verification-options` | Sempre disponível, sem sessão. HTTP 200 com `data.enabled`. A interface consulta a opção antes de oferecer confirmação ou reenvio. |
+| `POST /auth/resend-verification` | Usa a sessão, sem e-mail no corpo. HTTP 200 ao enviar, 401 sem sessão, 409 sem pendência elegível ou se a tentativa foi substituída, 429 antes de 60 s ou ao exceder cinco tentativas por conta ou 60 por IP em uma hora, 503 em falha na caixa. Uma falha de envio preserva o link anterior e o prazo original. |
 | `POST /auth/verify-email` | Recebe `{"token":"<64 caracteres hexadecimais>"}`. HTTP 200 ao confirmar, 400 para token inválido, expirado ou consumido, 429 por excesso de solicitações. |
 
 Para testar, criar uma conta fictícia em [cadastro](http://localhost:5173/register), abrir o [Mailpit](http://localhost:8025) e seguir o link. Confirmar na página, reabrir a mesma mensagem e verificar que a segunda tentativa é recusada. Um novo envio pelo perfil substitui o anterior. A caixa de desenvolvimento é compartilhada por quem acessa a máquina. Usar somente dados de teste.

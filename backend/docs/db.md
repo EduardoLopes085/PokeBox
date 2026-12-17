@@ -308,6 +308,8 @@ Na versão 1, o participante declara “Tenho 18 anos ou mais e li as orientaç�
 
 A migration `20261215150000_email_verification` cria `EmailVerification` com uma linha por conta, destino, hash SHA-256 exclusivo do token, data de emissão e validade de 24 h. A confirmação atualiza apenas a conta pendente, com o mesmo endereço e sem exclusão, e remove o token na mesma transação. Um reenvio substitui o registro. Links vencidos não funcionam e a linha pode permanecer até novo envio ou exclusão da conta em cascata. A migration não modifica os usuários existentes.
 
+A migration `20261217160000_pending_email_verification` cria `PendingEmailVerification` para reservar uma tentativa por usuário sem alterar o link ativo. A reserva guarda o hash e o horário. Após 60 segundos, outra tentativa pode substituir uma reserva abandonada. O envio ocorre fora da transação. Só a reserva vigente pode substituir o link ativo depois do aceite pelo Mailpit, se a conta continuar elegível. Em caso de falha, a limpeza remove apenas a reserva correspondente. Confirmar o endereço consome o link e descarta a reserva na mesma transação.
+
 ## Sessões e recuperação de senha
 
 A migration `20261216160000_password_recovery` cria `PasswordReset` (uma linha por usuário, hash SHA-256 único, validade de 15 minutos, exclusão em cascata) e adiciona `User.tokenVersion` com valor inicial zero. JWTs anteriores sem versão correspondem a zero. A busca da sessão confere ID e versão sem retornar a versão no perfil.
