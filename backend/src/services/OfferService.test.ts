@@ -199,7 +199,7 @@ describe('changeStatus para ACCEPTED cria a troca (RN-08)', () => {
 });
 
 describe('create', () => {
-  const input: CreateOfferInput = { quantity: 1, items: [{ collectionItemId: 'item-proposer', quantity: 1 }] };
+  const input: CreateOfferInput = { safetyAcceptance: { confirmed: true, version: 1 }, quantity: 1, items: [{ collectionItemId: 'item-proposer', quantity: 1 }] };
   const proposer = { id: PROPOSER_ID, role: 'USER' as const };
 
   it('trava as cartas em ordem e grava a oferta na unidade de trabalho', async () => {
@@ -213,6 +213,7 @@ describe('create', () => {
       proposerId: PROPOSER_ID,
       quantity: 1,
       message: undefined,
+      safetyVersion: 1,
       items: input.items,
     });
   });

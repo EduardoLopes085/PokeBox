@@ -1,3 +1,4 @@
+import { montarMudancas, validarPerfil } from "../utils/perfil";
 import { errosPorCampo, mensagemAmigavel } from "../api/mensagens";
 
 export class AuthService {
@@ -13,6 +14,15 @@ export class AuthService {
   }
 
   getSession = () => this.session;
+
+  acompanharSessao() {
+    const session = this.session;
+    const token = this.tokenStore.get();
+    return {
+      autenticada: Boolean(token),
+      atual: () => session === this.session && token === this.tokenStore.get(),
+    };
+  }
 
   saiuPorVontade = () => this.saidaVoluntaria;
 
@@ -61,12 +71,15 @@ export class AuthService {
   }
 
   async register(payload) {
-    const errors = this.registerValidator.validate(payload);
+    const profile = montarMudancas(payload, {});
+    const errors = { ...validarPerfil(profile), ...this.registerValidator.validate(payload) };
+    if (!profile.city || profile.city.length < 2 || !/\p{L}/u.test(profile.city)) errors.city = "Informe sua cidade.";
+    if (!profile.state) errors.state = "Selecione a UF.";
     if (Object.keys(errors).length) return { ok: false, errors };
 
     try {
       const { token, user } = await this.gateway.register({
-        name: payload.name,
+        ...profile,
         username: payload.username,
         email: payload.email,
         password: payload.password,
@@ -74,6 +87,9 @@ export class AuthService {
       this.startSession(token, user);
       return { ok: true, user };
     } catch (e) {
+      if (e.status === 409) {
+        return { ok: false, conflict: true, message: "E-mail ou nome de usuário já cadastrado." };
+      }
       return this.falha(e);
     }
   }

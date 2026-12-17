@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { adminCheck, deactivateMe, getMe, updateMe } from "../../api/auth";
 import { errosPorCampo } from "../../api/mensagens";
 import { listMyTrades } from "../../api/trades";
+import PasswordLink from "../../auth/PasswordLink";
 import { useAuthService } from "../../auth/useAuthService";
 import { useAcao } from "../../hooks/useAcao";
 import { useCarregar } from "../../hooks/useCarregar";
@@ -95,6 +96,7 @@ function SecaoConta({ user }) {
         Papel: <strong>{user.role}</strong> · status: <strong>{user.accountStatus}</strong>
       </p>
       <div className={styles.acoesConta}>
+        <PasswordLink change className={styles.botaoConta} />
         {user.role === "ADMIN" && (
           <button type="button" className={styles.botaoConta} onClick={testarAdmin} disabled={acao.ocupado}>
             Testar acesso de ADMIN
@@ -176,6 +178,9 @@ export default function Perfil() {
 
         <div className={styles.conteudo}>
           <Aviso erro={erro} onTentarDeNovo={recarregar} />
+          {dados.user.verificationStatus === "pending" && (
+            <Link className={styles.link} to="/confirmar-email">Confirmar meu e-mail</Link>
+          )}
           <Aviso erro={salvar.erro} campos={CAMPOS_EDITAVEIS} />
 
           {secaoAtiva === "perfil" && (

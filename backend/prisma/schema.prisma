@@ -7,7 +7,36 @@ datasource db {
   provider = "postgresql"
 }
 
+model EmailVerification {
+  userId    String   @id
+  tokenHash String   @unique
+  email     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PendingEmailVerification {
+  userId    String   @id
+  tokenHash String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordReset {
+  userId    String   @id
+  tokenHash String?  @unique
+  expiresAt DateTime?
+  pendingHash String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model User {
+  tokenVersion Int @default(0)
+  passwordReset PasswordReset?
+  emailVerification EmailVerification?
+  pendingEmailVerification PendingEmailVerification?
+  safetyAcceptances SafetyAcceptance[]
   id            String        @id @default(uuid())
   username      String        @unique
   name          String
@@ -128,6 +157,7 @@ model Listing {
 }
 
 model Offer {
+  safetyAcceptances SafetyAcceptance[]
   id           String             @id @default(uuid())
   listingId    String
   proposerId   String
@@ -146,6 +176,24 @@ model Offer {
 
   @@index([listingId])
   @@index([proposerId])
+}
+
+enum SafetyContext {
+  PROPOSAL
+  CHAT
+}
+
+model SafetyAcceptance {
+  offerId    String
+  userId     String
+  context    SafetyContext
+  version    Int
+  acceptedAt DateTime      @default(now())
+  offer      Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([offerId, userId, context, version])
+  @@index([userId, acceptedAt])
 }
 
 model OfferItem {

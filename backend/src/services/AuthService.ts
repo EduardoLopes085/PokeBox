@@ -26,8 +26,8 @@ export class AuthService {
     this.dummyHash = hasher.hash(DUMMY_PASSWORD);
   }
 
-  async register({ username, name, email, password }: RegisterInput): Promise<AuthSession> {
-    const alreadyExists = await this.users.findByEmailOrUsername(email, username);
+  async register({ password, ...profile }: RegisterInput): Promise<AuthSession> {
+    const alreadyExists = await this.users.findByEmailOrUsername(profile.email, profile.username);
 
     if (alreadyExists) {
       throw new ConflictError('E-mail ou username já cadastrado');
@@ -35,7 +35,7 @@ export class AuthService {
 
     const passwordHash = await this.hasher.hash(password);
 
-    const user = await this.users.create({ username, name, email, passwordHash });
+    const user = await this.users.create({ ...profile, passwordHash });
 
     return { user, token: this.tokens.sign(user.id) };
   }
@@ -54,8 +54,8 @@ export class AuthService {
 
     await this.users.touchLastLogin(user.id);
 
-    const { passwordHash: _passwordHash, ...safeUser } = user;
+    const { passwordHash: _passwordHash, tokenVersion, ...safeUser } = user;
 
-    return { user: safeUser, token: this.tokens.sign(safeUser.id) };
+    return { user: safeUser, token: this.tokens.sign(safeUser.id, tokenVersion) };
   }
 }

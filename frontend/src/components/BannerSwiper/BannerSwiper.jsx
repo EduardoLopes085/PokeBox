@@ -1,10 +1,9 @@
-import { useSyncExternalStore } from "react";
+import { useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Navigation, Pagination } from "swiper/modules";
 import { Link } from "react-router-dom";
 
 import "swiper/css";
-import "swiper/css/pagination";
 
 import styles from "./BannerSwiper.module.css";
 
@@ -17,13 +16,13 @@ import expansoesMobile from "../../assets/banners/pokebox-expansoes-mobile.webp"
 import batalhaDesktop from "../../assets/banners/pokebox-batalha-desktop.webp";
 import batalhaMobile from "../../assets/banners/pokebox-batalha-mobile.webp";
 
-const mediaQuery = "(prefers-reduced-motion: reduce)";
+import useSlideshow from "../../hooks/useSlideshow";
 
 const banners = [
   {
     id: 1,
     titulo: "Encontre sua próxima raridade",
-    descricao: "Expanda sua coleção com cartas incríveis de Pokémon TCG.",
+    descricao: "Troque suas cartas repetidas com outros colecionadores de Pokémon TCG.",
     textoBotao: "Explorar cartas",
     link: "/catalogo",
     imagemDesktop: colecionismoDesktop,
@@ -53,30 +52,10 @@ const banners = [
   },
 ];
 
-function subscribe(callback) {
-  const query = window.matchMedia(mediaQuery);
-
-  query.addEventListener("change", callback);
-
-  return () => {
-    query.removeEventListener("change", callback);
-  };
-}
-
-function getSnapshot() {
-  return window.matchMedia(mediaQuery).matches;
-}
-
-function getServerSnapshot() {
-  return false;
-}
-
 export default function BannerSwiper() {
-  const reduzirMovimento = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
-  );
+  const slider = useRef(null);
+  const [active, setActive] = useState(0);
+  const { paused, reduced, toggle, focusHandlers } = useSlideshow(active, 5000, () => slider.current?.slideNext());
 
   return (
     <section
@@ -85,25 +64,15 @@ export default function BannerSwiper() {
     >
       <Swiper
         className={styles.swiper}
-        modules={[Autoplay, Navigation, Pagination]}
+        onSwiper={(swiper) => { slider.current = swiper; }}
+        onSlideChange={(swiper) => setActive(swiper.realIndex)}
         slidesPerView={1}
         loop={true}
-        navigation={false}
-        pagination={{ clickable: true }}
-        autoplay={
-          reduzirMovimento
-            ? false
-            : {
-                delay: 5000,
-                disableOnInteraction: false,
-                pauseOnMouseEnter: true,
-              }
-        }
-        speed={reduzirMovimento ? 0 : 600}
+        speed={reduced ? 0 : 420}
       >
-        {banners.map((banner) => (
+        {banners.map((banner, index) => (
           <SwiperSlide key={banner.id}>
-            <article className={styles.banner}>
+            <article className={styles.banner} inert={active !== index}>
               <picture className={styles.bannerPicture}>
                 <source
                   media="(max-width: 768px)"
@@ -120,9 +89,9 @@ export default function BannerSwiper() {
               </picture>
 
               <div className={styles.bannerContent}>
-                <h2 className={styles.bannerTitle}>
+                <h1 className={styles.bannerTitle}>
                   {banner.titulo}
-                </h2>
+                </h1>
 
                 <p className={styles.bannerDescription}>
                   {banner.descricao}
@@ -130,6 +99,7 @@ export default function BannerSwiper() {
 
                 <Link
                   to={banner.link}
+                  {...focusHandlers}
                   className={styles.bannerButton}
                 >
                   {banner.textoBotao}
@@ -139,6 +109,26 @@ export default function BannerSwiper() {
           </SwiperSlide>
         ))}
       </Swiper>
+      <div className={styles.controls}>
+        {banners.map((banner, index) => (
+          <button
+            key={banner.id}
+            type="button"
+            className={styles.indicator}
+            aria-current={active === index ? "true" : undefined}
+            aria-label={`Mostrar destaque ${index + 1} de ${banners.length}: ${banner.titulo}`}
+            {...focusHandlers}
+            onClick={() => slider.current?.slideToLoop(index)}
+          />
+        ))}
+        <button
+          type="button"
+          aria-label={paused ? "Retomar destaques" : "Pausar destaques"}
+          onClick={toggle}
+        >
+          {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+        </button>
+      </div>
     </section>
   );
 }

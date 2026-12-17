@@ -35,8 +35,8 @@ export class PrismaUserRepository implements UserRepository {
     `;
   }
 
-  findById(id: string): Promise<AuthUser | null> {
-    return this.db.user.findUnique({ where: { id }, select: profileUserFields });
+  findById(id: string, tokenVersion: number): Promise<AuthUser | null> {
+    return this.db.user.findUnique({ where: { id, tokenVersion }, select: profileUserFields });
   }
 
   findByEmail(email: string): Promise<UserWithCredentials | null> {

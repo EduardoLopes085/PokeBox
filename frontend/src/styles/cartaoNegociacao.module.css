@@ -12,6 +12,29 @@
   box-shadow: inset 4px 0 0 var(--acento);
 }
 
+.seguranca {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-12);
+  padding: var(--esp-16);
+  background: var(--fundo);
+  border-radius: var(--raio-botao);
+  color: var(--texto-suave);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.seguranca svg {
+  flex: none;
+  color: var(--acento);
+}
+
+.seguranca strong {
+  display: block;
+  color: var(--texto);
+  margin-bottom: var(--esp-4);
+}
+
 .cabecalho {
   display: flex;
   flex-wrap: wrap;

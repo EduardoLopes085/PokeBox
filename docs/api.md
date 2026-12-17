@@ -28,7 +28,7 @@ Em `GET /collection` e `GET /wishlist`, a resposta paginada inclui `data.filters
 
 | Rota | | O que faz |
 |---|---|---|
-| `POST /auth/register` | | cria conta (`username`, `name`, `email`, `password`) e devolve o token |
+| `POST /auth/register` | | exige `username`, `name`, `email`, `password`, `city` e `state` (UF brasileira). A senha deve ter pelo menos 8 caracteres sem contar espaços nas extremidades e até 72 bytes UTF-8 no total. Senhas iguais ao usuário, e-mail ou parte local do e-mail, repetições e padrões previsíveis conhecidos retornam HTTP 400. Aceita `phone` com DDD (10 ou 11 dígitos), `cep` (8 dígitos), `street`, `number`, `complement` e `neighborhood` opcionais. A conta e o perfil são gravados juntos. O token permite consultar os dados privados em `GET /auth/me` |
 | `POST /auth/login` | | login com e-mail e senha, devolve o token |
 | `GET /auth/me` | 🔒 | dados do usuário logado |
 | `GET /auth/admin-check` | 🔒 ADMIN | testa o acesso de admin |
@@ -81,7 +81,7 @@ Em `GET /listings`, `wishlist=true` filtra pela wishlist da sessão antes de pag
 
 | Rota | | O que faz |
 |---|---|---|
-| `POST /listings/:id/offers` | 🔒 | faz uma oferta num anúncio: `quantity` (quantas cartas do anúncio quero), `message?` e `items` (de 1 a 20 cartas da minha coleção, cada uma com `collectionItemId` e `quantity`) |
+| `POST /listings/:id/offers` | 🔒 | exige `"safetyAcceptance": {"confirmed": true, "version": 1}` em cada envio. A conta vem da sessão e o horário vem do banco. Campos da oferta incluem `quantity` (quantas cartas do anúncio quero), `message?` e `items` (de 1 a 20 cartas da minha coleção, cada uma com `collectionItemId` e `quantity`) |
 | `GET /offers/me?status=&side=&page=&limit=` | 🔒 | minhas ofertas: `sent` (que fiz) e `received` (nos meus anúncios), mais novas primeiro. Em `received` sem `status`, as que esperam sua resposta (`PROPOSED`) vêm antes das outras, também com paginação: a página 1 traz as pendentes mesmo que sejam antigas, e a página seguinte continua de onde a anterior parou (#199). Com `side=sent` ou `side=received`, vem só aquele lado em `{ items }` paginado; `page`/`limit` sem `side` → **400**. `status` sozinho não pagina. Em `received` sem `status`, as **em espera** vêm depois das que dá para aceitar e antes das respondidas. Cada oferta traz `tradeId` (id da troca criada no aceite, ou `null`), `tradeStatus` (situação dessa troca: `PROPOSED`, `ACCEPTED`, `REJECTED`, `CANCELED` ou `null`), `items` (as cartas oferecidas, com a cópia gravada na oferta, inclusive depois de recusada, cancelada ou trocada; `collectionItemId` vira `null` se o item sair da coleção), `cancelReason` (`PROPOSER`, `LISTING_CLOSED`, `LISTING_BLOCKED`, `LISTING_TRADED`, `ACCOUNT_DEACTIVATED` ou `null`) e `onHold` (`true` quando está `PROPOSED` mas não dá para aceitar agora: anúncio Em troca ou com menos unidades do que ela pede) |
 | `GET /offers/:id` | 🔒 | detalhe; só quem fez a oferta e o dono do anúncio veem (outros → 404) |
 | `PATCH /offers/:id/status` | 🔒 | `{ status }`: o dono do anúncio aceita (`ACCEPTED`) ou recusa (`REJECTED`); quem fez a oferta cancela (`CANCELED`). **Aceitar já cria a troca** na mesma transação e a resposta traz o `tradeId`; se a troca não puder nascer (cartas indisponíveis, anúncio Em troca, oferta em espera), **422** e nada muda. Oferta aceita não muda mais (**409**) |
@@ -117,3 +117,36 @@ A documentação completa, com exemplos de corpo e resposta, está no **Swagger 
 | 502 | serviço de cartas (TCGdex) fora do ar, sem conexão ou respondendo errado, e sem cópia da carta guardada: "tente novamente em instantes" |
 | 503 | `GET /health/ready` com o banco fora do ar |
 | 504 | serviço de cartas (TCGdex) demorou mais de 8 s para responder, e sem cópia da carta guardada |
+
+## Confirmação de e-mail local
+
+O Compose de desenvolvimento fornece `MAILPIT_URL` e `LOCAL_APP_URL`. Sem uma das duas variáveis ou com `NODE_ENV=production`, a API desabilita a confirmação e o reenvio. O cadastro e o perfil continuam disponíveis, sem o campo adicional de confirmação. O login e os requisitos para negociar permanecem iguais.
+
+| Operação | Resultado |
+| --- | --- |
+| `POST /auth/register` | HTTP 201 com `data.user.verificationStatus` igual a `sent` ou `failed`. Uma falha de envio preserva a conta e a sessão. |
+| `GET /auth/me` | Uma conta pendente recebe `data.user.verificationStatus = pending`. |
+| `GET /auth/verification-options` | Sempre disponível, sem sessão. HTTP 200 com `data.enabled`. A interface consulta a opção antes de oferecer confirmação ou reenvio. |
+| `POST /auth/resend-verification` | Usa a sessão, sem e-mail no corpo. HTTP 200 ao enviar, 401 sem sessão, 409 sem pendência elegível ou se a tentativa foi substituída, 429 antes de 60 s ou ao exceder cinco tentativas por conta ou 60 por IP em uma hora, 503 em falha na caixa. Uma falha de envio preserva o link anterior e o prazo original. |
+| `POST /auth/verify-email` | Recebe `{"token":"<64 caracteres hexadecimais>"}`. HTTP 200 ao confirmar, 400 para token inválido, expirado ou consumido, 429 por excesso de solicitações. |
+
+Para testar, criar uma conta fictícia em [cadastro](http://localhost:5173/register), abrir o [Mailpit](http://localhost:8025) e seguir o link. Confirmar na página, reabrir a mesma mensagem e verificar que a segunda tentativa é recusada. Um novo envio pelo perfil substitui o anterior. A caixa de desenvolvimento é compartilhada por quem acessa a máquina. Usar somente dados de teste.
+
+## Recuperação e alteração de senha local
+
+A API usa o mesmo Mailpit da confirmação de e-mail. Apenas `GET /auth/password-options` está sempre disponível. As três operações a seguir são habilitadas somente com `MAILPIT_URL`, `LOCAL_APP_URL` e ambiente diferente de produção. Não há credenciais adicionais.
+
+| Rota | Dados | Resultado |
+| --- | --- | --- |
+| `GET /auth/password-options` | Sem sessão | HTTP 200 com `data.enabled`. A interface só exibe as ações quando habilitadas. |
+| `POST /auth/forgot-password` | `email` | HTTP 202 para endereço válido, exista conta ou não. Até 20 pedidos por IP e 5 por endereço por hora. O recebimento do pedido não garante a entrega. |
+| `POST /auth/reset-password` | `token`, `newPassword` | HTTP 200 ao alterar. Até 20 tentativas por IP por hora. HTTP 400 para token malformado, vencido, substituído, já usado ou de conta indisponível. |
+| `PATCH /auth/change-password` | Bearer da sessão, `currentPassword`, `newPassword` | HTTP 200 ao alterar. Até 10 tentativas por conta por hora. HTTP 401 sem sessão válida, 403 se a senha atual estiver errada e 409 em conflito de atualização. |
+
+O limite excedido gera HTTP 429 e os contadores ficam em memória. A política de cadastro também se aplica à nova senha. A API responde 422 quando a senha não atende à política ou repete a atual. O navegador confirma a digitação antes de enviar.
+
+Cadastro, login e recuperação removem espaços nas pontas do e-mail, limitam o endereço a 254 caracteres e normalizam para minúsculas. A interface consulta a disponibilidade antes de exibir qualquer formulário de senha, inclusive por URL direta.
+
+O pedido de recuperação é processado em segundo plano, sem fila persistente. Apenas o pedido vigente substitui o link ativo após o aceite do envio pelo Mailpit. Se o envio falhar, o link anterior mantém o prazo original. O link aponta para `/redefinir-senha#<token>`. O token expira em 15 minutos e a abertura da página não o consome. A confirmação de endereço usa outro token. Contas ativas e pendentes podem trocar a senha sem mudar seu estado de verificação. Contas suspensas ou inativas não são reativadas.
+
+Salvar a nova senha invalida sessões e links de recuperação anteriores. O usuário entra novamente pelo login. A falha no aviso posterior é registrada sem desfazer a mudança de senha. Use apenas contas fictícias na caixa compartilhada do Mailpit.

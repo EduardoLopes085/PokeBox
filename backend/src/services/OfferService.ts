@@ -80,6 +80,7 @@ export class OfferService {
       return uow.offers.create({
         listingId,
         proposerId: user.id,
+        safetyVersion: input.safetyAcceptance.version,
         quantity: input.quantity,
         message: input.message,
         items: input.items,

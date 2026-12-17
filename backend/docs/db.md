@@ -297,3 +297,25 @@ WHERE COALESCE(l.anunciado, 0) + ci."reservedQuantity" > ci."quantity";
 ```
 
 Também vale conferir que não sobrou oferta aceita sem troca (a consulta do passo 1 tem que dar 0).
+
+## Aceite do aviso de segurança
+
+`SafetyAcceptance` registra a declaração por oferta, conta, contexto e versão. A data `acceptedAt` vem do PostgreSQL. O registro `PROPOSAL` é criado junto com a oferta. A migration não atribui declarações a ofertas anteriores. O contexto `CHAT` fica reservado para o primeiro acesso de cada participante à conversa. Excluir a oferta ou conta em cascata remove os respectivos aceites.
+
+Na versão 1, o participante declara “Tenho 18 anos ou mais e li as orientações de segurança.” O aviso aborda golpes e furtos, encontros em local público movimentado, privacidade e conferência das cartas. Alterações de conteúdo exigem atualizar a versão no formulário e na validação da API.
+
+## Confirmação local de e-mail
+
+A migration `20261215150000_email_verification` cria `EmailVerification` com uma linha por conta, destino, hash SHA-256 exclusivo do token, data de emissão e validade de 24 h. A confirmação atualiza apenas a conta pendente, com o mesmo endereço e sem exclusão, e remove o token na mesma transação. Um reenvio substitui o registro. Links vencidos não funcionam e a linha pode permanecer até novo envio ou exclusão da conta em cascata. A migration não modifica os usuários existentes.
+
+A migration `20261217160000_pending_email_verification` cria `PendingEmailVerification` para reservar uma tentativa por usuário sem alterar o link ativo. A reserva guarda o hash e o horário. Após 60 segundos, outra tentativa pode substituir uma reserva abandonada. O envio ocorre fora da transação. Só a reserva vigente pode substituir o link ativo depois do aceite pelo Mailpit, se a conta continuar elegível. Em caso de falha, a limpeza remove apenas a reserva correspondente. Confirmar o endereço consome o link e descarta a reserva na mesma transação.
+
+## Sessões e recuperação de senha
+
+A migration `20261216160000_password_recovery` cria `PasswordReset` (uma linha por usuário, hash SHA-256 único, validade de 15 minutos, exclusão em cascata) e adiciona `User.tokenVersion` com valor inicial zero. JWTs anteriores sem versão correspondem a zero. A busca da sessão confere ID e versão sem retornar a versão no perfil.
+
+A migration `20261217120000_pending_password_reset` preserva os links existentes e adiciona `pendingHash`. O hash ativo e a expiração podem ser nulos juntos. A solicitação bloqueia o usuário durante a reserva do hash pendente e libera a transação antes do envio. Após o aceite pelo Mailpit, uma atualização condicional exige a mesma tentativa, versão, conta elegível e e-mail. Uma falha limpa apenas a tentativa correspondente e conserva o prazo do link ativo.
+
+O reset e a alteração pelo perfil atualizam o hash bcrypt com verificação da versão anterior, incrementam a versão e removem a linha inteira em uma transação. No reset, a remoção exige token ativo correspondente ainda válido. A ausência desse registro desfaz a transação. Uma entrega atrasada não recria a linha. Registros vazios ou vencidos podem permanecer até substituição ou exclusão.
+
+Aplicar ambas as migrations antes da nova API. Antes de publicar, verificar se existem cadastros com `SELECT count(*) FROM "User" WHERE length(email) > 254` e regularizar eventuais exceções para preservar o acesso. Uma API antiga ignora a versão do JWT. Para reverter o código depois de haver trocas de senha, planejar a invalidação global de sessões antes de voltar à versão antiga. Não remover os dados de versão.

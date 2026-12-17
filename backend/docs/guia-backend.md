@@ -41,7 +41,7 @@ O login devolve um JWT, válido por 1 dia (`JWT_EXPIRES_IN`), e o front manda es
 
 | Rota | O que faz |
 |---|---|
-| `POST /auth/register` | cria a conta (`username`, `name`, `email`, `password`) e já devolve o token. A senha é gravada com bcrypt |
+| `POST /auth/register` | cria a conta com `username`, `name`, `email`, `password`, `city` e `state`. Telefone, CEP e endereço são opcionais. Devolve o token e o resumo da conta. A senha é gravada com bcrypt |
 | `POST /auth/login` | e-mail e senha → token. Conta suspensa ou inativa → 403. Muitas tentativas erradas (20 em 15 min, por IP + e-mail) → 429 |
 | `GET /auth/me` | dados completos do usuário logado (inclui telefone e endereço) |
 | `PATCH /user/me` | edita nome, telefone e endereço |

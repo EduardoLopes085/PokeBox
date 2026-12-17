@@ -45,7 +45,7 @@ export async function makeOffer(
   items: { collectionItemId: string; quantity: number }[],
   quantity = 1,
 ) {
-  const res = await request(app).post(`/listings/${listingId}/offers`).set(bearer(user)).send({ quantity, items });
+  const res = await request(app).post(`/listings/${listingId}/offers`).set(bearer(user)).send({ safetyAcceptance: { confirmed: true, version: 1 }, quantity, items });
   expectStatus(res, 201, 'POST /listings/:id/offers');
   return res.body.data.offer;
 }

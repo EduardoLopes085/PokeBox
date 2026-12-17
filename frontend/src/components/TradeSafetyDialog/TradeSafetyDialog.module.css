@@ -1,0 +1,251 @@
+dialog.dialog {
+  width: min(488px, 100% - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: clamp(16px, 5vw, 28px);
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 40%);
+}
+
+.dialog::backdrop {
+  background: rgb(5 16 12 / 72%);
+  backdrop-filter: blur(4px);
+}
+
+.dialog h2 {
+  text-align: center;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-xl);
+  margin-bottom: var(--esp-8);
+  outline: none;
+}
+
+.dialog > p {
+  overflow-wrap: anywhere;
+  font-size: var(--fs-sm);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.emblem {
+  display: grid;
+  place-items: center;
+  height: 72px;
+  margin-bottom: var(--esp-12);
+  color: var(--acento);
+}
+
+.emblem::before,
+.emblem::after,
+.emblem svg {
+  grid-area: 1 / 1;
+}
+
+.emblem::before,
+.emblem::after {
+  content: "";
+  width: 40px;
+  height: 54px;
+  border: 1px solid var(--borda);
+  border-radius: 5px;
+  background: var(--fundo);
+  box-shadow: inset 0 0 0 3px var(--fundo), inset 0 0 0 4px var(--borda-suave);
+  transform: translateX(var(--offset)) rotate(var(--turn));
+}
+
+.emblem::before { --offset: -20px; --turn: -20deg; }
+.emblem::after { --offset: 20px; --turn: 20deg; }
+
+.emblem svg {
+  width: 60px;
+  height: 60px;
+  z-index: 1;
+  stroke-width: 1.6;
+  fill: var(--superficie);
+}
+
+.tips {
+  display: grid;
+  gap: var(--esp-12);
+  padding-block: var(--esp-16) var(--esp-4);
+  border-top: 1px solid var(--borda-suave);
+  color: var(--texto-suave);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-sm);
+}
+
+.tips li {
+  overflow-wrap: anywhere;
+  display: flex;
+  gap: var(--esp-12);
+}
+
+.tips svg {
+  flex: none;
+  width: 19px;
+  height: 21px;
+  color: var(--acento);
+}
+
+.tips strong {
+  color: var(--texto);
+  font-weight: var(--peso-semi);
+}
+
+.agreement {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  align-items: center;
+  gap: var(--esp-12);
+  margin-top: var(--esp-16);
+  padding: var(--esp-12);
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  border-radius: var(--raio-botao);
+  font-size: var(--fs-sm);
+  font-weight: var(--peso-semi);
+  cursor: pointer;
+}
+
+.agreement input,
+.agreement svg {
+  grid-area: 1 / 1;
+  justify-self: center;
+}
+
+.agreement input {
+  appearance: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 5px;
+  border: 2px solid var(--texto-suave);
+  cursor: pointer;
+}
+
+.agreement svg {
+  pointer-events: none;
+  opacity: 0;
+  color: var(--acento-texto);
+  transform: scale(.5);
+}
+
+.agreement:hover,
+.agreement:has(:checked) {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 8%, var(--superficie));
+}
+
+.agreement input:checked {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+.agreement :checked + svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-8);
+}
+
+.dialog button:last-child { flex: 1 1 auto; }
+.dialog button:last-child:disabled {
+  background: var(--superficie-hover);
+  color: var(--texto-suave);
+  opacity: 1;
+}
+
+.dialog button:has(.action) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.action {
+  display: grid;
+  place-items: center;
+}
+
+.label, .countdown {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-8);
+}
+
+.countdown {
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--acento) 16%, var(--fundo));
+  border-bottom: 3px solid var(--acento);
+  transform-origin: left;
+}
+
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    animation-name: fillButton;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  @keyframes fillButton {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  dialog.dialog[open] { animation: arrive 300ms var(--curva-entrar); }
+  .emblem::before, .emblem::after { animation: deal var(--tempo-lento) var(--curva-entrar) both; }
+  .emblem svg { animation: stamp 320ms var(--curva-entrar); }
+  .agreement, .agreement input, .agreement svg, .dialog button {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease,
+      opacity 160ms ease, transform 200ms var(--curva-entrar);
+  }
+  .dialog button:enabled:active { transform: scale(.97); }
+
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(12px) scale(.94); }
+  }
+  @keyframes deal {
+    from { opacity: 0; transform: translateX(0) rotate(0); }
+  }
+  @keyframes stamp {
+    from { opacity: 0; transform: scale(.65); }
+    65% { transform: scale(1.08); }
+  }
+}
+
+@media (forced-colors: active) {
+  .agreement input { appearance: auto; }
+  .agreement svg { display: none; }
+}
+
+@media (max-height: 560px), (max-width: 380px) {
+  .emblem { height: 48px; transform: scale(.75); }
+  .tips { gap: var(--esp-8); }
+  .dialog button { padding-inline: var(--esp-8); }
+}
+
+@media (max-height: 600px) {
+  .emblem { display: none; }
+}

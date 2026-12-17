@@ -14,14 +14,16 @@ describe("HttpAuthGateway", () => {
     expect(resultado).toEqual(sessao);
   });
 
-  it("register manda os quatro campos da API", async () => {
+  it("register envia o perfil sem confirmação de senha ou campos administrativos", async () => {
     const http = { post: vi.fn().mockResolvedValue({ success: true, data: sessao }) };
     const gateway = new HttpAuthGateway(http);
 
-    await gateway.register({ name: "Ash", username: "ash", email: "ash@pokebox.dev", password: "segredo", confirmPassword: "segredo" });
+    await gateway.register({ name: "Ash", username: "ash", email: "ash@pokebox.dev", password: "segredo", confirmPassword: "segredo", city: "Fortaleza", state: "CE", role: "ADMIN" });
 
     expect(http.post).toHaveBeenCalledWith("/auth/register", {
       name: "Ash",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
       password: "segredo",

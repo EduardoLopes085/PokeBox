@@ -16,7 +16,7 @@ const ash: PublicUser = {
   createdAt: new Date('2026-01-01'),
 };
 
-const ashWithPassword: UserWithCredentials = { ...ash, passwordHash: 'hash:senha-correta' };
+const ashWithPassword: UserWithCredentials = { ...ash, tokenVersion: 2, passwordHash: 'hash:senha-correta' };
 
 function setup(stored: UserWithCredentials | null = ashWithPassword) {
   const users = {
@@ -36,7 +36,7 @@ function setup(stored: UserWithCredentials | null = ashWithPassword) {
   return { users, hasher, tokens, service: new AuthService(users, hasher, tokens) };
 }
 
-const newUser = { username: 'gary', name: 'Gary Oak', email: 'gary@pokebox.dev', password: 'senhaForte123' };
+const newUser = { city: 'Fortaleza', state: 'CE' as const, username: 'gary', name: 'Gary Oak', email: 'gary@pokebox.dev', password: 'senhaForte123' };
 
 describe('AuthService.register', () => {
   it('cria o usuário com a senha em hash e devolve o token', async () => {
@@ -46,6 +46,7 @@ describe('AuthService.register', () => {
 
     expect(users.findByEmailOrUsername).toHaveBeenCalledWith('gary@pokebox.dev', 'gary');
     expect(users.create).toHaveBeenCalledWith({
+      city: 'Fortaleza', state: 'CE',
       username: 'gary',
       name: 'Gary Oak',
       email: 'gary@pokebox.dev',
@@ -74,7 +75,7 @@ describe('AuthService.login', () => {
     const session = await service.login({ email: 'ash@pokebox.dev', password: 'senha-correta' });
 
     expect(users.touchLastLogin).toHaveBeenCalledWith('u-ash');
-    expect(tokens.sign).toHaveBeenCalledWith('u-ash');
+    expect(tokens.sign).toHaveBeenCalledWith('u-ash', 2);
     expect(session).toEqual({ user: ash, token: 'token-de-u-ash' });
   });
 

@@ -22,6 +22,12 @@ const offerItem = z
 export const createOfferSchema = z
   .object({
     quantity: z.number().int().min(1),
+    safetyAcceptance: z
+      .object({
+        confirmed: z.literal(true, { error: 'Confirme que tem 18 anos ou mais e leu o aviso de segurança.' }),
+        version: z.literal(1, { error: 'Versão do aviso inválida. Atualize a página e leia o aviso de segurança novamente.' }),
+      }, { error: 'Atualize a página e confirme a leitura do aviso de segurança e a maioridade.' })
+      .strict(),
     message: message.optional(),
     items: z
       .array(offerItem)

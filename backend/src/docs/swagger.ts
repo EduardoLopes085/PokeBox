@@ -588,6 +588,92 @@ export const swaggerSpec = {
         },
       },
     },
+    "/auth/password-options": {
+      get: {
+        tags: ["Auth"], summary: "Consultar se os fluxos de senha estão disponíveis",
+        responses: { 200: { description: "data.enabled indica se o ambiente tem o provedor habilitado" } },
+      },
+    },
+    "/auth/forgot-password": {
+      post: {
+        tags: ["Auth"], summary: "Solicitar recuperação no Mailpit local",
+        description: "Até 20 pedidos por IP e 5 por endereço por hora. O novo link substitui o antigo e expira em 15 minutos.",
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["email"], properties: { email: { type: "string", format: "email", maxLength: 254 } }
+        } } } },
+        responses: {
+          202: { description: "Pedido recebido, independentemente da existência da conta" },
+          400: { description: "E-mail inválido" }, 429: { description: "Limite atingido" },
+        },
+      },
+    },
+    "/auth/reset-password": {
+      post: {
+        tags: ["Auth"], summary: "Consumir link e encerrar sessões anteriores (local)",
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["token", "newPassword"], properties: {
+            token: { type: "string", pattern: "^[a-f0-9]{64}$" },
+            newPassword: { type: "string", format: "password", minLength: 8, description: "Até 72 bytes UTF-8. Mesma política do cadastro." }
+          }
+        } } } },
+        responses: {
+          200: { description: "Senha redefinida" }, 400: { description: "Dados ou link inválidos" },
+          422: { description: "Senha atual repetida ou nova senha inválida" }, 429: { description: "Limite atingido" },
+        },
+      },
+    },
+    "/auth/change-password": {
+      patch: {
+        tags: ["Auth"], summary: "Alterar senha pelo perfil e encerrar as sessões (local)",
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["currentPassword", "newPassword"], properties: {
+            currentPassword: { type: "string", format: "password" },
+            newPassword: { type: "string", format: "password", minLength: 8, description: "Até 72 bytes UTF-8. Mesma política do cadastro." }
+          }
+        } } } },
+        responses: {
+          200: { description: "Senha alterada" }, 400: { description: "Dados inválidos" },
+          401: { description: "Sessão inválida" }, 403: { description: "Senha atual incorreta" },
+          409: { description: "Conta modificada durante a operação" },
+          422: { description: "Senha atual repetida ou nova senha inválida" }, 429: { description: "Limite atingido" },
+        },
+      },
+    },
+    "/auth/verification-options": {
+      get: {
+        tags: ["Auth"], summary: "Consultar disponibilidade da confirmação de e-mail",
+        responses: { 200: { description: "data.enabled indica se a confirmação está habilitada" } },
+      },
+    },
+    "/auth/verify-email": {
+      post: {
+        tags: ["Auth"],
+        summary: "Confirmar e-mail (apenas ambiente local com Mailpit)",
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["token"], properties: { token: { type: "string", pattern: "^[a-f0-9]{64}$" } }
+        } } } },
+        responses: {
+          200: { description: "Endereço confirmado e link consumido" },
+          400: { description: "Link inválido, utilizado ou expirado" },
+          429: { description: "Limite por IP atingido" },
+        },
+      },
+    },
+    "/auth/resend-verification": {
+      post: {
+        tags: ["Auth"],
+        summary: "Reenviar link para a conta da sessão (apenas ambiente local com Mailpit)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: "Novo link enviado" },
+          401: { description: "Sessão inválida" },
+          409: { description: "Conta sem confirmação pendente ou solicitação substituída" },
+          429: { description: "Intervalo de 60 segundos e limites por hora de 5 tentativas por conta e 60 por IP" },
+          503: { description: "Caixa local indisponível" },
+        },
+      },
+    },
     "/auth/me": {
       get: {
         tags: ["Auth"],
@@ -1758,8 +1844,16 @@ export const swaggerSpec = {
     schemas: {
       RegisterRequest: {
         type: "object",
-        required: ["username", "name", "email", "password"],
+        required: ["username", "name", "email", "password", "city", "state"],
         properties: {
+          city: { type: "string", minLength: 2, maxLength: 100, example: "Fortaleza" },
+          state: { type: "string", description: "UF brasileira", example: "CE" },
+          phone: { type: "string", pattern: "^[0-9]{10,11}$", nullable: true },
+          cep: { type: "string", pattern: "^[0-9]{8}$", nullable: true },
+          street: { type: "string", maxLength: 150, nullable: true },
+          number: { type: "string", maxLength: 10, nullable: true },
+          complement: { type: "string", maxLength: 100, nullable: true },
+          neighborhood: { type: "string", maxLength: 100, nullable: true },
           username: {
             type: "string",
             pattern: "^[a-z0-9_]{3,20}$",
@@ -1776,6 +1870,7 @@ export const swaggerSpec = {
           email: {
             type: "string",
             format: "email",
+            maxLength: 254,
             description: "Normalizado para minúsculas.",
             example: "tracey@pokebox.dev",
           },
@@ -1783,8 +1878,8 @@ export const swaggerSpec = {
             type: "string",
             minLength: 8,
             maxLength: 72,
-            description: "O limite de 72 é do bcrypt, que trunca acima disso.",
-            example: "senhaForte123",
+            description: "Mínimo de 8 caracteres sem contar espaços nas pontas. Máximo de 72 bytes UTF-8. Evite repetições, sequências previsíveis, usuário ou e-mail como senha.",
+            example: "aquarela na serra",
           },
         },
       },
@@ -1795,6 +1890,7 @@ export const swaggerSpec = {
           email: {
             type: "string",
             format: "email",
+            maxLength: 254,
             example: "ash@pokebox.dev",
           },
           password: {
@@ -2213,10 +2309,19 @@ export const swaggerSpec = {
       },
       CreateOfferRequest: {
         type: "object",
-        required: ["quantity", "items"],
+        required: ["quantity", "items", "safetyAcceptance"],
         additionalProperties: false,
         properties: {
           quantity: { type: "integer", minimum: 1, example: 1 },
+          safetyAcceptance: {
+            type: "object",
+            required: ["confirmed", "version"],
+            additionalProperties: false,
+            properties: {
+              confirmed: { type: "boolean", enum: [true] },
+              version: { type: "integer", enum: [1] },
+            },
+          },
           message: { type: "string", maxLength: 500, example: "Troco meu Mew holo pelo seu Charizard?" },
           items: {
             type: "array",

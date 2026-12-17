@@ -144,17 +144,17 @@ test: ## roda o smoke test da API (precisa de 'make dev' em outro terminal)
 	@echo ""
 	@$(MAKE) --no-print-directory clean-users > /dev/null 2>&1 || true
 	@printf '%-34s' "health -> 200";              curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/health
-	@printf '%-34s' "register valido -> 201";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"senhaForte123"}'
-	@printf '%-34s' "email duplicado -> 409";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"senhaForte123"}'
-	@printf '%-34s' "username duplicado -> 409";  curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Outra Pessoa","email":"outro@teste.com","password":"senhaForte123"}'
+	@printf '%-34s' "register valido -> 201";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'
+	@printf '%-34s' "email duplicado -> 409";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Usuario Teste","email":"api@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'
+	@printf '%-34s' "username duplicado -> 409";  curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"teste_api","name":"Outra Pessoa","email":"outro@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'
 	@printf '%-34s' "corpo invalido -> 400";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/register -H 'Content-Type: application/json' -d '{"username":"AB","name":"x","email":"nao-eh-email","password":"123"}'
-	@printf '%-34s' "login valido -> 200";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"senhaForte123"}'
+	@printf '%-34s' "login valido -> 200";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"aquarela-na-serra"}'
 	@printf '%-34s' "senha errada -> 401";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"senhaErrada"}'
 	@printf '%-34s' "email inexistente -> 401";   curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"naoexiste@teste.com","password":"qualquer"}'
 	@printf '%-34s' "rota inexistente -> 404";    curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/nao-existe
 	@printf '%-34s' "me sem token -> 401";        curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me
 	@printf '%-34s' "me token invalido -> 401";   curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me -H 'Authorization: Bearer token.invalido.aqui'
-	@TOKEN=$$(curl -s -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"senhaForte123"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])'); \
+	@TOKEN=$$(curl -s -X POST $(API)/auth/login -H 'Content-Type: application/json' -d '{"email":"api@teste.com","password":"aquarela-na-serra"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["data"]["token"])'); \
 	printf '%-34s' "me com token -> 200";         curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me -H "Authorization: Bearer $$TOKEN"; \
 	printf '%-34s' "sem a palavra Bearer -> 401"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/me -H "Authorization: $$TOKEN"; \
 	printf '%-34s' "USER em rota admin -> 403";   curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/auth/admin-check -H "Authorization: Bearer $$TOKEN"
@@ -224,8 +224,8 @@ test-profile: ## smoke test do perfil publico (#12) com os usuarios do seed
 	printf '%-34s' "privado some -> $$((PUBLIC-1))"; curl -s $$P | $(COUNT); \
 	curl -s -o /dev/null -X PATCH $(API)/collection/$$ITEM -H "$$A" -H "$$J" -d '{"isPublic":true}'; \
 	printf '%-34s' "restaurado -> $$PUBLIC";      curl -s $$P | $(COUNT); \
-	curl -s -o /dev/null -X POST $(API)/auth/register -H "$$J" -d '{"username":"perfil_off","name":"Perfil Off","email":"perfil@teste.com","password":"senhaForte123"}'; \
-	OFF=$$($(LOGIN) '{"email":"perfil@teste.com","password":"senhaForte123"}' | $(JSON) 'd["data"]["token"]'); \
+	curl -s -o /dev/null -X POST $(API)/auth/register -H "$$J" -d '{"username":"perfil_off","name":"Perfil Off","email":"perfil@teste.com","password":"aquarela-na-serra","city":"Fortaleza","state":"CE"}'; \
+	OFF=$$($(LOGIN) '{"email":"perfil@teste.com","password":"aquarela-na-serra"}' | $(JSON) 'd["data"]["token"]'); \
 	printf '%-34s' "conta nova -> 200";           curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/users/perfil_off/collection; \
 	curl -s -o /dev/null -X DELETE $(API)/user/me -H "Authorization: Bearer $$OFF"; \
 	printf '%-34s' "conta desativada -> 404";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' $(API)/users/perfil_off/collection; \
@@ -346,17 +346,17 @@ test-offers: ## smoke test das ofertas (#16, #17) com os usuarios do seed
 	printf '%-42s' "sem campos internos -> []";          curl -s $$O/me -H "$$M" | $(JSON) '[k for k in ("userId","proposerId","reservedQuantity","isPublic","email") if chr(34)+k+chr(34) in str(d).replace(chr(39),chr(34))]'; \
 	printf '%-42s' "filtro status invalido -> 400";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' "$$O/me?status=OPEN" -H "$$M"; \
 	printf '%-42s' "me sem token -> 401";                curl -s -o /dev/null -w 'HTTP %{http_code}\n' $$O/me; \
-	printf '%-42s' "misty 2a oferta no Charizard -> 409"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$CHARIZARD/offers -H "$$M" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
-	printf '%-42s' "ash no proprio anuncio -> 422";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$CHARIZARD/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
-	printf '%-42s' "sem token -> 401";                   curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$J" -d '{"quantity":1,"items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
-	printf '%-42s' "items vazio -> 400";                 curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[]}'; \
-	printf '%-42s' "item repetido -> 400";               curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1},{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
-	printf '%-42s' "oferecer item da misty -> 403";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
-	printf '%-42s' "item inexistente -> 404";            curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"00000000-0000-4000-8000-000000000000","quantity":1}]}'; \
-	printf '%-42s' "Pikachu 5 de 3 -> 422";              curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":5}]}'; \
-	printf '%-42s' "quer 2, anuncio tem 1 -> 422";       curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":2,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
-	printf '%-42s' "anuncio inexistente -> 404";         curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/00000000-0000-4000-8000-000000000000/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
-	OID=$$(curl -s -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
+	printf '%-42s' "misty 2a oferta no Charizard -> 409"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$CHARIZARD/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
+	printf '%-42s' "ash no proprio anuncio -> 422";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$CHARIZARD/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
+	printf '%-42s' "sem token -> 401";                   curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
+	printf '%-42s' "items vazio -> 400";                 curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[]}'; \
+	printf '%-42s' "item repetido -> 400";               curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1},{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
+	printf '%-42s' "oferecer item da misty -> 403";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
+	printf '%-42s' "item inexistente -> 404";            curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"00000000-0000-4000-8000-000000000000","quantity":1}]}'; \
+	printf '%-42s' "Pikachu 5 de 3 -> 422";              curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":5}]}'; \
+	printf '%-42s' "quer 2, anuncio tem 1 -> 422";       curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":2,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
+	printf '%-42s' "anuncio inexistente -> 404";         curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/00000000-0000-4000-8000-000000000000/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}'; \
+	OID=$$(curl -s -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
 	printf '%-42s' "ash oferece Pikachu -> 1 item";      curl -s $$O/$$OID -H "$$A" | $(JSON) 'len(d["data"]["offer"]["items"])'; \
 	printf '%-42s' "misty ve a oferta -> 200";           curl -s -o /dev/null -w 'HTTP %{http_code}\n' $$O/$$OID -H "$$M"; \
 	printf '%-42s' "admin ve oferta alheia -> 404";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' $$O/$$OID -H "$$AD"; \
@@ -368,14 +368,14 @@ test-offers: ## smoke test das ofertas (#16, #17) com os usuarios do seed
 	printf '%-42s' "misty recusa -> REJECTED []";        curl -s -X PATCH $$O/$$OID/status -H "$$M" -H "$$J" -d '{"status":"REJECTED"}' | $(JSON) 'd["data"]["offer"]["status"] + " " + str(d["data"]["offer"]["items"])'; \
 	printf '%-42s' "ash cancela recusada -> 422 RN-06";  curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$OID/status -H "$$A" -H "$$J" -d '{"status":"CANCELED"}'; \
 	printf '%-42s' "misty aceita recusada -> 422 RN-06"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$OID/status -H "$$M" -H "$$J" -d '{"status":"ACCEPTED"}'; \
-	OID2=$$(curl -s -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
+	OID2=$$(curl -s -X POST $$L/$$BLASTOISE/offers -H "$$A" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$PIKA'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
 	printf '%-42s' "nova oferta apos recusa -> 200";     curl -s -o /dev/null -w 'HTTP %{http_code}\n' $$O/$$OID2 -H "$$A"; \
 	printf '%-42s' "ash cancela -> CANCELED";            curl -s -X PATCH $$O/$$OID2/status -H "$$A" -H "$$J" -d '{"status":"CANCELED"}' | $(JSON) 'd["data"]["offer"]["status"]'; \
 	UL=$$(curl -s -X POST $$L -H "$$A" -H "$$J" -d '{"collectionItemId":"'$$ULTRA'","quantity":1,"description":"make-test"}' | $(JSON) 'd["data"]["listing"]["id"]'); \
-	OID3=$$(curl -s -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":2}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
+	OID3=$$(curl -s -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":2}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
 	printf '%-42s' "misty oferece 2 Fire Energy -> 200"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' $$O/$$OID3 -H "$$M"; \
 	curl -s -o /dev/null -X PATCH $$L/$$UL -H "$$A" -H "$$J" -d '{"status":"PAUSED"}'; \
-	printf '%-42s' "anuncio pausado nao recebe -> 404";  curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
+	printf '%-42s' "anuncio pausado nao recebe -> 404";  curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
 	printf '%-42s' "pausar mantem a oferta -> PROPOSED"; curl -s $$O/$$OID3 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"]'; \
 	printf '%-42s' "aceitar com pausado -> 422";         curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$OID3/status -H "$$A" -H "$$J" -d '{"status":"ACCEPTED"}'; \
 	curl -s -o /dev/null -X PATCH $$L/$$UL -H "$$A" -H "$$J" -d '{"status":"ACTIVE"}'; \
@@ -385,23 +385,23 @@ test-offers: ## smoke test das ofertas (#16, #17) com os usuarios do seed
 	printf '%-42s' "misty recusa aceita -> 403";         curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$OID3/status -H "$$M" -H "$$J" -d '{"status":"REJECTED"}'; \
 	printf '%-42s' "ash cancela aceita -> 403";          curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$OID3/status -H "$$A" -H "$$J" -d '{"status":"CANCELED"}'; \
 	printf '%-42s' "aceitar aceita -> 409";              curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$OID3/status -H "$$A" -H "$$J" -d '{"status":"ACCEPTED"}'; \
-	printf '%-42s' "ofertar em anuncio em troca -> 422"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
+	printf '%-42s' "ofertar em anuncio em troca -> 422"; curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}'; \
 	printf '%-42s' "misty cancela a troca -> CANCELED";  curl -s -X POST $(API)/trades/$$T3/cancel -H "$$M" | $(JSON) 'd["data"]["trade"]["status"]'; \
 	printf '%-42s' "anuncio volta -> ACTIVE 1";          curl -s $$L/$$UL | $(JSON) 'd["data"]["listing"]["status"] + " " + str(d["data"]["listing"]["quantity"])'; \
-	OID4=$$(curl -s -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
+	OID4=$$(curl -s -X POST $$L/$$UL/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
 	printf '%-42s' "misty oferece de novo -> PROPOSED";  curl -s $$O/$$OID4 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"]'; \
 	curl -s -o /dev/null -X PATCH $$L/$$UL -H "$$A" -H "$$J" -d '{"status":"CLOSED"}'; \
 	printf '%-42s' "fechar cancela -> CANCELED LISTING_CLOSED"; curl -s $$O/$$OID4 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"] + " " + str(d["data"]["offer"]["cancelReason"])'; \
 	printf '%-42s' "aceita segue ACCEPTED";              curl -s $$O/$$OID3 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"]'; \
 	UL2=$$(curl -s -X POST $$L -H "$$A" -H "$$J" -d '{"collectionItemId":"'$$ULTRA'","quantity":1,"description":"make-test"}' | $(JSON) 'd["data"]["listing"]["id"]'); \
-	OID5=$$(curl -s -X POST $$L/$$UL2/offers -H "$$M" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
+	OID5=$$(curl -s -X POST $$L/$$UL2/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
 	curl -s -o /dev/null -X PATCH $$L/$$UL2 -H "$$AD" -H "$$J" -d '{"status":"BLOCKED"}'; \
 	printf '%-42s' "bloquear cancela -> CANCELED";       curl -s $$O/$$OID5 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"]'; \
 	curl -s -o /dev/null -X PATCH $$L/$$UL2 -H "$$AD" -H "$$J" -d '{"status":"PAUSED"}'; \
 	printf '%-42s' "desbloquear nao reabre -> CANCELED"; curl -s $$O/$$OID5 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"]'; \
 	curl -s -o /dev/null -X PATCH $$L/$$UL2 -H "$$A" -H "$$J" -d '{"status":"CLOSED"}'; \
 	UL4=$$(curl -s -X POST $$L -H "$$A" -H "$$J" -d '{"collectionItemId":"'$$ULTRA'","quantity":1,"description":"make-test"}' | $(JSON) 'd["data"]["listing"]["id"]'); \
-	OID7=$$(curl -s -X POST $$L/$$UL4/offers -H "$$M" -H "$$J" -d '{"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
+	OID7=$$(curl -s -X POST $$L/$$UL4/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":1,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
 	T7=$$(curl -s -X PATCH $$O/$$OID7/status -H "$$A" -H "$$J" -d '{"status":"ACCEPTED"}' | $(JSON) 'd["data"]["offer"]["tradeId"]'); \
 	printf '%-42s' "aceitar outra oferta -> ACCEPTED";     curl -s $$O/$$OID7 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"]'; \
 	MEW=$$(curl -s $(API)/collection -H "$$M" | $(JSON) '[i["id"] for i in d["data"]["items"] if i["cardId"] == "sv03.5-151"][0]'); \
@@ -411,7 +411,7 @@ test-offers: ## smoke test das ofertas (#16, #17) com os usuarios do seed
 	printf '%-42s' "aceitar com Mew zerado -> 422";         curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$SEED/status -H "$$A" -H "$$J" -d '{"status":"ACCEPTED"}'; \
 	curl -s -o /dev/null -X PATCH $(API)/collection/$$MEW -H "$$M" -H "$$J" -d '{"quantity":1}'; \
 	UL3=$$(curl -s -X POST $$L -H "$$A" -H "$$J" -d '{"collectionItemId":"'$$ULTRA'","quantity":2,"description":"make-test"}' | $(JSON) 'd["data"]["listing"]["id"]'); \
-	OID6=$$(curl -s -X POST $$L/$$UL3/offers -H "$$M" -H "$$J" -d '{"quantity":2,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
+	OID6=$$(curl -s -X POST $$L/$$UL3/offers -H "$$M" -H "$$J" -d '{"safetyAcceptance":{"confirmed":true,"version":1},"quantity":2,"message":"make-test","items":[{"collectionItemId":"'$$FIRE'","quantity":1}]}' | $(JSON) 'd["data"]["offer"]["id"]'); \
 	curl -s -o /dev/null -X PATCH $$L/$$UL3 -H "$$A" -H "$$J" -d '{"quantity":1}'; \
 	printf '%-42s' "aceitar com anuncio menor -> 422";      curl -s -o /dev/null -w 'HTTP %{http_code}\n' -X PATCH $$O/$$OID6/status -H "$$A" -H "$$J" -d '{"status":"ACCEPTED"}'; \
 	printf '%-42s' "oferta segue aberta -> PROPOSED";       curl -s $$O/$$OID6 -H "$$M" | $(JSON) 'd["data"]["offer"]["status"]'; \

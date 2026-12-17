@@ -52,6 +52,10 @@
 }
 
 .botaoConta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   border: 1px solid var(--borda);
   color: var(--texto);
 }

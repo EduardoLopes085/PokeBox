@@ -34,6 +34,13 @@ function criarService({ gateway = {}, token = null, user = null } = {}) {
 const ash = { name: "Ash Ketchum", username: "ash", email: "ash@pokebox.dev" };
 
 describe("AuthService", () => {
+  it("detecta mudança de token em outra aba mesmo sem atualização da sessão em memória", () => {
+    const { service, tokenStore } = criarService({ token: "inicial", user: ash });
+    const session = service.acompanharSessao();
+    expect(session.atual()).toBe(true);
+    tokenStore.set("outra-aba");
+    expect(session.atual()).toBe(false);
+  });
   it("começa sem sessão quando não há token", () => {
     const { service } = criarService();
 
@@ -107,10 +114,12 @@ describe("AuthService", () => {
 
     const resultado = await service.register({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash_ketchum",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
-      confirmPassword: "senha-forte",
+      password: "aquarela na serra",
+      confirmPassword: "aquarela na serra",
     });
 
     expect(resultado).toEqual({ ok: false, errors: { username: "Username só com letras, números e _" } });
@@ -124,13 +133,15 @@ describe("AuthService", () => {
 
     const resultado = await service.register({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
-      confirmPassword: "senha-forte",
+      password: "aquarela na serra",
+      confirmPassword: "aquarela na serra",
     });
 
-    expect(resultado).toEqual({ ok: false, message: "E-mail ou username já cadastrado" });
+    expect(resultado).toEqual({ ok: false, conflict: true, message: "E-mail ou nome de usuário já cadastrado." });
   });
 
   it("cria sessão e manda só os campos da API quando o cadastro é válido", async () => {
@@ -141,18 +152,22 @@ describe("AuthService", () => {
 
     const resultado = await service.register({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
-      confirmPassword: "senha-forte",
+      password: "aquarela na serra",
+      confirmPassword: "aquarela na serra",
     });
 
     expect(resultado.ok).toBe(true);
     expect(gateway.register).toHaveBeenCalledWith({
       name: "Ash Ketchum",
+      city: "Fortaleza",
+      state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
+      password: "aquarela na serra",
     });
     expect(tokenStore.get()).toBe("token-novo");
     expect(service.getSession()).toEqual({ user: { name: "Ash Ketchum", username: "ash" } });

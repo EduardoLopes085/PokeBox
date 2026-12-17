@@ -810,6 +810,7 @@ async function reopenOffer(offerId: string, offer: SeedOffer, listing: Listing, 
 
 async function createOffer(offer: Omit<SeedOffer, 'status'>, proposer: User, listing: Listing, items: ItemsByKey) {
   return offerService.create(proposer, listing.id, {
+    safetyAcceptance: { confirmed: true, version: 1 },
     quantity: offer.quantity,
     message: offer.message,
     items: offer.items.map(({ item, quantity }) => ({ collectionItemId: items[item].id, quantity })),

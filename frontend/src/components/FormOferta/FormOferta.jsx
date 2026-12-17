@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import TradeSafetyDialog from "../TradeSafetyDialog/TradeSafetyDialog";
 import { Send } from "lucide-react";
 import { listCollection } from "../../api/collection";
 import { errosPorCampo } from "../../api/mensagens";
@@ -68,7 +69,9 @@ export default function FormOferta({ anuncio }) {
     pesquisa.recarregar();
   }
 
-  async function enviar(evento) {
+  const [ofertaPendente, setOfertaPendente] = useState(null);
+
+  function enviar(evento) {
     evento.preventDefault();
     if (acao.ocupado || carregando || total === 0) return;
     if (invalidas.length > 0) {
@@ -76,11 +79,17 @@ export default function FormOferta({ anuncio }) {
       return;
     }
     const items = listaEscolhidas.map(({ item, quantidade: qtd }) => ({ collectionItemId: item.id, quantity: Number(qtd) }));
-    const { ok } = await acao.executar(() => createOffer(anuncio.id, {
+    setOfertaPendente({
       quantity: Number(quantidade),
       ...(mensagem.trim() ? { message: mensagem.trim() } : {}),
       items,
-    }));
+    });
+  }
+
+  async function confirmarEnvio(safetyAcceptance) {
+    if (!ofertaPendente || acao.ocupado) return;
+    setOfertaPendente(null);
+    const { ok } = await acao.executar(() => createOffer(anuncio.id, { ...ofertaPendente, safetyAcceptance }));
     if (ok) {
       navigate("/propostas?aba=enviadas", {
         state: { aviso: `Oferta enviada para @${anuncio.owner.username}.` },
@@ -119,6 +128,9 @@ export default function FormOferta({ anuncio }) {
         </fieldset>
         <Aviso erro={acao.erro} campos={["quantity", "message"]} />
       </form>
+      {ofertaPendente && (
+        <TradeSafetyDialog onConfirm={confirmarEnvio} onCancel={() => setOfertaPendente(null)} />
+      )}
     </section>
   );
 }

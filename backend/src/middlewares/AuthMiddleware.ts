@@ -7,7 +7,7 @@ import type { AuthUser, Role } from '../types/auth.js';
 import { isAccountUsable } from '../utils/accountStatus.js';
 
 export interface UserLookup {
-  findById(id: string): Promise<AuthUser | null>;
+  findById(id: string, tokenVersion: number): Promise<AuthUser | null>;
 }
 
 export interface AuthMiddlewareDeps {
@@ -39,9 +39,9 @@ export class AuthMiddleware {
       const token = extractBearerToken(req.headers.authorization);
       if (!token) throw new AppError(401, 'Token de autenticação ausente');
 
-      const userId = this.verifyToken(token);
+      const { userId, version } = this.verifyToken(token);
 
-      const user = await this.users.findById(userId);
+      const user = await this.users.findById(userId, version);
       if (!user || !isAccountUsable(user.accountStatus)) {
         throw new AppError(401, 'Sessão inválida');
       }
@@ -72,11 +72,13 @@ export class AuthMiddleware {
     };
   }
 
-  private verifyToken(token: string): string {
+  private verifyToken(token: string) {
     try {
       const payload = jwt.verify(token, this.jwtSecret, { algorithms: ['HS256'] });
       if (typeof payload === 'string' || typeof payload.sub !== 'string') throw new Error('payload sem sub');
-      return payload.sub;
+      const version = payload.version === undefined ? 0 : payload.version;
+      if (!Number.isSafeInteger(version) || version < 0) throw new Error('versão de sessão inválida');
+      return { userId: payload.sub, version: version as number };
     } catch {
       throw new AppError(401, 'Token inválido ou expirado');
     }

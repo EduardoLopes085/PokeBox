@@ -87,7 +87,7 @@ describe('AuthMiddleware.requireAuth', () => {
     const req = request(bearer(tokenFor('u-ash')));
     const next = await run(auth.requireAuth, req);
 
-    expect(users.findById).toHaveBeenCalledWith('u-ash');
+    expect(users.findById).toHaveBeenCalledWith('u-ash', 0);
     expect(req.user).toEqual(ash);
     expect(next).toHaveBeenCalledWith();
   });

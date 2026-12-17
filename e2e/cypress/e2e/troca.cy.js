@@ -24,6 +24,14 @@ describe("Troca entre dois colecionadores", () => {
     cy.findByRole("checkbox", { name: "Oferecer Psyduck" }).check();
     cy.findByRole("spinbutton", { name: "Quantidade de Psyduck oferecida" }).should("have.value", "1");
     cy.findByRole("button", { name: "Enviar oferta" }).click();
+    cy.findByRole("heading", { name: "Antes de negociar" }).should("have.focus");
+    cy.findByRole("button", { name: /Aguarde/ }).should("be.disabled");
+    cy.findByRole("checkbox", { name: /Tenho 18 anos/ }).check();
+    cy.findByRole("button", { name: "Voltar" }).click();
+    cy.findByRole("button", { name: "Enviar oferta" }).should("have.focus").click();
+    cy.findByRole("checkbox", { name: /Tenho 18 anos/ }).should("not.be.checked").check();
+    cy.findByRole("button", { name: /Aguarde/ }).should("be.disabled");
+    cy.findByRole("button", { name: "Confirmar e enviar" }, { timeout: 10000 }).should("be.enabled").click();
     cy.location("pathname").should("eq", "/propostas");
     cy.location("search").should("eq", "?aba=enviadas");
     cy.findByText("Oferta enviada para @ash.").should("be.visible");
@@ -64,7 +72,8 @@ describe("Troca entre dois colecionadores", () => {
       cy.findByRole("button", { name: "Confirmar recebimento" }).click();
     });
     cy.findByRole("dialog", { name: "Confirmar que recebeu as cartas?" }).within(() => {
-      cy.findByText(/Você dá: 1× Psyduck\. Você recebe: 1× Rowlet\./).should("be.visible");
+      cy.findByText("Você dá").should("be.visible").and("contain.text", "1× Psyduck");
+      cy.findByText("Você recebe").should("be.visible").and("contain.text", "1× Rowlet");
       cy.findByRole("button", { name: "Confirmar recebimento" }).click();
     });
     cy.findByText("Recebimento confirmado. Aguardando @ash confirmar.").should("be.visible");
