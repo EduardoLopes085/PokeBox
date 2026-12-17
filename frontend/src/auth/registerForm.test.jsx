@@ -20,13 +20,38 @@ function credentials() {
   fill("Nome", "Ash Ketchum");
   fill("Nome de usuário", "ash");
   fill("E-mail", "ash@teste.dev");
-  fill("Senha", "senha-forte");
-  fill("Confirmar senha", "senha-forte");
+  fill("Senha", "aquarela na serra");
+  fill("Confirmar senha", "aquarela na serra");
 }
 
 const click = (user, name) => user.click(screen.getByRole("button", { name }));
 
 describe("Cadastro por etapas", () => {
+  it.each([["Sol7!mar", "Senha aceita"], ["8Q4m!6Tk2#93", "Força estimada da senha: alta"]])(
+    "permite avançar com senha válida (%#)", async (password, hint) => {
+      const { user } = setup();
+      credentials();
+      fill("Senha", password);
+      fill("Confirmar senha", password);
+      expect(screen.getByRole("status", { name: "Força da senha" })).toHaveTextContent(hint);
+      await click(user, "Continuar");
+      expect(screen.getByLabelText("Cidade")).toHaveFocus();
+    }
+  );
+
+  it("explica a força da senha sem enviar os dados", async () => {
+    const { user, post } = setup();
+    credentials();
+    fill("Senha", "123456789012345");
+    fill("Confirmar senha", "123456789012345");
+    expect(screen.getByRole("status", { name: "Força da senha" })).toHaveTextContent("Evite sequências");
+    await click(user, "Continuar");
+    expect(screen.getByLabelText("Senha")).toHaveFocus();
+    fill("Senha", "passarinho no jardim azul");
+    expect(screen.getByRole("status", { name: "Força da senha" })).toHaveTextContent("Força estimada da senha: alta");
+    expect(post).not.toHaveBeenCalled();
+  });
+
   it("valida as duas etapas antes de tentar criar a conta", async () => {
     const { user, post } = setup();
     await click(user, "Continuar");
@@ -57,7 +82,7 @@ describe("Cadastro por etapas", () => {
     await click(user, "Criar conta");
     expect(post).toHaveBeenCalledTimes(1);
     expect(post).toHaveBeenCalledWith("/auth/register", {
-      name: "Ash Ketchum", username: "ash", email: "ash@teste.dev", password: "senha-forte",
+      name: "Ash Ketchum", username: "ash", email: "ash@teste.dev", password: "aquarela na serra",
       city: "Fortaleza", state: "CE", phone: "85912345678", cep: "60000000",
     });
     expect(await screen.findByText(/já cadastrado/)).toHaveAttribute("role", "alert");

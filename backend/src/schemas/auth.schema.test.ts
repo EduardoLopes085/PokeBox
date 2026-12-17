@@ -5,7 +5,7 @@ const payloadValido = {
   name: 'Patrick Silva',
   city: 'Fortaleza', state: 'CE',
   email: 'patrick@teste.com',
-  password: 'senhaForte123',
+  password: 'aquarela na serra',
 };
 
 describe('registerSchema', () => {
@@ -52,12 +52,22 @@ describe('registerSchema', () => {
     expect(() => registerSchema.parse({ ...payloadValido, password: 'a'.repeat(73) })).toThrow();
   });
 
+  it.each(['12345678', '123456789012345', 'abcabcabcabcabc', 'password1234567', 'PATRICK@TESTE.COM',
+    ' '.repeat(15), 'á'.repeat(35) + 'abc', 'colecionador_01'])('recusa senha previsível ou inválida %s', password => {
+    expect(registerSchema.safeParse({ ...payloadValido, username: 'colecionador_01', password }).success).toBe(false);
+  });
+
+  it.each(['Sol7!mar', '8Q4m!6Tk2#93', 'vento sobre mar', 'á'.repeat(35) + 'ab', 'um lindo jardim 🌻'])('preserva a senha válida %s', password => {
+    expect(registerSchema.parse({ ...payloadValido, password }).password).toBe(password);
+  });
+
   it('rejeita nome formado so por espacos', () => {
     expect(() => registerSchema.parse({ ...payloadValido, name: '   ' })).toThrow();
   });
 
   it('reporta todos os campos invalidos de uma vez', () => {
     const resultado = registerSchema.safeParse({
+      city: 'Fortaleza', state: 'CE',
       username: 'AB',
       name: 'x',
       email: 'nao-eh-email',
@@ -76,7 +86,7 @@ describe('registerSchema', () => {
 describe('loginSchema', () => {
   it('aceita email e senha', () => {
     expect(() =>
-      loginSchema.parse({ email: 'patrick@teste.com', password: 'senhaForte123' }),
+      loginSchema.parse({ email: 'patrick@teste.com', password: 'aquarela na serra' }),
     ).not.toThrow();
   });
 

@@ -28,8 +28,8 @@ async function cadastrar() {
   await userEvent.type(screen.getByLabelText("Nome"), "Ash");
   await userEvent.type(screen.getByLabelText("Nome de usuário"), "ash");
   await userEvent.type(screen.getByLabelText("E-mail"), "ash@teste.dev");
-  await userEvent.type(screen.getByLabelText("Senha"), "senha-forte");
-  await userEvent.type(screen.getByLabelText("Confirmar senha"), "senha-forte");
+  await userEvent.type(screen.getByLabelText("Senha"), "aquarela na serra");
+  await userEvent.type(screen.getByLabelText("Confirmar senha"), "aquarela na serra");
   await userEvent.click(screen.getByRole("button", { name: "Continuar" }));
   await userEvent.type(screen.getByLabelText("Cidade"), "Fortaleza");
   await userEvent.selectOptions(screen.getByLabelText("UF"), "CE");

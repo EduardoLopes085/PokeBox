@@ -17,6 +17,12 @@ function newAccount() {
 }
 
 describe('POST /auth/register', () => {
+  test.each(['Sol7!mar', '8Q4m!6Tk2#93'])('cadastro e login com senha válida (%#)', async password => {
+    const account = { ...newAccount(), password };
+    await request(ctx.app).post('/auth/register').send(account).expect(201);
+    await request(ctx.app).post('/auth/login').send({ email: account.email, password }).expect(200);
+  });
+
   test('cria a conta e devolve o token, sem o hash da senha', async () => {
     const account = newAccount();
 
@@ -76,10 +82,10 @@ describe('POST /auth/register', () => {
     expect(res.status).toBe(409);
   });
 
-  test('senha curta → 400 com details', async () => {
+  test.each(['Sol7!ma', '12345678', 'abcabcabcabcabc', 'á'.repeat(36) + '!'])('senha inválida → 400 com details (%#)', async password => {
     const res = await request(ctx.app)
       .post('/auth/register')
-      .send({ ...newAccount(), password: '123' });
+      .send({ ...newAccount(), password });
 
     expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);

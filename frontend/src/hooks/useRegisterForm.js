@@ -36,7 +36,10 @@ export function useRegisterForm(onSuccess) {
         const raw = event.target.value;
         const value = masks[name] ? masks[name](raw) : raw;
         setValues(current => ({ ...current, [name]: value }));
-        if (errors[name]) setErrors(current => ({ ...current, [name]: undefined }));
+        const accountChanged = name === "email" || name === "username";
+        if (errors[name] || (accountChanged && errors.password)) {
+          setErrors(current => ({ ...current, [name]: undefined, ...(accountChanged && { password: undefined }) }));
+        }
         setMessage("");
       },
     };
@@ -87,5 +90,5 @@ export function useRegisterForm(onSuccess) {
     setMessage(result.message ?? "");
   }
 
-  return { form, step, errors, message, loading, expanded, setExpanded, bind, submit, back };
+  return { values, form, step, errors, message, loading, expanded, setExpanded, bind, submit, back };
 }

@@ -53,6 +53,24 @@
   & input::placeholder { color: #68756e; }
   & :is(input, select):focus { outline: 2px solid var(--link); outline-offset: 1px; }
   & [aria-invalid=true] { border-color: var(--invalid); }
+  & .passwordHint {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  & .passwordHint span {
+    flex: 0 0 44px;
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(to right, var(--tone, transparent) var(--progress, 0%), #d2ddd6 0);
+  }
+  & .passwordHint[data-level="1"] { --progress: 33%; --tone: var(--invalid); }
+  & .passwordHint[data-level="2"] { --progress: 66%; --tone: #996400; }
+  & .passwordHint[data-level="3"] { --progress: 100%; --tone: var(--link); }
   & .field { position: relative; }
   & .field input { padding-right: 86px; }
   & .eye { position: absolute; right: 0; inset-block: 0; font-weight: 600; color: var(--link); font-size: 14px; padding-inline: 14px; }

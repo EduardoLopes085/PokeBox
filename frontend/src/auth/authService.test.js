@@ -111,8 +111,8 @@ describe("AuthService", () => {
       state: "CE",
       username: "ash_ketchum",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
-      confirmPassword: "senha-forte",
+      password: "aquarela na serra",
+      confirmPassword: "aquarela na serra",
     });
 
     expect(resultado).toEqual({ ok: false, errors: { username: "Username só com letras, números e _" } });
@@ -130,8 +130,8 @@ describe("AuthService", () => {
       state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
-      confirmPassword: "senha-forte",
+      password: "aquarela na serra",
+      confirmPassword: "aquarela na serra",
     });
 
     expect(resultado).toEqual({ ok: false, conflict: true, message: "E-mail ou nome de usuário já cadastrado." });
@@ -149,8 +149,8 @@ describe("AuthService", () => {
       state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
-      confirmPassword: "senha-forte",
+      password: "aquarela na serra",
+      confirmPassword: "aquarela na serra",
     });
 
     expect(resultado.ok).toBe(true);
@@ -160,7 +160,7 @@ describe("AuthService", () => {
       state: "CE",
       username: "ash",
       email: "ash@pokebox.dev",
-      password: "senha-forte",
+      password: "aquarela na serra",
     });
     expect(tokenStore.get()).toBe("token-novo");
     expect(service.getSession()).toEqual({ user: { name: "Ash Ketchum", username: "ash" } });
