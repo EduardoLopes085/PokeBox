@@ -15,7 +15,14 @@ export default function RegisterPage() {
       footerLinkTo="/login"
       footerLinkLabel="Entrar"
     >
-      <RegisterForm onSuccess={() => navigate(location.state?.de ?? "/", { replace: true })} />
+      <RegisterForm onSuccess={user => {
+        const destination = location.state?.de ?? "/";
+        if (user?.verificationStatus) {
+          navigate("/confirmar-email", { replace: true, state: { delivery: user.verificationStatus, de: destination } });
+        } else {
+          navigate(destination, { replace: true });
+        }
+      }} />
     </AuthLayout>
   );
 }

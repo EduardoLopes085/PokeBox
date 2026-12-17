@@ -303,3 +303,7 @@ Também vale conferir que não sobrou oferta aceita sem troca (a consulta do pas
 `SafetyAcceptance` registra a declaração por oferta, conta, contexto e versão. A data `acceptedAt` vem do PostgreSQL. O registro `PROPOSAL` é criado junto com a oferta. A migration não atribui declarações a ofertas anteriores. O contexto `CHAT` fica reservado para o primeiro acesso de cada participante à conversa. Excluir a oferta ou conta em cascata remove os respectivos aceites.
 
 Na versão 1, o participante declara “Tenho 18 anos ou mais e li as orientações de segurança.” O aviso aborda golpes e furtos, encontros em local público movimentado, privacidade e conferência das cartas. Alterações de conteúdo exigem atualizar a versão no formulário e na validação da API.
+
+## Confirmação local de e-mail
+
+A migration `20261215150000_email_verification` cria `EmailVerification` com uma linha por conta, destino, hash SHA-256 exclusivo do token, data de emissão e validade de 24 h. A confirmação atualiza apenas a conta pendente, com o mesmo endereço e sem exclusão, e remove o token na mesma transação. Um reenvio substitui o registro. Links vencidos não funcionam e a linha pode permanecer até novo envio ou exclusão da conta em cascata. A migration não modifica os usuários existentes.

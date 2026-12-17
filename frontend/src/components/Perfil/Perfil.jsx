@@ -176,6 +176,9 @@ export default function Perfil() {
 
         <div className={styles.conteudo}>
           <Aviso erro={erro} onTentarDeNovo={recarregar} />
+          {dados.user.verificationStatus === "pending" && (
+            <Link className={styles.link} to="/confirmar-email">Confirmar meu e-mail</Link>
+          )}
           <Aviso erro={salvar.erro} campos={CAMPOS_EDITAVEIS} />
 
           {secaoAtiva === "perfil" && (

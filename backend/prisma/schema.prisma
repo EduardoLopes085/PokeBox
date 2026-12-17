@@ -7,7 +7,17 @@ datasource db {
   provider = "postgresql"
 }
 
+model EmailVerification {
+  userId    String   @id
+  tokenHash String   @unique
+  email     String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model User {
+  emailVerification EmailVerification?
   safetyAcceptances SafetyAcceptance[]
   id            String        @id @default(uuid())
   username      String        @unique
