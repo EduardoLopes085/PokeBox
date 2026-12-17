@@ -40,9 +40,9 @@ export default function PasswordPage({ mode }) {
       form.elements.namedItem(field)?.focus();
     }
     if (mode !== "forgot") {
-      const reason = passwordError(password);
+      const reason = passwordError(values.newPassword);
       if (reason) return fail("newPassword", reason);
-      if (password !== values.confirmPassword) return fail("confirmPassword", "As senhas não coincidem.");
+      if (values.newPassword !== values.confirmPassword) return fail("confirmPassword", "As senhas não coincidem.");
     }
     setBusy(true);
     setError({});
@@ -52,10 +52,10 @@ export default function PasswordPage({ mode }) {
         setSent(true);
         return;
       }
-      if (change) await changePassword(values.currentPassword, password);
-      else await resetPassword(token, password);
+      if (change) await changePassword(values.currentPassword, values.newPassword);
+      else await resetPassword(token, values.newPassword);
       auth.logout({ voluntaria: true });
-      navigate("/login", { replace: true, state: { passwordChanged: true } });
+      if (!change) navigate("/login", { replace: true, state: { passwordChanged: true } });
     } catch (err) {
       if (mode === "reset" && err.status === 400) setInvalid(true);
       else if (err.status === 403 && change) fail("currentPassword", "Senha atual incorreta.");
@@ -74,14 +74,14 @@ export default function PasswordPage({ mode }) {
       <Field htmlFor={name} label={label} error={message}>
         <div className="field">
           <input id={name} name={name} required autoComplete={autoComplete}
-            type={name === "email" ? "email" : show ? "text" : "password"}
+            type={name === "email" ? "email" : show && name !== "currentPassword" ? "text" : "password"}
             aria-invalid={!!message} aria-describedby={message ? name + "-erro" : hint ? "password-hint" : undefined}
             onChange={event => {
               if (name === "newPassword") setPassword(event.target.value);
               setError({});
             }} />
           {name === "newPassword" && (
-            <button type="button" className="eye" aria-pressed={show} aria-label="Mostrar senhas" onClick={() => setShow(!show)}>
+            <button type="button" className="eye" aria-pressed={show} aria-label="Mostrar nova senha e confirmação" onClick={() => setShow(!show)}>
               {show ? "ocultar" : "mostrar"}
             </button>
           )}
@@ -92,8 +92,8 @@ export default function PasswordPage({ mode }) {
   }
 
   return (
-    <AuthLayout title={title} subtitle={subtitle} footerText="Voltar para"
-      footerLinkTo={change ? "/perfil" : "/login"} footerLinkLabel={change ? "Meu perfil" : "Entrar"}>
+    <AuthLayout title={title} subtitle={subtitle} footerText=""
+      footerLinkTo={change ? "/perfil" : "/login"} footerLinkLabel={change ? "Voltar ao meu perfil" : "Voltar ao login"}>
       {expired && <Link className="go" to="/esqueci-senha" replace>Solicitar novo link</Link>}
       {sent && <button type="button" className="go" onClick={() => setSent(false)}>Usar outro e-mail</button>}
       {action && (

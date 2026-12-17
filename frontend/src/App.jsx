@@ -32,7 +32,7 @@ function App() {
         <Route path="/confirmar-email" element={<VerifyEmailPage />} />
         <Route path="/esqueci-senha" element={<PasswordPage mode="forgot" key="forgot" />} />
         <Route path="/redefinir-senha" element={<PasswordPage mode="reset" key="reset" />} />
-        <Route element={<RotaPrivada />}>
+        <Route element={<RotaPrivada aoSair={<Navigate to="/login" replace state={{ passwordChanged: true }} />} />}>
           <Route path="/alterar-senha" element={<PasswordPage mode="change" key="change" />} />
         </Route>
       </Route>
