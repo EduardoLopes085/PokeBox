@@ -3,6 +3,12 @@ import { loginRules, registerRules } from "./rules";
 import { Validator } from "./validator";
 
 describe("Validator com as regras de login", () => {
+  it.each([loginRules, registerRules])("limita o e-mail a 254 caracteres", rules => {
+    const email = "a".repeat(58) + "@" + ("b".repeat(63) + ".").repeat(3) + "com";
+    const check = new Validator(rules);
+    expect(check.validate({ email }).email).toBeUndefined();
+    expect(check.validate({ email: "a" + email }).email).toMatch(/254/);
+  });
   const validator = new Validator(loginRules);
 
   it("aceita e-mail e senha preenchidos", () => {

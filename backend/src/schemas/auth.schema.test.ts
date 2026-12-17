@@ -1,4 +1,4 @@
-import { registerSchema, loginSchema } from './auth.schema.js';
+import { registerSchema, loginSchema, forgotPasswordSchema } from './auth.schema.js';
 
 const payloadValido = {
   username: 'paahdiego',
@@ -7,6 +7,13 @@ const payloadValido = {
   email: 'patrick@teste.com',
   password: 'aquarela na serra',
 };
+
+it.each([registerSchema, loginSchema, forgotPasswordSchema])('usa o mesmo limite de e-mail', schema => {
+  const email = 'A'.repeat(58) + '@' + ('b'.repeat(63) + '.').repeat(3) + 'com';
+  expect(email).toHaveLength(254);
+  expect(schema.parse({ ...payloadValido, email: ' ' + email + ' ' }).email).toBe(email.toLowerCase());
+  expect(schema.safeParse({ ...payloadValido, email: 'a' + email }).success).toBe(false);
+});
 
 describe('registerSchema', () => {
   it('aceita um payload valido', () => {

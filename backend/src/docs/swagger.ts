@@ -599,7 +599,7 @@ export const swaggerSpec = {
         tags: ["Auth"], summary: "Solicitar recuperação no Mailpit local",
         description: "Até 20 pedidos por IP e 5 por endereço por hora. O novo link substitui o antigo e expira em 15 minutos.",
         requestBody: { required: true, content: { "application/json": { schema: {
-          type: "object", required: ["email"], properties: { email: { type: "string", format: "email" } }
+          type: "object", required: ["email"], properties: { email: { type: "string", format: "email", maxLength: 254 } }
         } } } },
         responses: {
           202: { description: "Pedido recebido, independentemente da existência da conta" },
@@ -1864,6 +1864,7 @@ export const swaggerSpec = {
           email: {
             type: "string",
             format: "email",
+            maxLength: 254,
             description: "Normalizado para minúsculas.",
             example: "tracey@pokebox.dev",
           },
@@ -1883,6 +1884,7 @@ export const swaggerSpec = {
           email: {
             type: "string",
             format: "email",
+            maxLength: 254,
             example: "ash@pokebox.dev",
           },
           password: {

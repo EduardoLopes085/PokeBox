@@ -4,7 +4,7 @@ import type { EmailVerificationService } from '../services/EmailVerificationServ
 import type { Logger } from '../lib/logger.js';
 import type { RequestHandler } from 'express';
 
-import { loginSchema, registerSchema } from '../schemas/auth.schema.js';
+import { forgotPasswordSchema, loginSchema, registerSchema } from '../schemas/auth.schema.js';
 import type { AuthService } from '../services/AuthService.js';
 import { currentUser } from '../utils/currentUser.js';
 
@@ -44,7 +44,7 @@ export class AuthController {
   };
 
   forgotPassword: RequestHandler = (req, res) => {
-    const { email } = z.object({ email: z.string().trim().max(254).toLowerCase().pipe(z.email()) }).parse(req.body);
+    const { email } = forgotPasswordSchema.parse(req.body);
     res.status(202).json({ success: true, data: { message: 'Se houver uma conta disponível, enviaremos um link para o e-mail informado.' } });
     void this.passwords!.request(email).catch(() => {
       this.logger.warn({}, 'Falha ao processar solicitação de recuperação.');
