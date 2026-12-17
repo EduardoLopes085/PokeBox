@@ -307,3 +307,13 @@ Na versão 1, o participante declara “Tenho 18 anos ou mais e li as orientaç�
 ## Confirmação local de e-mail
 
 A migration `20261215150000_email_verification` cria `EmailVerification` com uma linha por conta, destino, hash SHA-256 exclusivo do token, data de emissão e validade de 24 h. A confirmação atualiza apenas a conta pendente, com o mesmo endereço e sem exclusão, e remove o token na mesma transação. Um reenvio substitui o registro. Links vencidos não funcionam e a linha pode permanecer até novo envio ou exclusão da conta em cascata. A migration não modifica os usuários existentes.
+
+## Sessões e recuperação de senha
+
+A migration `20261216160000_password_recovery` cria `PasswordReset` (uma linha por usuário, hash SHA-256 único, validade de 15 minutos, exclusão em cascata) e adiciona `User.tokenVersion` com valor inicial zero. JWTs anteriores sem versão correspondem a zero. A busca da sessão confere ID e versão sem retornar a versão no perfil.
+
+A migration `20261217120000_pending_password_reset` preserva os links existentes e adiciona `pendingHash`. O hash ativo e a expiração podem ser nulos juntos. A solicitação bloqueia o usuário durante a reserva do hash pendente e libera a transação antes do envio. Após o aceite pelo Mailpit, uma atualização condicional exige a mesma tentativa, versão, conta elegível e e-mail. Uma falha limpa apenas a tentativa correspondente e conserva o prazo do link ativo.
+
+O reset e a alteração pelo perfil atualizam o hash bcrypt com verificação da versão anterior, incrementam a versão e removem a linha inteira em uma transação. No reset, a remoção exige token ativo correspondente ainda válido. A ausência desse registro desfaz a transação. Uma entrega atrasada não recria a linha. Registros vazios ou vencidos podem permanecer até substituição ou exclusão.
+
+Aplicar ambas as migrations antes da nova API. Antes de publicar, verificar se existem cadastros com `SELECT count(*) FROM "User" WHERE length(email) > 254` e regularizar eventuais exceções para preservar o acesso. Uma API antiga ignora a versão do JWT. Para reverter o código depois de haver trocas de senha, planejar a invalidação global de sessões antes de voltar à versão antiga. Não remover os dados de versão.

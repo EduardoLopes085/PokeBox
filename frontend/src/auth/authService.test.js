@@ -34,6 +34,13 @@ function criarService({ gateway = {}, token = null, user = null } = {}) {
 const ash = { name: "Ash Ketchum", username: "ash", email: "ash@pokebox.dev" };
 
 describe("AuthService", () => {
+  it("detecta mudança de token em outra aba mesmo sem atualização da sessão em memória", () => {
+    const { service, tokenStore } = criarService({ token: "inicial", user: ash });
+    const session = service.acompanharSessao();
+    expect(session.atual()).toBe(true);
+    tokenStore.set("outra-aba");
+    expect(session.atual()).toBe(false);
+  });
   it("começa sem sessão quando não há token", () => {
     const { service } = criarService();
 

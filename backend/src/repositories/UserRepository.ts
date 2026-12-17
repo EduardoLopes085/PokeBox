@@ -25,7 +25,7 @@ export const profileUserFields = {
   state: true,
 } satisfies Prisma.UserSelect;
 
-export const credentialUserFields = { ...publicUserFields, passwordHash: true } satisfies Prisma.UserSelect;
+export const credentialUserFields = { ...publicUserFields, passwordHash: true, tokenVersion: true } satisfies Prisma.UserSelect;
 
 export const existingUserFields = { id: true, email: true, username: true } satisfies Prisma.UserSelect;
 

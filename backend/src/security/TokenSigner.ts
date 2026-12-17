@@ -1,7 +1,7 @@
 import jwt, { type SignOptions } from 'jsonwebtoken';
 
 export interface TokenSigner {
-  sign(userId: string): string;
+  sign(userId: string, version?: number): string;
 }
 
 type TokenLifetime = NonNullable<SignOptions['expiresIn']>;
@@ -12,8 +12,8 @@ export class JwtTokenSigner implements TokenSigner {
     private readonly expiresIn: string,
   ) {}
 
-  sign(userId: string): string {
-    return jwt.sign({ sub: userId }, this.secret, {
+  sign(userId: string, version = 0): string {
+    return jwt.sign({ sub: userId, version }, this.secret, {
       algorithm: 'HS256',
       expiresIn: this.expiresIn as TokenLifetime,
     });

@@ -7,9 +7,10 @@ const LIMITS = {
   name: { min: 2, max: 120 },
 };
 
-const emailRules = [
+export const emailRules = [
   (v) => (v ? null : "Informe seu e-mail."),
-  (v) => (EMAIL_REGEX.test(v) ? null : "E-mail inválido."),
+  (v) => (v.trim().length <= 254 ? null : "Use até 254 caracteres no e-mail."),
+  (v) => (EMAIL_REGEX.test(v.trim()) ? null : "E-mail inválido."),
 ];
 
 export const loginRules = {

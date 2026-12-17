@@ -15,6 +15,15 @@ export class AuthService {
 
   getSession = () => this.session;
 
+  acompanharSessao() {
+    const session = this.session;
+    const token = this.tokenStore.get();
+    return {
+      autenticada: Boolean(token),
+      atual: () => session === this.session && token === this.tokenStore.get(),
+    };
+  }
+
   saiuPorVontade = () => this.saidaVoluntaria;
 
   subscribe = (listener) => {

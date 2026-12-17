@@ -14,6 +14,7 @@ export default function LoginPage() {
       footerLinkTo="/register"
       footerLinkLabel="Criar conta"
     >
+      {location.state?.passwordChanged && <p role="status">Senha alterada. Entre com a nova senha.</p>}
       <LoginForm onSuccess={() => navigate(location.state?.de ?? "/", { replace: true })} />
     </AuthLayout>
   );

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import PasswordLink from "./PasswordLink";
 import Field from "../components/ui/field";
 import { useLoginForm } from "../hooks/useLoginForm";
 
@@ -24,6 +25,7 @@ export default function LoginForm({ onSuccess }) {
         </div>
       </Field>
 
+      <PasswordLink className="forgotLink" />
       <button className="go" type="submit" disabled={loading}>{loading ? "Entrando…" : "Entrar"}</button>
       <div className={`msg ${message.kind}`} role="status" aria-live="polite">{message.text}</div>
     </form>

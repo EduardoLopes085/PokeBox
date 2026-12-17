@@ -1,6 +1,6 @@
 # PokeBox · Roadmap de trocas presenciais
 
-**Revisão de 16/12/2026.** O objetivo do MVP é ajudar dois colecionadores adultos da mesma região a se encontrarem, negociarem cartas e registrarem uma troca presencial. O sistema controla anúncios, propostas e estoque. A confirmação representa o relato dos participantes. O PokeBox não verifica a entrega física, intermedeia dinheiro nem organiza transporte.
+**Revisão de 17/12/2026.** O objetivo do MVP é ajudar dois colecionadores adultos da mesma região a se encontrarem, negociarem cartas e registrarem uma troca presencial. O sistema controla anúncios, propostas e estoque. A confirmação representa o relato dos participantes. O PokeBox não verifica a entrega física, intermedeia dinheiro nem organiza transporte.
 
 ## Como ler e atualizar
 
@@ -12,7 +12,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 | Marco | Situação | Próxima entrega |
 | --- | --- | --- |
-| [01 · Acesso](#marco-01) | Parcial. Segurança e cadastro na develop, senha no [PR #12](https://github.com/EduardoLopes085/PokeBox/pull/12), e-mail validado localmente em `feat/4-local-email` | Recuperar e trocar a senha com a caixa local |
+| [01 · Acesso](#marco-01) | Parcial. Cadastro, política de senha e [verificação local](https://github.com/EduardoLopes085/PokeBox/pull/13) na develop. Recuperação em `feat/5-password-recovery` | Corrigir o endereço de e-mail e preparar o envio externo |
 | [02 · Perfis](#marco-02) | Parcial. Cadastro, perfil público e anúncios já existem | Padronizar município e preferências de visibilidade |
 | [03 · Notificações](#marco-03) | Planejado sobre o contador existente | Medir e reduzir as consultas do cabeçalho |
 | [04 · Chat](#marco-04) | Planejado. O banco já prevê o contexto de aceite | Definir autorização, histórico e retenção antes de abrir o chat |
@@ -32,7 +32,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 - [x] Separar credenciais e localização em duas etapas. Validar os campos antes de avançar, manter os valores ao voltar, criar a conta no último envio e preservar a página de origem.
 - [x] [PR #12](https://github.com/EduardoLopes085/PokeBox/pull/12) · Aplicar no cliente e na API o mínimo de **8 caracteres** e o máximo de **72 bytes UTF-8** do bcrypt. Desconsiderar espaços nas pontas apenas para o mínimo. Recusar alguns padrões previsíveis, repetições e senha igual ao usuário, e-mail ou parte antes do @.
 - [x] Mostrar uma estimativa local de força e o motivo de recusa. A variedade de caracteres influencia a barra. Letras maiúsculas, números e símbolos são opcionais. Manter o login de contas antigas.
-- [ ] Concluir a [issue #6](https://github.com/EduardoLopes085/PokeBox/issues/6) reutilizando a mesma política na recuperação e na alteração autenticada da senha.
+- [x] Concluir a [issue #6](https://github.com/EduardoLopes085/PokeBox/issues/6) reutilizando a mesma política na recuperação e na alteração autenticada da senha.
 
 **Evitar.** Não exigir uma composição fixa, enviar a senha a um serviço de pontuação ou tratar a barra como prova de segurança. Não aplicar a política nova ao login de quem já possui conta.
 
@@ -73,13 +73,15 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 ### 1.4 · [Recuperação e alteração de senha #5](https://github.com/EduardoLopes085/PokeBox/issues/5)
 
-**Proposta de implementação.** Reaproveitar o transporte de e-mail e separar a finalidade do token de recuperação. Implementar e testar primeiro com Mailpit.
+**Implementação local em `feat/5-password-recovery`.** O Mailpit entrega as mensagens de ativação, recuperação e alteração com um template comum. O token de recuperação tem tabela e finalidade próprias. Sem a integração local, os botões ficam ocultos e as rotas de alteração e recuperação não são montadas.
 
-- [ ] Ligar “Esqueci minha senha” à tela de solicitação. `POST /auth/forgot-password` recebe o e-mail e retorna o mesmo status e mensagem para endereços existentes e inexistentes, com tempos de resposta semelhantes. Limitar tentativas por IP e endereço.
-- [ ] Gerar token de uso único com validade inicial de 15 minutos. Guardar apenas o hash. Invalidar a solicitação anterior e rejeitar tokens de ativação ou expirados.
-- [ ] `POST /auth/reset-password` valida token e nova senha. Em uma transação, gravar o hash bcrypt, consumir a solicitação e invalidar as sessões anteriores. Para JWT, a proposta é incrementar uma versão de sessão por conta e conferi-la nas rotas protegidas.
-- [ ] Enviar aviso de alteração e direcionar ao login. Para a troca pelo perfil, exigir senha atual e confirmação da nova senha. Definir se a sessão atual será renovada ou encerrada.
-- [ ] Testar acesso com token antigo, recuperação simultânea em duas abas, expiração e conta bloqueada.
+- [x] Ligar “Esqueci minha senha” à tela de solicitação. `POST /auth/forgot-password` recebe o e-mail e retorna o mesmo status e mensagem para endereços existentes e inexistentes, com tempos de resposta semelhantes. Limitar tentativas por IP e endereço.
+- [x] Gerar token de uso único com validade de 15 minutos. Guardar apenas hashes. Substituir o link ativo quando o Mailpit aceitar o envio vigente. Testar falha no reenvio e conclusão fora de ordem.
+- [x] Verificar disponibilidade em links diretos, limpar o formulário ao mudar o fragmento e preservar sessões de outras contas ou iniciadas durante a tentativa. Unificar o limite de 254 caracteres do e-mail.
+- [x] `POST /auth/reset-password` valida token e nova senha. Em uma transação, gravar o hash bcrypt, consumir a solicitação e invalidar as sessões anteriores. Cada troca incrementa `User.tokenVersion`. A API confere a versão do JWT a cada requisição autenticada. Tokens legados correspondem à versão zero.
+- [x] Enviar aviso de alteração e direcionar ao login. Para a troca pelo perfil, exigir senha atual e confirmação da nova senha. A sessão atual também é encerrada. O usuário volta ao login.
+- [x] Testar acesso com token antigo, recuperação simultânea em duas requisições, expiração e conta bloqueada. Conferir pelo navegador a recuperação e a mudança pelo perfil.
+- [ ] Antes de habilitar em produção, substituir o transporte local, planejar entrega confiável em caso de reinício e validar limites de tentativa entre instâncias. Hoje os limites usam memória do processo e o pedido de recuperação é processado após o HTTP 202.
 
 **Evitar.** Nunca enviar senha por e-mail, revelar a existência de conta na solicitação, bloquear a conta só porque alguém pediu um link ou iniciar sessão automaticamente pelo link.
 

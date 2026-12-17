@@ -247,8 +247,10 @@ Issues abertas na entrega:
 |---|---|
 | [#229](https://github.com/GeracaoBezerra/PokeBox/issues/229) | Preview da Vercel pede login da Vercel e fica fora do CORS da API |
 | [#251](https://github.com/GeracaoBezerra/PokeBox/issues/251) | No celular, o ícone do botão Wishlist do catálogo fica espremido até quase sumir |
-| [#252](https://github.com/GeracaoBezerra/PokeBox/issues/252) | Verificação de e-mail: toda conta nasce com `accountStatus = PENDING_VERIFICATION` e `emailVerified = false`, mas não há e-mail de ativação, então nada muda esse status. O login e o perfil público aceitam conta pendente |
-| [#253](https://github.com/GeracaoBezerra/PokeBox/issues/253) | Recuperação de senha: quem esquece a senha perde o acesso à conta. A ideia é um e-mail com link para definir uma senha nova |
+| [#4](https://github.com/EduardoLopes085/PokeBox/issues/4) | A ativação funciona localmente. Falta configurar entrega externa e restrições de negociação para contas pendentes. |
+| [#5](https://github.com/EduardoLopes085/PokeBox/issues/5) | Recuperação e alteração de senha disponíveis em desenvolvimento com Mailpit. A produção ainda depende de um provedor. |
+
+**Teste local de acesso.** Com o Compose de desenvolvimento em execução, use [Esqueci minha senha](http://localhost:5173/esqueci-senha) com uma conta fictícia já cadastrada. Abra o último link de recuperação no [Mailpit](http://localhost:8025) em até 15 minutos. Para alterar a senha autenticado, abra Meu perfil → Conta → Alterar senha. Ambos os fluxos encerram as sessões anteriores. Veja [contratos e limites](docs/api.md#recuperação-e-alteração-de-senha-local).
 
 **Senhas de novos cadastros.** Use uma frase única com pelo menos 8 caracteres e até 72 bytes em UTF-8, limite do bcrypt. Espaços nas pontas ficam fora da contagem mínima. O cadastro rejeita repetições, algumas sequências previsíveis e senhas iguais ao usuário, ao e-mail ou à parte antes do @. A estimativa de força é local. Contas existentes e credenciais do seed continuam funcionando.
 

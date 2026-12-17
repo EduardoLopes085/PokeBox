@@ -1,3 +1,4 @@
+import { PasswordService } from '../services/PasswordService.js';
 import { Mailpit } from '../mail/Mailpit.js';
 import { EmailVerificationService } from '../services/EmailVerificationService.js';
 import { AuthController } from '../controllers/AuthController.js';
@@ -22,10 +23,12 @@ export function buildAuthModule(infra: Infra): AppModule {
   const tokens = new JwtTokenSigner(infra.env.JWT_SECRET, infra.env.JWT_EXPIRES_IN);
 
   const { NODE_ENV, MAILPIT_URL, LOCAL_APP_URL } = infra.env;
-  const verification = NODE_ENV !== 'production' && MAILPIT_URL && LOCAL_APP_URL
-    ? new EmailVerificationService(infra.prisma, new Mailpit(MAILPIT_URL, LOCAL_APP_URL))
+  const mailer = NODE_ENV !== 'production' && MAILPIT_URL && LOCAL_APP_URL
+    ? new Mailpit(MAILPIT_URL, LOCAL_APP_URL)
     : undefined;
-  const authController = new AuthController(new AuthService(users, hasher, tokens), infra.logger, verification);
+  const verification = mailer && new EmailVerificationService(infra.prisma, mailer);
+  const passwords = mailer && new PasswordService(infra.prisma, hasher, mailer, infra.logger);
+  const authController = new AuthController(new AuthService(users, hasher, tokens), infra.logger, verification, passwords);
   const unitOfWork = new PrismaUnitOfWorkFactory(new PrismaTransactionRunner(infra.prisma));
   const userController = new UserController(new UserService(users, unitOfWork));
   const limiters = {
