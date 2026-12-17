@@ -5,6 +5,10 @@ export function criarSessaoFalsa(user = { name: "Ash Ketchum", username: "ash" }
   const avisar = () => ouvintes.forEach((ouvinte) => ouvinte());
   return {
     getSession: () => sessao,
+    acompanharSessao() {
+      const inicial = sessao;
+      return { autenticada: Boolean(inicial), atual: () => inicial === sessao };
+    },
     saiuPorVontade: () => saidaVoluntaria,
     subscribe: (ouvinte) => {
       ouvintes.add(ouvinte);

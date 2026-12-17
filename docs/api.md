@@ -144,6 +144,8 @@ A API usa o mesmo Mailpit da confirmação de e-mail. Apenas `GET /auth/password
 
 O limite excedido gera HTTP 429 e os contadores ficam em memória. A política de cadastro também se aplica à nova senha. A API responde 422 quando a senha não atende à política ou repete a atual. O navegador confirma a digitação antes de enviar.
 
-O pedido de recuperação é processado em segundo plano, sem fila persistente. O link mais recente aponta para `/redefinir-senha#<token>`. O token expira em 15 minutos e a abertura da página não o consome. A confirmação de endereço usa outro token. Contas ativas e pendentes podem trocar a senha sem mudar seu estado de verificação. Contas suspensas ou inativas não são reativadas.
+Cadastro, login e recuperação removem espaços nas pontas do e-mail, limitam o endereço a 254 caracteres e normalizam para minúsculas. A interface consulta a disponibilidade antes de exibir qualquer formulário de senha, inclusive por URL direta.
+
+O pedido de recuperação é processado em segundo plano, sem fila persistente. Apenas o pedido vigente substitui o link ativo após o aceite do envio pelo Mailpit. Se o envio falhar, o link anterior mantém o prazo original. O link aponta para `/redefinir-senha#<token>`. O token expira em 15 minutos e a abertura da página não o consome. A confirmação de endereço usa outro token. Contas ativas e pendentes podem trocar a senha sem mudar seu estado de verificação. Contas suspensas ou inativas não são reativadas.
 
 Salvar a nova senha invalida sessões e links de recuperação anteriores. O usuário entra novamente pelo login. A falha no aviso posterior é registrada sem desfazer a mudança de senha. Use apenas contas fictícias na caixa compartilhada do Mailpit.

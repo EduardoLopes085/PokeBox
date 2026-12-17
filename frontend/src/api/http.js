@@ -38,7 +38,7 @@ http.interceptors.response.use(
     const { status, data } = error.response;
 
     const ehLogin = ROTAS_DE_LOGIN.includes(error.config?.url);
-    if (status === 401 && !ehLogin) {
+    if (status === 401 && !ehLogin && !error.config?.verificarRevogacao) {
       const tokenUsado = error.config?.tokenUsado ?? null;
       const tokenAtual = dependencias.tokenStore?.get() ?? null;
       if (tokenUsado && tokenUsado === tokenAtual) dependencias.aoExpirarSessao();

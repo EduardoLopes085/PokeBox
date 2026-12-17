@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { changePassword, forgotPassword, resetPassword } from "../api/auth";
+import { changePassword, forgotPassword, passwordOptions, resetPassword, sessaoRevogada } from "../api/auth";
+import { emailRules } from "../auth/rules";
 import AuthLayout from "../auth/authLayout";
 import PasswordHint from "../auth/PasswordHint";
 import { passwordError } from "../auth/password";
@@ -16,10 +17,39 @@ const screens = {
 };
 
 export default function PasswordPage({ mode }) {
+  const { hash } = useLocation();
+  const [status, setStatus] = useState("loading");
+  useEffect(() => {
+    if (status !== "loading") return;
+    let active = true;
+    passwordOptions()
+      .then(enabled => { if (active) setStatus(enabled ? "enabled" : "disabled"); })
+      .catch(() => { if (active) setStatus("error"); });
+    return () => { active = false; };
+  }, [status]);
+
+  if (status === "enabled") return <PasswordForm key={hash} mode={mode} token={hash.slice(1)} />;
+  const loading = status === "loading";
+  const failed = status === "error";
+  return (
+    <AuthLayout title={loading ? "Verificando disponibilidade…" : failed ? "Falha na conexão" : "Recurso indisponível"}
+      subtitle={loading ? "Aguarde um instante." : failed ? "Confira sua conexão e tente novamente." : "A alteração e a recuperação de senha estão desativadas neste ambiente."}
+      footerText="" footerLinkTo={mode === "change" ? "/perfil" : "/login"}
+      footerLinkLabel={mode === "change" ? "Voltar ao meu perfil" : "Voltar ao login"}>
+      {failed && <button className="go" type="button" onClick={() => setStatus("loading")}>Tentar novamente</button>}
+    </AuthLayout>
+  );
+}
+
+function PasswordForm({ mode, token }) {
   const auth = useAuthService();
   const navigate = useNavigate();
-  const { hash } = useLocation();
-  const token = hash.slice(1);
+  const active = useRef(false);
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
+  const [done, setDone] = useState(false);
   const [sent, setSent] = useState(false);
   const [invalid, setInvalid] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -39,7 +69,12 @@ export default function PasswordPage({ mode }) {
       setError({ field, message });
       form.elements.namedItem(field)?.focus();
     }
-    if (mode !== "forgot") {
+    if (mode === "forgot") {
+      for (const rule of emailRules) {
+        const reason = rule(values.email.trim());
+        if (reason) return fail("email", reason);
+      }
+    } else {
       const reason = passwordError(values.newPassword);
       if (reason) return fail("newPassword", reason);
       if (values.newPassword !== values.confirmPassword) return fail("confirmPassword", "As senhas não coincidem.");
@@ -52,11 +87,20 @@ export default function PasswordPage({ mode }) {
         setSent(true);
         return;
       }
+      const session = auth.acompanharSessao();
       if (change) await changePassword(values.currentPassword, values.newPassword);
       else await resetPassword(token, values.newPassword);
-      auth.logout({ voluntaria: true });
+      if (!active.current) return;
+      if (!change && session.autenticada && session.atual()) {
+        const revoked = await sessaoRevogada();
+        if (!active.current) return;
+        if (!revoked) return setDone(true);
+      }
+      if (!session.atual()) return setDone(true);
+      if (change || session.autenticada) auth.logout({ voluntaria: true });
       if (!change) navigate("/login", { replace: true, state: { passwordChanged: true } });
     } catch (err) {
+      if (!active.current) return;
       if (mode === "reset" && err.status === 400) setInvalid(true);
       else if (err.status === 403 && change) fail("currentPassword", "Senha atual incorreta.");
       else if (err.status === 422) fail("newPassword", err.message);
@@ -90,6 +134,11 @@ export default function PasswordPage({ mode }) {
       </Field>
     );
   }
+
+  if (done) return (
+    <AuthLayout title="Senha alterada" subtitle="Use a nova senha no próximo acesso à conta alterada."
+      footerText="" footerLinkTo="/" footerLinkLabel="Voltar ao início" />
+  );
 
   return (
     <AuthLayout title={title} subtitle={subtitle} footerText=""

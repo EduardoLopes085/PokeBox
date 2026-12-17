@@ -13,6 +13,16 @@ export function resetPassword(token, newPassword) {
   return http.post("/auth/reset-password", { token, newPassword });
 }
 
+// A recuperação pública pode ter sido feita para outra conta no mesmo navegador.
+export async function sessaoRevogada() {
+  try {
+    await http.get("/auth/me", { verificarRevogacao: true, timeout: 5000 });
+    return false;
+  } catch (error) {
+    return error.status === 401;
+  }
+}
+
 export function changePassword(currentPassword, newPassword) {
   return http.patch("/auth/change-password", { currentPassword, newPassword });
 }

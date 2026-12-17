@@ -76,7 +76,8 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 **Implementação local em `feat/5-password-recovery`.** O Mailpit entrega as mensagens de ativação, recuperação e alteração com um template comum. O token de recuperação tem tabela e finalidade próprias. Sem a integração local, os botões ficam ocultos e as rotas de alteração e recuperação não são montadas.
 
 - [x] Ligar “Esqueci minha senha” à tela de solicitação. `POST /auth/forgot-password` recebe o e-mail e retorna o mesmo status e mensagem para endereços existentes e inexistentes, com tempos de resposta semelhantes. Limitar tentativas por IP e endereço.
-- [x] Gerar token de uso único com validade inicial de 15 minutos. Guardar apenas o hash. Invalidar a solicitação anterior e rejeitar tokens de ativação ou expirados.
+- [x] Gerar token de uso único com validade de 15 minutos. Guardar apenas hashes. Substituir o link ativo quando o Mailpit aceitar o envio vigente. Testar falha no reenvio e conclusão fora de ordem.
+- [x] Verificar disponibilidade em links diretos, limpar o formulário ao mudar o fragmento e preservar sessões de outras contas ou iniciadas durante a tentativa. Unificar o limite de 254 caracteres do e-mail.
 - [x] `POST /auth/reset-password` valida token e nova senha. Em uma transação, gravar o hash bcrypt, consumir a solicitação e invalidar as sessões anteriores. Cada troca incrementa `User.tokenVersion`. A API confere a versão do JWT a cada requisição autenticada. Tokens legados correspondem à versão zero.
 - [x] Enviar aviso de alteração e direcionar ao login. Para a troca pelo perfil, exigir senha atual e confirmação da nova senha. A sessão atual também é encerrada. O usuário volta ao login.
 - [x] Testar acesso com token antigo, recuperação simultânea em duas requisições, expiração e conta bloqueada. Conferir pelo navegador a recuperação e a mudança pelo perfil.
