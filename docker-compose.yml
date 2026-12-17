@@ -1,6 +1,13 @@
 name: pokebox
 
 services:
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:8025:8025"
+    environment:
+      MP_MAX_MESSAGES: 100
+
   tcg-db:
     image: postgres:17-alpine
     container_name: tcg-db-banco
@@ -58,6 +65,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@tcg-db:5432/${POSTGRES_DB}?schema=public
       PRISMA_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@tcg-db:5432/${POSTGRES_DB}?schema=public
       PORT: 3000
+      MAILPIT_URL: http://mailpit:8025
+      LOCAL_APP_URL: http://localhost:${FRONTEND_PORT:-5173}
     ports:
       - "${BACKEND_PORT:-3000}:3000"
     healthcheck:

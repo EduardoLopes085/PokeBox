@@ -5,6 +5,14 @@ export async function getMe() {
   return body.data.user;
 }
 
+export function verifyEmail(token) {
+  return http.post("/auth/verify-email", { token });
+}
+
+export function resendVerification() {
+  return http.post("/auth/resend-verification", {});
+}
+
 export async function adminCheck() {
   const body = await http.get("/auth/admin-check");
   return body.data;

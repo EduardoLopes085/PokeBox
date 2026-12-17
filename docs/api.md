@@ -117,3 +117,16 @@ A documentação completa, com exemplos de corpo e resposta, está no **Swagger 
 | 502 | serviço de cartas (TCGdex) fora do ar, sem conexão ou respondendo errado, e sem cópia da carta guardada: "tente novamente em instantes" |
 | 503 | `GET /health/ready` com o banco fora do ar |
 | 504 | serviço de cartas (TCGdex) demorou mais de 8 s para responder, e sem cópia da carta guardada |
+
+## Confirmação de e-mail local
+
+O Compose de desenvolvimento fornece `MAILPIT_URL` e `LOCAL_APP_URL`. Sem uma das duas variáveis ou com `NODE_ENV=production`, as rotas abaixo não são montadas. O login e os requisitos para negociar permanecem iguais.
+
+| Operação | Resultado |
+| --- | --- |
+| `POST /auth/register` | HTTP 201 com `data.user.verificationStatus` igual a `sent` ou `failed`. Uma falha de envio preserva a conta e a sessão. |
+| `GET /auth/me` | Uma conta pendente recebe `data.user.verificationStatus = pending`. |
+| `POST /auth/resend-verification` | Usa a sessão, sem e-mail no corpo. HTTP 200 ao enviar, 401 sem sessão, 409 sem pendência, 429 antes de 60 s ou após cinco solicitações por IP na hora, 503 em falha na caixa. |
+| `POST /auth/verify-email` | Recebe `{"token":"<64 caracteres hexadecimais>"}`. HTTP 200 ao confirmar, 400 para token inválido, expirado ou consumido, 429 por excesso de solicitações. |
+
+Para testar, criar uma conta fictícia em [cadastro](http://localhost:5173/register), abrir o [Mailpit](http://localhost:8025) e seguir o link. Confirmar na página, reabrir a mesma mensagem e verificar que a segunda tentativa é recusada. Um novo envio pelo perfil substitui o anterior. A caixa de desenvolvimento é compartilhada por quem acessa a máquina. Usar somente dados de teste.

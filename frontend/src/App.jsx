@@ -7,6 +7,7 @@ import RotaPrivada from "./components/RotaPrivada/RotaPrivada";
 import RotaPublicaSo from "./components/RotaPublicaSo/RotaPublicaSo";
 import HomePage from "./pages/home";
 
+const VerifyEmailPage = lazy(() => import("./pages/verifyEmail"));
 const LoginPage = lazy(() => import("./pages/login/login"));
 const RegisterPage = lazy(() => import("./pages/register/register"));
 const CatalogPage = lazy(() => import("./pages/catalog"));
@@ -26,6 +27,11 @@ const NotFoundPage = lazy(() => import("./pages/notFound"));
 function App() {
   return (
     <Routes>
+      <Route path="/confirmar-email" element={
+        <ErroDeTela>
+          <Suspense fallback={<CarregandoPagina />}><VerifyEmailPage /></Suspense>
+        </ErroDeTela>
+      } />
       <Route
         element={
           <ErroDeTela>

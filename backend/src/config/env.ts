@@ -36,6 +36,8 @@ const tokenLifetime = /^\d*\.?\d+ *(ms|msecs?|milliseconds?|s|secs?|seconds?|m|m
 export const envSchema = z.object({
   NODE_ENV: z.preprocess(emptyAsUndefined, z.enum(['development', 'test', 'production']).default('development')),
   PORT: z.preprocess(emptyAsUndefined, port.default(3000)),
+  MAILPIT_URL: z.url().optional(),
+  LOCAL_APP_URL: z.url().optional(),
   DATABASE_URL: z.url({ message: 'precisa ser uma URL de conexão válida' }),
   JWT_SECRET: z.string().min(16, 'precisa ter pelo menos 16 caracteres'),
   JWT_EXPIRES_IN: z.preprocess(

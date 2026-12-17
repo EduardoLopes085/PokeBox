@@ -588,6 +588,34 @@ export const swaggerSpec = {
         },
       },
     },
+    "/auth/verify-email": {
+      post: {
+        tags: ["Auth"],
+        summary: "Confirmar e-mail (apenas ambiente local com Mailpit)",
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["token"], properties: { token: { type: "string", pattern: "^[a-f0-9]{64}$" } }
+        } } } },
+        responses: {
+          200: { description: "Endereço confirmado e link consumido" },
+          400: { description: "Link inválido, utilizado ou expirado" },
+          429: { description: "Limite por IP atingido" },
+        },
+      },
+    },
+    "/auth/resend-verification": {
+      post: {
+        tags: ["Auth"],
+        summary: "Reenviar link para a conta da sessão (apenas ambiente local com Mailpit)",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: "Novo link enviado" },
+          401: { description: "Sessão inválida" },
+          409: { description: "Conta sem confirmação pendente" },
+          429: { description: "Aguarde o intervalo de reenvio ou a renovação do limite por IP" },
+          503: { description: "Caixa local indisponível" },
+        },
+      },
+    },
     "/auth/me": {
       get: {
         tags: ["Auth"],
