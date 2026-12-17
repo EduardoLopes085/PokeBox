@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import useAvailability from "../auth/useAvailability";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { changePassword, forgotPassword, passwordOptions, resetPassword, sessaoRevogada } from "../api/auth";
 import { emailRules } from "../auth/rules";
@@ -18,15 +19,7 @@ const screens = {
 
 export default function PasswordPage({ mode }) {
   const { hash } = useLocation();
-  const [status, setStatus] = useState("loading");
-  useEffect(() => {
-    if (status !== "loading") return;
-    let active = true;
-    passwordOptions()
-      .then(enabled => { if (active) setStatus(enabled ? "enabled" : "disabled"); })
-      .catch(() => { if (active) setStatus("error"); });
-    return () => { active = false; };
-  }, [status]);
+  const { status, retry } = useAvailability(passwordOptions);
 
   if (status === "enabled") return <PasswordForm key={hash} mode={mode} token={hash.slice(1)} />;
   const loading = status === "loading";
@@ -36,7 +29,7 @@ export default function PasswordPage({ mode }) {
       subtitle={loading ? "Aguarde um instante." : failed ? "Confira sua conexão e tente novamente." : "A alteração e a recuperação de senha estão desativadas neste ambiente."}
       footerText="" footerLinkTo={mode === "change" ? "/perfil" : "/login"}
       footerLinkLabel={mode === "change" ? "Voltar ao meu perfil" : "Voltar ao login"}>
-      {failed && <button className="go" type="button" onClick={() => setStatus("loading")}>Tentar novamente</button>}
+      {failed && <button className="go" type="button" onClick={retry}>Tentar novamente</button>}
     </AuthLayout>
   );
 }

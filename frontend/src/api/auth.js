@@ -5,6 +5,11 @@ export async function passwordOptions() {
   return body.data.enabled;
 }
 
+export async function verificationOptions() {
+  const body = await http.get("/auth/verification-options");
+  return body.data.enabled;
+}
+
 export function forgotPassword(email) {
   return http.post("/auth/forgot-password", { email });
 }
