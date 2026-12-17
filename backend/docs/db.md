@@ -307,3 +307,11 @@ Na versão 1, o participante declara “Tenho 18 anos ou mais e li as orientaç�
 ## Confirmação local de e-mail
 
 A migration `20261215150000_email_verification` cria `EmailVerification` com uma linha por conta, destino, hash SHA-256 exclusivo do token, data de emissão e validade de 24 h. A confirmação atualiza apenas a conta pendente, com o mesmo endereço e sem exclusão, e remove o token na mesma transação. Um reenvio substitui o registro. Links vencidos não funcionam e a linha pode permanecer até novo envio ou exclusão da conta em cascata. A migration não modifica os usuários existentes.
+
+## Sessões e recuperação de senha
+
+A migration `20261216160000_password_recovery` cria `PasswordReset` (uma linha por usuário, hash SHA-256 único, validade de 15 minutos, exclusão em cascata) e adiciona `User.tokenVersion` com valor inicial zero. JWTs anteriores sem versão correspondem a zero. A busca da sessão confere ID e versão sem retornar a versão no perfil.
+
+A solicitação bloqueia a linha de usuário enquanto substitui o registro. Em falha de envio, a limpeza só remove o hash da tentativa que falhou. O reset e a alteração pelo perfil atualizam o hash bcrypt com verificação da versão anterior, incrementam a versão e removem o pedido pendente em uma transação. No reset, a remoção exige token correspondente ainda válido. A ausência desse registro desfaz a transação. Registros vencidos podem permanecer até substituição ou exclusão.
+
+Aplicar a migration antes da nova API. Uma API antiga ignora a versão do JWT. Para reverter o código depois de haver trocas de senha, planejar a invalidação global de sessões antes de voltar à versão antiga. Não remover os dados de versão.

@@ -130,3 +130,20 @@ O Compose de desenvolvimento fornece `MAILPIT_URL` e `LOCAL_APP_URL`. Sem uma da
 | `POST /auth/verify-email` | Recebe `{"token":"<64 caracteres hexadecimais>"}`. HTTP 200 ao confirmar, 400 para token inválido, expirado ou consumido, 429 por excesso de solicitações. |
 
 Para testar, criar uma conta fictícia em [cadastro](http://localhost:5173/register), abrir o [Mailpit](http://localhost:8025) e seguir o link. Confirmar na página, reabrir a mesma mensagem e verificar que a segunda tentativa é recusada. Um novo envio pelo perfil substitui o anterior. A caixa de desenvolvimento é compartilhada por quem acessa a máquina. Usar somente dados de teste.
+
+## Recuperação e alteração de senha local
+
+A API usa o mesmo Mailpit da confirmação de e-mail. Apenas `GET /auth/password-options` está sempre disponível. As três operações a seguir são habilitadas somente com `MAILPIT_URL`, `LOCAL_APP_URL` e ambiente diferente de produção. Não há credenciais adicionais.
+
+| Rota | Dados | Resultado |
+| --- | --- | --- |
+| `GET /auth/password-options` | Sem sessão | HTTP 200 com `data.enabled`. A interface só exibe as ações quando habilitadas. |
+| `POST /auth/forgot-password` | `email` | HTTP 202 para endereço válido, exista conta ou não. Até 20 pedidos por IP e 5 por endereço por hora. O recebimento do pedido não garante a entrega. |
+| `POST /auth/reset-password` | `token`, `newPassword` | HTTP 200 ao alterar. Até 20 tentativas por IP por hora. HTTP 400 para token malformado, vencido, substituído, já usado ou de conta indisponível. |
+| `PATCH /auth/change-password` | Bearer da sessão, `currentPassword`, `newPassword` | HTTP 200 ao alterar. Até 10 tentativas por conta por hora. HTTP 401 sem sessão válida, 403 se a senha atual estiver errada e 409 em conflito de atualização. |
+
+O limite excedido gera HTTP 429 e os contadores ficam em memória. A política de cadastro também se aplica à nova senha. A API responde 422 quando a senha não atende à política ou repete a atual. O navegador confirma a digitação antes de enviar.
+
+O pedido de recuperação é processado em segundo plano, sem fila persistente. O link mais recente aponta para `/redefinir-senha#<token>`. O token expira em 15 minutos e a abertura da página não o consome. A confirmação de endereço usa outro token. Contas ativas e pendentes podem trocar a senha sem mudar seu estado de verificação. Contas suspensas ou inativas não são reativadas.
+
+Salvar a nova senha invalida sessões e links de recuperação anteriores. O usuário entra novamente pelo login. A falha no aviso posterior é registrada sem desfazer a mudança de senha. Use apenas contas fictícias na caixa compartilhada do Mailpit.
