@@ -1,3 +1,4 @@
+import type { PasswordService } from '../services/PasswordService.js';
 import { z } from 'zod';
 import type { EmailVerificationService } from '../services/EmailVerificationService.js';
 import type { Logger } from '../lib/logger.js';
@@ -14,6 +15,7 @@ export class AuthController {
     private readonly auth: AuthActions,
     private readonly logger: Logger,
     readonly verification?: EmailVerificationService,
+    readonly passwords?: PasswordService,
   ) {}
 
   register: RequestHandler = async (req, res) => {
@@ -39,6 +41,26 @@ export class AuthController {
     const { user, token } = await this.auth.login(input);
 
     res.status(200).json({ success: true, data: { user, token } });
+  };
+
+  forgotPassword: RequestHandler = (req, res) => {
+    const { email } = z.object({ email: z.string().trim().max(254).toLowerCase().pipe(z.email()) }).parse(req.body);
+    res.status(202).json({ success: true, data: { message: 'Se houver uma conta disponível, enviaremos um link para o e-mail informado.' } });
+    void this.passwords!.request(email).catch(() => {
+      this.logger.warn({}, 'Falha ao processar solicitação de recuperação.');
+    });
+  };
+
+  resetPassword: RequestHandler = async (req, res) => {
+    const input = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/), newPassword: z.string() }).parse(req.body);
+    await this.passwords!.reset(input.token, input.newPassword);
+    res.status(200).json({ success: true, data: { changed: true } });
+  };
+
+  changePassword: RequestHandler = async (req, res) => {
+    const input = z.object({ currentPassword: z.string().min(1), newPassword: z.string() }).parse(req.body);
+    await this.passwords!.change(currentUser(req).id, input.currentPassword, input.newPassword);
+    res.status(200).json({ success: true, data: { changed: true } });
   };
 
   verifyEmail: RequestHandler = async (req, res) => {

@@ -71,6 +71,19 @@
   & .passwordHint[data-level="1"] { --progress: 33%; --tone: var(--invalid); }
   & .passwordHint[data-level="2"] { --progress: 66%; --tone: #996400; }
   & .passwordHint[data-level="3"] { --progress: 100%; --tone: var(--link); }
+  & .forgotLink {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    width: fit-content;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--link);
+    text-underline-offset: 4px;
+  }
+  & .forgotLink + .go { margin-top: 6px; }
+  & a.go { display: grid; place-items: center; text-decoration: none; }
   & .field { position: relative; }
   & .field input { padding-right: 86px; }
   & .eye { position: absolute; right: 0; inset-block: 0; font-weight: 600; color: var(--link); font-size: 14px; padding-inline: 14px; }

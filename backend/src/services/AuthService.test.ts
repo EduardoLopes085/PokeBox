@@ -16,7 +16,7 @@ const ash: PublicUser = {
   createdAt: new Date('2026-01-01'),
 };
 
-const ashWithPassword: UserWithCredentials = { ...ash, passwordHash: 'hash:senha-correta' };
+const ashWithPassword: UserWithCredentials = { ...ash, tokenVersion: 2, passwordHash: 'hash:senha-correta' };
 
 function setup(stored: UserWithCredentials | null = ashWithPassword) {
   const users = {
@@ -75,7 +75,7 @@ describe('AuthService.login', () => {
     const session = await service.login({ email: 'ash@pokebox.dev', password: 'senha-correta' });
 
     expect(users.touchLastLogin).toHaveBeenCalledWith('u-ash');
-    expect(tokens.sign).toHaveBeenCalledWith('u-ash');
+    expect(tokens.sign).toHaveBeenCalledWith('u-ash', 2);
     expect(session).toEqual({ user: ash, token: 'token-de-u-ash' });
   });
 

@@ -54,8 +54,8 @@ export class AuthService {
 
     await this.users.touchLastLogin(user.id);
 
-    const { passwordHash: _passwordHash, ...safeUser } = user;
+    const { passwordHash: _passwordHash, tokenVersion, ...safeUser } = user;
 
-    return { user: safeUser, token: this.tokens.sign(safeUser.id) };
+    return { user: safeUser, token: this.tokens.sign(safeUser.id, tokenVersion) };
   }
 }

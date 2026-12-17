@@ -1,5 +1,22 @@
 import { http } from "./http";
 
+export async function passwordOptions() {
+  const body = await http.get("/auth/password-options");
+  return body.data.enabled;
+}
+
+export function forgotPassword(email) {
+  return http.post("/auth/forgot-password", { email });
+}
+
+export function resetPassword(token, newPassword) {
+  return http.post("/auth/reset-password", { token, newPassword });
+}
+
+export function changePassword(currentPassword, newPassword) {
+  return http.patch("/auth/change-password", { currentPassword, newPassword });
+}
+
 export async function getMe() {
   const body = await http.get("/auth/me");
   return body.data.user;

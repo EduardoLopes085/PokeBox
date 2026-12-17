@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import CarregandoPagina from "./components/CarregandoPagina/CarregandoPagina";
 import ErroDeTela from "./components/ErroDeTela/ErroDeTela";
 import MainLayout from "./components/MainLayout/MainLayout";
@@ -7,6 +7,7 @@ import RotaPrivada from "./components/RotaPrivada/RotaPrivada";
 import RotaPublicaSo from "./components/RotaPublicaSo/RotaPublicaSo";
 import HomePage from "./pages/home";
 
+const PasswordPage = lazy(() => import("./pages/password"));
 const VerifyEmailPage = lazy(() => import("./pages/verifyEmail"));
 const LoginPage = lazy(() => import("./pages/login/login"));
 const RegisterPage = lazy(() => import("./pages/register/register"));
@@ -27,11 +28,14 @@ const NotFoundPage = lazy(() => import("./pages/notFound"));
 function App() {
   return (
     <Routes>
-      <Route path="/confirmar-email" element={
-        <ErroDeTela>
-          <Suspense fallback={<CarregandoPagina />}><VerifyEmailPage /></Suspense>
-        </ErroDeTela>
-      } />
+      <Route element={<ErroDeTela><Suspense fallback={<CarregandoPagina />}><Outlet /></Suspense></ErroDeTela>}>
+        <Route path="/confirmar-email" element={<VerifyEmailPage />} />
+        <Route path="/esqueci-senha" element={<PasswordPage mode="forgot" key="forgot" />} />
+        <Route path="/redefinir-senha" element={<PasswordPage mode="reset" key="reset" />} />
+        <Route element={<RotaPrivada />}>
+          <Route path="/alterar-senha" element={<PasswordPage mode="change" key="change" />} />
+        </Route>
+      </Route>
       <Route
         element={
           <ErroDeTela>

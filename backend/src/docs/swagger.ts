@@ -588,6 +588,58 @@ export const swaggerSpec = {
         },
       },
     },
+    "/auth/password-options": {
+      get: {
+        tags: ["Auth"], summary: "Consultar se os fluxos de senha estão disponíveis",
+        responses: { 200: { description: "data.enabled indica se o ambiente tem o provedor habilitado" } },
+      },
+    },
+    "/auth/forgot-password": {
+      post: {
+        tags: ["Auth"], summary: "Solicitar recuperação no Mailpit local",
+        description: "Até 20 pedidos por IP e 5 por endereço por hora. O novo link substitui o antigo e expira em 15 minutos.",
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["email"], properties: { email: { type: "string", format: "email" } }
+        } } } },
+        responses: {
+          202: { description: "Pedido recebido, independentemente da existência da conta" },
+          400: { description: "E-mail inválido" }, 429: { description: "Limite atingido" },
+        },
+      },
+    },
+    "/auth/reset-password": {
+      post: {
+        tags: ["Auth"], summary: "Consumir link e encerrar sessões anteriores (local)",
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["token", "newPassword"], properties: {
+            token: { type: "string", pattern: "^[a-f0-9]{64}$" },
+            newPassword: { type: "string", format: "password", minLength: 8, description: "Até 72 bytes UTF-8. Mesma política do cadastro." }
+          }
+        } } } },
+        responses: {
+          200: { description: "Senha redefinida" }, 400: { description: "Dados ou link inválidos" },
+          422: { description: "Senha atual repetida ou nova senha inválida" }, 429: { description: "Limite atingido" },
+        },
+      },
+    },
+    "/auth/change-password": {
+      patch: {
+        tags: ["Auth"], summary: "Alterar senha pelo perfil e encerrar as sessões (local)",
+        security: [{ bearerAuth: [] }],
+        requestBody: { required: true, content: { "application/json": { schema: {
+          type: "object", required: ["currentPassword", "newPassword"], properties: {
+            currentPassword: { type: "string", format: "password" },
+            newPassword: { type: "string", format: "password", minLength: 8, description: "Até 72 bytes UTF-8. Mesma política do cadastro." }
+          }
+        } } } },
+        responses: {
+          200: { description: "Senha alterada" }, 400: { description: "Dados inválidos" },
+          401: { description: "Sessão inválida" }, 403: { description: "Senha atual incorreta" },
+          409: { description: "Conta modificada durante a operação" },
+          422: { description: "Senha atual repetida ou nova senha inválida" }, 429: { description: "Limite atingido" },
+        },
+      },
+    },
     "/auth/verify-email": {
       post: {
         tags: ["Auth"],
