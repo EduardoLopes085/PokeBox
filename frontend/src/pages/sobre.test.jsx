@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "../test/renderWithProviders";
 import SobrePage from "./sobre";
 
-const REPOSITORIO = "https://github.com/GeracaoBezerra/PokeBox";
+const REPOSITORIO = "https://github.com/EduardoLopes085/PokeBox";
 
 describe("Página Sobre", () => {
   it("abre na aba A ferramenta, com a troca em 3 passos e o link do repositório", () => {
@@ -17,6 +17,13 @@ describe("Página Sobre", () => {
     expect(within(painel).getAllByRole("listitem").length).toBeGreaterThan(3);
     expect(within(painel).getByRole("link", { name: "Coleção" })).toHaveAttribute("href", "/colecao");
     expect(within(painel).getByRole("link", { name: "repositório do GitHub" })).toHaveAttribute("href", REPOSITORIO);
+  });
+
+  it("abre a API e o Swagger do ambiente configurado na aba do projeto", () => {
+    renderWithProviders(<SobrePage />, { rota: "/sobre?aba=projeto" });
+    const base = (import.meta.env.VITE_API_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+    expect(screen.getByRole("link", { name: "API" })).toHaveAttribute("href", `${base}/health`);
+    expect(screen.getByRole("link", { name: "Swagger" })).toHaveAttribute("href", `${base}/docs`);
   });
 
   it("mostra a documentação da entrega na aba Como foi feito", async () => {
