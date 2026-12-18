@@ -1,6 +1,6 @@
 # API
 
-A documentação interativa fica no Swagger: `/docs` da API ([produção](https://pokebox-api.onrender.com/docs)).
+A documentação interativa fica no Swagger: `/docs` da API ([produção](https://pokebox-api-anpv.onrender.com/docs)).
 
 Para entender o fluxo do app (coleção, wishlist, anúncio, oferta e troca) antes dos detalhes, leia o [guia do backend](../backend/docs/guia-backend.md) (também em [PDF](../backend/docs/guia-backend.pdf)).
 

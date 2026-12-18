@@ -8,14 +8,14 @@ Projeto em equipe do curso **Geração Tech**.
 
 O PokeBox é um projeto de estudo, sem ligação com a The Pokémon Company, Nintendo ou Game Freak.
 
-[![CI](https://github.com/GeracaoBezerra/PokeBox/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/GeracaoBezerra/PokeBox/actions/workflows/ci.yml)
-[![Deploy](https://github.com/GeracaoBezerra/PokeBox/actions/workflows/deploy.yml/badge.svg)](https://github.com/GeracaoBezerra/PokeBox/actions/workflows/deploy.yml)
+[![CI](https://github.com/EduardoLopes085/PokeBox/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/EduardoLopes085/PokeBox/actions/workflows/ci.yml)
+[![Deploy](https://github.com/EduardoLopes085/PokeBox/actions/workflows/deploy.yml/badge.svg)](https://github.com/EduardoLopes085/PokeBox/actions/workflows/deploy.yml)
 
 | | Endereço |
 |---|---|
 | App | https://poke-box-gt.vercel.app |
-| API | https://pokebox-api.onrender.com |
-| Documentação da API (Swagger) | https://pokebox-api.onrender.com/docs |
+| API | [https://pokebox-api-anpv.onrender.com](https://pokebox-api-anpv.onrender.com/health) |
+| Documentação da API (Swagger) | https://pokebox-api-anpv.onrender.com/docs |
 | Board | https://github.com/orgs/GeracaoBezerra/projects/1 |
 
 ## Para a avaliação
@@ -187,7 +187,7 @@ Detalhes e números: [`docs/observabilidade-e-performance.md`](docs/observabilid
 
 Busca de colecionadores (#232): a rota pública `GET /users?q=` procura por parte do nome ou do username, sem diferenciar maiúsculas nem acentos, e devolve só `name` e `username`. No app, basta digitar `@` e parte do nome na busca do topo (`@ketch` encontra Ash Ketchum no seed). Como a tela funciona: [`docs/front.md`](docs/front.md).
 
-Todas as rotas estão no Swagger (`/docs` da API, [produção](https://pokebox-api.onrender.com/docs)). Toda resposta segue `{ success: true, data }` ou `{ success: false, error, details }`. Lista das rotas, códigos de status e paginação: [`docs/api.md`](docs/api.md).
+Todas as rotas estão no Swagger (`/docs` da API, [produção](https://pokebox-api-anpv.onrender.com/docs)). Toda resposta segue `{ success: true, data }` ou `{ success: false, error, details }`. Lista das rotas, códigos de status e paginação: [`docs/api.md`](docs/api.md).
 
 ## Regras de negócio
 

@@ -1,11 +1,13 @@
-export const REPOSITORIO = "https://github.com/GeracaoBezerra/PokeBox";
+import { CONFIG, REPOSITORIO } from "../config";
+
+const api = CONFIG.apiBaseUrl.replace(/\/+$/, "");
 
 const doc = (caminho) => `${REPOSITORIO}/blob/main/${caminho}`;
 
 export const ENDERECOS = [
   { rotulo: "App", href: "https://poke-box-gt.vercel.app" },
-  { rotulo: "API", href: "https://pokebox-api.onrender.com" },
-  { rotulo: "Swagger", href: "https://pokebox-api.onrender.com/docs" },
+  { rotulo: "API", href: `${api}/health` },
+  { rotulo: "Swagger", href: `${api}/docs` },
   { rotulo: "Repositório", href: REPOSITORIO },
   { rotulo: "Board", href: "https://github.com/orgs/GeracaoBezerra/projects/1" },
 ];

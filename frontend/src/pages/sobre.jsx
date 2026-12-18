@@ -5,7 +5,8 @@ import { idDaAba } from "../components/Abas/idDaAba";
 import CabecalhoPagina from "../components/CabecalhoPagina/CabecalhoPagina";
 import s from "../styles/paginas.module.css";
 import m from "./sobre.module.css";
-import { ENDERECOS, PASSOS_TROCA, RECURSOS, REPOSITORIO, SECOES_PROJETO } from "./sobreConteudo";
+import { REPOSITORIO } from "../config";
+import { ENDERECOS, PASSOS_TROCA, RECURSOS, SECOES_PROJETO } from "./sobreConteudo";
 
 const PAINEL = "sobre-painel";
 
