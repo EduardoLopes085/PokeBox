@@ -9,23 +9,16 @@ import { server } from "../test/server";
 import { avisarQuePendenciasMudaram, usePendencias } from "./usePendencias";
 
 const url = (caminho) => `${CONFIG.apiBaseUrl}${caminho}`;
-const itens = (quantos, extra = {}) => Array.from({ length: quantos }, (_, i) => ({ id: `i${i}`, ...extra }));
-const trocaPendente = { status: "PROPOSED", proposerConfirmedAt: null, recipientConfirmedAt: null };
-const confirmada = "2026-11-20T10:00:00Z";
-
-function apiDasPendencias({ ofertas = 0, trocas = 0, ofertasExtras = [], trocasEnviadas = [], trocasRecebidasExtras = [] } = {}) {
+function apiDasPendencias({ ofertas = 0, trocas = 0, enviadas = 0, contrapropostas = 0 } = {}) {
   const pedidos = [];
   const atual = { ofertas, trocas };
   server.use(
-    rota.get(url("/offers/me"), ({ request }) => {
-      pedidos.push(`offers ${new URL(request.url).searchParams.get("status")}`);
-      const received = [...itens(atual.ofertas, { onHold: false }), ...ofertasExtras];
-      return HttpResponse.json({ success: true, data: { sent: itens(5), received } });
-    }),
-    rota.get(url("/trades/me"), ({ request }) => {
-      pedidos.push(`trades ${new URL(request.url).searchParams.get("status")}`);
-      const received = [...itens(atual.trocas, trocaPendente), ...trocasRecebidasExtras];
-      return HttpResponse.json({ success: true, data: { sent: trocasEnviadas, received } });
+    rota.get(url("/offers/me/summary"), () => {
+      pedidos.push("summary");
+      return HttpResponse.json({ data: {
+        offers: { received: atual.ofertas, sent: contrapropostas },
+        trades: { received: atual.trocas, sent: enviadas },
+      } });
     })
   );
   return { pedidos, atual };
@@ -66,21 +59,18 @@ describe("usePendencias", () => {
     const { result } = renderizar(criarSessaoFalsa());
 
     await waitFor(() => expect(result.current.pendencias).toEqual({ ofertas: 2, trocas: 1, abaTrocas: "recebidas" }));
-    expect(pedidos.sort()).toEqual(["offers PROPOSED", "trades PROPOSED"]);
+    expect(pedidos.sort()).toEqual(["summary"]);
   });
 
-  it("oferta em espera não conta", async () => {
-    apiDasPendencias({ ofertas: 1, ofertasExtras: itens(3, { onHold: true }) });
+  it("direciona o interessado à aba de enviadas quando ele precisa responder", async () => {
+    apiDasPendencias({ contrapropostas: 1 });
     const { result } = renderizar(criarSessaoFalsa());
-
-    await waitFor(() => expect(result.current.pendencias.ofertas).toBe(1));
+    await waitFor(() => expect(result.current.pendencias.abaOfertas).toBe("enviadas"));
+    expect(result.current.pendencias.ofertas).toBe(1);
   });
 
-  it("conta as trocas dos dois lados em que falta a sua confirmação", async () => {
-    apiDasPendencias({
-      trocasEnviadas: [trocaPendente, { ...trocaPendente, proposerConfirmedAt: confirmada }, { ...trocaPendente, recipientConfirmedAt: confirmada }],
-      trocasRecebidasExtras: [{ ...trocaPendente, recipientConfirmedAt: confirmada }],
-    });
+  it("direciona para a confirmação das enviadas", async () => {
+    apiDasPendencias({ enviadas: 2 });
     const { result } = renderizar(criarSessaoFalsa());
 
     await waitFor(() => expect(result.current.pendencias).toEqual({ ofertas: 0, trocas: 2, abaTrocas: "enviadas" }));

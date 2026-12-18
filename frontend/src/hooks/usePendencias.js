@@ -1,9 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { listMyOffers } from "../api/offers";
-import { listMyTrades } from "../api/trades";
+import { http } from "../api/http";
 import { useSession } from "../auth/useSession";
-import { trocasEsperandoConfirmacao } from "../utils/negociacao";
 import { useCarregar } from "./useCarregar";
 
 const EVENTO_PENDENCIAS = "pendencias:mudou";
@@ -15,12 +13,12 @@ export function avisarQuePendenciasMudaram() {
 }
 
 async function contar() {
-  const [ofertas, trocas] = await Promise.all([listMyOffers("PROPOSED"), listMyTrades("PROPOSED")]);
-  const esperando = trocasEsperandoConfirmacao(trocas);
+  const { data: { offers, trades } } = await http.get("/offers/me/summary", { timeout: 15000 });
   return {
-    ofertas: ofertas.received.filter((oferta) => !oferta.onHold).length,
-    trocas: esperando.total,
-    abaTrocas: esperando.aba,
+    ofertas: offers.received + offers.sent,
+    ...(offers.sent && !offers.received ? { abaOfertas: "enviadas" } : {}),
+    trocas: trades.received + trades.sent,
+    abaTrocas: trades.sent && !trades.received ? "enviadas" : "recebidas",
   };
 }
 
@@ -28,10 +26,24 @@ export function usePendencias() {
   const session = useSession();
   const { pathname } = useLocation();
   const ultimaContagem = useRef(0);
-  const { dados, recarregar } = useCarregar(() => {
+  const { dados, recarregar, carregando, recarregando, erro } = useCarregar(() => {
     ultimaContagem.current = Date.now();
     return session ? contar() : Promise.resolve(null);
-  }, session ? session.user?.username ?? "logado" : "");
+  }, session ? session.user?.username ?? "logado" : "", { descartarDadosAntigosEmErro: true });
+
+  useEffect(() => {
+    if (!session || carregando) return;
+    const intervalo = erro ? 90000 : 30000;
+    const atualizar = () => {
+      if (!document.hidden && Date.now() - ultimaContagem.current >= intervalo) recarregar();
+    };
+    const timer = setTimeout(atualizar, intervalo);
+    document.addEventListener("visibilitychange", atualizar);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", atualizar);
+    };
+  }, [session, carregando, erro, recarregar]);
 
   useEffect(() => {
     if (Date.now() - ultimaContagem.current >= INTERVALO_MINIMO_MS) recarregar();
@@ -42,5 +54,5 @@ export function usePendencias() {
     return () => window.removeEventListener(EVENTO_PENDENCIAS, recarregar);
   }, [recarregar]);
 
-  return session && dados ? dados : SEM_PENDENCIAS;
+  return session && (!carregando || recarregando) && dados ? dados : SEM_PENDENCIAS;
 }

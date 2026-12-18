@@ -250,3 +250,67 @@ it("oferta cancelada mostra o motivo", async () => {
   expect(within(cartao).getByText("Cancelada: o anúncio foi trocado com outra pessoa.")).toBeVisible();
   expect(within(cartao).queryByRole("button", { name: "Cancelar oferta" })).toBeNull();
 });
+
+it("mostra o histórico e envia a revisão vigente na resposta do interessado", async () => {
+  const revisada = { ...oferta, authorSide: "OWNER", revision: 2, items: [{ ...oferta.items[0], quantity: 1 }] };
+  let resposta;
+  server.use(
+    http.get(url("/offers/me"), () => ofertas([revisada])),
+    http.get(url("/offers/o1/revisions"), () => HttpResponse.json({
+      data: { revisions: [{ ...oferta, revision: 1, authorSide: "PROPOSER" }, revisada] },
+    })),
+    http.patch(url("/offers/o1/status"), async ({ request }) => {
+      resposta = await request.json();
+      return HttpResponse.json({ data: { offer: { ...revisada, status: "REJECTED" } } });
+    }),
+  );
+  renderWithProviders(<MyOffersPage />, { rota: "/propostas?aba=enviadas" });
+  const card = (await screen.findByRole("heading", { name: "Com @ash" })).closest("article");
+  expect(within(card).getByText("Sua vez")).toBeVisible();
+  expect(within(card).queryByRole("button", { name: "Cancelar oferta" })).toBeNull();
+  await userEvent.click(within(card).getByRole("button", { name: "Ver histórico" }));
+  const history = await within(card).findByRole("region", { name: "Histórico da proposta" });
+  expect(within(history).getByText("Versão 2 · @ash")).toBeVisible();
+  expect(history.querySelector("del")).toHaveTextContent("2×");
+  await userEvent.click(within(card).getByRole("button", { name: "Recusar" }));
+  await userEvent.click(screen.getByRole("button", { name: "Recusar oferta" }));
+  await waitFor(() => expect(resposta).toEqual({ expectedRevision: 2, status: "REJECTED" }));
+});
+
+it("editar a quantidade em uma contraproposta exige novo aviso, mesmo com mensagem vazia", async () => {
+  server.use(
+    http.get(url("/offers/me"), () => ofertas([{ ...oferta, revision: 1 }])),
+    http.get(url("/offers/o1/alternatives"), () => HttpResponse.json({ data: { listings: [] } })),
+  );
+  renderWithProviders(<MyOffersPage />, { rota: "/propostas" });
+  await userEvent.click(await screen.findByRole("button", { name: "Fazer contraproposta" }));
+  const submit = screen.getByRole("button", { name: "Enviar contraproposta" });
+  expect(submit).toBeDisabled();
+  const input = screen.getByLabelText("Quantidade de Psyduck");
+  await userEvent.clear(input);
+  await userEvent.type(input, "1");
+  await userEvent.click(submit);
+  const dialog = await screen.findByRole("dialog", { name: "Antes de negociar" });
+  expect(within(dialog).getByRole("checkbox")).not.toBeChecked();
+});
+
+it("mantém o leilão aberto sem ações de decisão para o anunciante", async () => {
+  const listing = { ...oferta.listing, status: "ACTIVE", auctionEndsAt: new Date(Date.now() + 3600000).toISOString() };
+  server.use(http.get(url("/offers/me"), () => ofertas([{ ...oferta, listing }])));
+  renderWithProviders(<MyOffersPage />, { rota: "/propostas" });
+  const card = (await screen.findByRole("heading", { name: "De @misty" })).closest("article");
+  expect(within(card).queryByRole("button", { name: /Aceitar|Recusar|contraproposta/ })).toBeNull();
+  expect(within(card).getByText(/escolher uma oferta ao fim/)).toBeVisible();
+});
+
+it("exige consentimento separado no primeiro acesso à conversa", async () => {
+  server.use(
+    http.get(url("/offers/me"), () => ofertas([oferta])),
+    http.get(url("/chat/o1"), () => HttpResponse.json({ data: { accepted: false } })),
+  );
+  renderWithProviders(<MyOffersPage />, { rota: "/propostas" });
+  await userEvent.click(await screen.findByRole("button", { name: /Conversar/ }));
+  const dialog = await screen.findByRole("dialog", { name: "Antes de negociar" });
+  expect(within(dialog).getByRole("checkbox")).not.toBeChecked();
+  expect(screen.queryByRole("textbox", { name: "Mensagem" })).toBeNull();
+});

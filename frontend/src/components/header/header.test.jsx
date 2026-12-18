@@ -13,13 +13,9 @@ const url = (caminho) => `${CONFIG.apiBaseUrl}${caminho}`;
 function apiDasPendencias() {
   const pedidos = [];
   server.use(
-    rota.get(url("/offers/me"), () => {
-      pedidos.push("offers");
-      return HttpResponse.json({ success: true, data: { sent: [], received: [{ id: "o1", onHold: false }] } });
-    }),
-    rota.get(url("/trades/me"), () => {
-      pedidos.push("trades");
-      return HttpResponse.json({ success: true, data: { sent: [], received: [] } });
+    rota.get(url("/offers/me/summary"), () => {
+      pedidos.push("summary");
+      return HttpResponse.json({ data: { offers: { received: 1, sent: 0 }, trades: { received: 0, sent: 0 } } });
     })
   );
   return pedidos;

@@ -8,6 +8,7 @@ export default function ModeracaoAnuncio({ anuncio, onMudou, atualizando = false
   const acao = useAcao();
   const { pedir } = useConfirmacao();
   const dono = anuncio.owner.username;
+  const leilao = Boolean(anuncio.auctionEndsAt);
 
   async function mudarStatus(status, mensagem) {
     const { ok } = await acao.executar(() => updateListing(anuncio.id, { status }), mensagem);
@@ -27,16 +28,16 @@ export default function ModeracaoAnuncio({ anuncio, onMudou, atualizando = false
   async function desbloquear() {
     const confirmou = await pedir({
       titulo: `Desbloquear o anúncio de @${dono}?`,
-      mensagem: "Ele volta como pausado. O dono decide quando ativar de novo.",
+      mensagem: leilao ? "O leilão ficará encerrado. O dono pode criar outro anúncio." : "Ele volta como pausado. O dono decide quando ativar de novo.",
       textoConfirmar: "Desbloquear",
     });
-    if (confirmou) mudarStatus("PAUSED", "Anúncio desbloqueado (volta como pausado).");
+    if (confirmou) mudarStatus("PAUSED", leilao ? "Leilão desbloqueado e encerrado." : "Anúncio desbloqueado (volta como pausado).");
   }
 
   return (
     <section className={s.moderacao} aria-label="Moderação do anúncio">
       <h3>Moderação</h3>
-      <p className={s.suave}>Bloquear retira o anúncio da comunidade. Desbloquear devolve o anúncio como pausado.</p>
+      <p className={s.suave}>{leilao ? "O bloqueio interrompe o leilão. Desbloquear não reabre as propostas." : "Bloquear retira o anúncio da comunidade. Desbloquear devolve o anúncio como pausado."}</p>
       <div className={s.acoes}>
         {["ACTIVE", "PAUSED", "IN_TRADE"].includes(anuncio.status) && (
           <button

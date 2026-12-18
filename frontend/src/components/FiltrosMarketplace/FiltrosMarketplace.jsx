@@ -42,6 +42,12 @@ export default function FiltrosMarketplace({ filtros, raridades, logado, onAlter
             </fieldset>
           )}
           <GrupoFiltro
+            titulo="Modalidade"
+            valor={valores.auction}
+            opcoes={[["false", "Trocas diretas"], ["true", "Leilões"]]}
+            onAlterar={(valor) => alterar("auction", valor)}
+          />
+          <GrupoFiltro
             titulo="Condição"
             valor={valores.condition}
             opcoes={Object.entries(CONDICOES)}

@@ -7,6 +7,8 @@ import AcoesAnuncio from "../components/AcoesAnuncio/AcoesAnuncio";
 import Aviso from "../components/Aviso/Aviso";
 import DadosAnuncio from "../components/DadosAnuncio/DadosAnuncio";
 import FormOferta from "../components/FormOferta/FormOferta";
+import PrazoLeilao from "../components/PrazoLeilao/PrazoLeilao";
+import { useFaseLeilao } from "../utils/leilao";
 import PalcoCarta from "../components/PalcoCarta/PalcoCarta";
 import PrecoReferencia from "../components/PrecoReferencia/PrecoReferencia";
 import ModeracaoAnuncio from "../components/ModeracaoAnuncio/ModeracaoAnuncio";
@@ -26,7 +28,8 @@ export default function ListingPage() {
   const anuncio = dados?.chave === chave ? dados.anuncio : null;
   const souDono = Boolean(anuncio && me && me.username === anuncio.owner.username);
   const souAdmin = me?.role === "ADMIN";
-  const podeOfertar = me && !souDono && anuncio?.status === "ACTIVE";
+  const fase = useFaseLeilao(anuncio);
+  const podeOfertar = me && !souDono && anuncio?.status === "ACTIVE" && (!fase || fase === "aberto");
   const emTroca = anuncio?.status === "IN_TRADE";
   const navigate = useNavigate();
   const location = useLocation();
@@ -84,13 +87,18 @@ export default function ListingPage() {
             <PalcoCarta card={anuncio.card} />
             <div className={s.resumo}>
               <DadosAnuncio anuncio={anuncio} />
+              <PrazoLeilao anuncio={anuncio} />
               <PrecoReferencia card={anuncio.card} />
               {souDono ? (
                 <div className={s.convite}>
-                  <h2>Este anúncio é seu</h2><p>Acompanhe propostas ou ajuste a disponibilidade da sua carta.</p>
+                  <h2>{fase ? "Seu leilão" : "Este anúncio é seu"}</h2>
+                  {!fase && <p>Acompanhe propostas ou ajuste a disponibilidade da sua carta.</p>}
+                  {fase === "aberto" && <p>As propostas são privadas. Quando o prazo terminar, você terá 24 h para escolher uma delas.</p>}
+                  {fase === "escolha" && <p>Compare as cartas e escolha uma proposta. Sem uma escolha dentro do prazo, o leilão termina sem vencedor.</p>}
+                  {fase === "emTroca" && <Link className={s.link} to="/trocas">Acompanhar a troca</Link>}
                   <AcoesAnuncio key={anuncio.id} anuncio={anuncio} onMudou={recarregar} />
                   {verOfertas && aguardando !== null && <Link className={s.link} to="/propostas?aba=recebidas&status=PROPOSED">{textoOfertasAguardando(aguardando)}</Link>}
-                  {anuncioAberto && <Link className={s.link} to="/anuncios">Editar quantidade e descrição em Meus anúncios</Link>}
+                  {!fase && anuncioAberto && <Link className={s.link} to="/anuncios">Editar quantidade e descrição em Meus anúncios</Link>}
                 </div>
               ) : emTroca ? (
                 <div className={s.convite}>
@@ -98,7 +106,7 @@ export default function ListingPage() {
                   {ofertaAberta ? (
                     <>
                       <h2>Você já fez uma oferta aqui</h2>
-                      <p>Este anúncio está em troca no momento. Se a troca não acontecer, sua oferta volta a valer.</p>
+                      <p>{fase ? "O anunciante escolheu outra proposta. O leilão não será reaberto." : "Este anúncio está em troca no momento. Se a troca não acontecer, sua oferta volta a valer."}</p>
                       <Link className={s.link} to="/propostas?aba=enviadas">Ver em Propostas</Link>
                     </>
                   ) : verificandoOferta ? (
@@ -110,6 +118,12 @@ export default function ListingPage() {
                       <Link className={s.link} to="/marketplace">Ver outros anúncios</Link>
                     </>
                   )}
+                </div>
+              ) : fase === "escolha" || fase === "encerrado" ? (
+                <div className={s.convite}>
+                  <h2>Prazo de propostas encerrado</h2>
+                  {fase === "escolha" && <p>O anunciante está escolhendo entre as propostas recebidas.</p>}
+                  <Link className={s.link} to="/marketplace?auction=true">Ver outros leilões</Link>
                 </div>
               ) : podeOfertar ? (
                 <div className={s.convite}>
@@ -123,7 +137,8 @@ export default function ListingPage() {
                     <p className={s.suave} role="status">Verificando suas ofertas…</p>
                   ) : (
                     <>
-                      <h2>Vamos fazer uma troca?</h2><p>Escolha cartas da sua coleção e envie uma proposta para @{anuncio.owner.username}.</p>
+                      <h2>{fase ? "Participar do leilão" : "Vamos fazer uma troca?"}</h2>
+                      <p>{fase ? "Só o anunciante verá sua proposta. Você pode editar ou retirar as cartas até o fim do prazo." : `Escolha cartas da sua coleção e envie uma proposta para @${anuncio.owner.username}.`}</p>
                       <a className={s.botao} href="#fazer-oferta"><ArrowLeftRight size={18} aria-hidden="true" /> Fazer uma oferta <ArrowDown size={16} aria-hidden="true" /></a>
                     </>
                   )}

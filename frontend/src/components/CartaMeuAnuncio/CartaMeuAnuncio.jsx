@@ -12,6 +12,7 @@ import botoes from "../AcoesRapidas/AcoesRapidas.module.css";
 import Aviso from "../Aviso/Aviso";
 import legenda from "../CartaAnuncio/CartaAnuncio.module.css";
 import CartaCard from "../CartaCard/CartaCard";
+import PrazoLeilao from "../PrazoLeilao/PrazoLeilao";
 
 const SELOS = {
   IN_TRADE: { texto: STATUS_ANUNCIO.IN_TRADE, tom: "aviso" },
@@ -26,6 +27,7 @@ const NOTAS = {
 };
 
 function notaDoAnuncio(anuncio) {
+  if (anuncio.auctionEndsAt && anuncio.status === "BLOCKED") return "O leilão foi interrompido pela moderação.";
   if (anuncio.status === "PAUSED" && anuncio.quantity === 0) return "Sem unidades: edite a quantidade para reativar.";
   return NOTAS[anuncio.status] ?? null;
 }
@@ -49,7 +51,7 @@ export default function CartaMeuAnuncio({ anuncio, onEditar, onMudou }) {
   const destino = `/marketplace/${anuncio.id}`;
   const selo = SELOS[anuncio.status];
   const nota = notaDoAnuncio(anuncio);
-  const aberto = editavel(anuncio) || anuncio.status === "IN_TRADE";
+  const aberto = !anuncio.auctionEndsAt && (editavel(anuncio) || anuncio.status === "IN_TRADE");
   const emTroca = anuncio.status === "IN_TRADE";
 
   async function mudar(status, mensagem) {
@@ -74,6 +76,7 @@ export default function CartaMeuAnuncio({ anuncio, onEditar, onMudou }) {
       <CartaCard carta={{ ...card, illustrator: null }} link={destino} detalhes={detalhesDoAnuncio(anuncio)} />
       <div className={g.topo}>
         <div className={legenda.legenda}>
+          <PrazoLeilao anuncio={anuncio} compacto />
           {selo && (
             <div className={legenda.selos}>
               <span className={g.selo} data-tom={selo.tom}>
@@ -112,6 +115,9 @@ export default function CartaMeuAnuncio({ anuncio, onEditar, onMudou }) {
           </button>
         )}
       </div>
+      {anuncio.auctionEndsAt && anuncio.status === "ACTIVE" && (
+        <Link to={destino} className={legenda.dono}>Acompanhar leilão</Link>
+      )}
       {aberto && (
         <div className={`${botoes.acoes} ${g.acoes}`}>
           {editavel(anuncio) && (
