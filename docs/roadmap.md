@@ -4,7 +4,7 @@
 
 ## Como ler e atualizar
 
-- `[x]` Uma caixa marcada indica comportamento implementado no código indicado. A coluna de situação distingue o que chegou à `develop` do que ainda está em revisão. A marca não comprova publicação em produção.
+- `[x]` Uma caixa marcada indica comportamento implementado no código indicado. O quadro de situação e os PRs distinguem as entregas em desenvolvimento das publicadas. A marca não comprova publicação em produção.
 - `[ ]` Uma caixa aberta indica trabalho restante. Quando a entrega é parcial, marcar só a parte demonstrada e manter as demais linhas abertas.
 - **Proposta** identifica uma decisão técnica ou de produto ainda ajustável. **Aceite** descreve como reproduzir o resultado antes de encerrar o marco.
 
@@ -12,14 +12,74 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 | Marco | Situação | Próxima entrega |
 | --- | --- | --- |
-| [01 · Acesso](#marco-01) | Parcial. Cadastro, política de senha e [verificação local](https://github.com/EduardoLopes085/PokeBox/pull/13) na develop. Recuperação em `feat/5-password-recovery` | Corrigir o endereço de e-mail e preparar o envio externo |
-| [02 · Perfis](#marco-02) | Parcial. Cadastro, perfil público e anúncios já existem | Padronizar município e preferências de visibilidade |
-| [03 · Notificações](#marco-03) | Planejado sobre o contador existente | Medir e reduzir as consultas do cabeçalho |
-| [04 · Chat](#marco-04) | Planejado. O banco já prevê o contexto de aceite | Definir autorização, histórico e retenção antes de abrir o chat |
-| [05 · Reputação](#marco-05) | Parcial. Já existem reservas e confirmação bilateral | Rever desistência e tratar pendências antes de publicar avaliações |
-| [06 · Leilões](#marco-06) | Planejado. A troca direta é a base | Modelar prazos, privacidade, concorrência e escolha de vencedor |
+| [07 · Negociações e contrapropostas](#marco-07) | A troca direta existe. Contrapropostas ainda estão em planejamento | Mapear permissões e testar o fluxo atual antes de introduzir revisões |
+| [03 · Notificações](#marco-03) | O cabeçalho já conta pendências por meio de duas listas | Resumo por conta e atualização em primeiro plano |
+| [04 · Chat](#marco-04) | O banco prevê o contexto de aceite. Ainda não há conversa | Permitir contato privado pelo anúncio antes da primeira oferta |
+| [01 · Acesso](#marco-01) | Cadastro, senha e aviso disponíveis. E-mail funcional em desenvolvimento | Correção do endereço e entrega externa antes de abrir o chat ao público |
+| [02 · Perfis](#marco-02) | Cadastro com cidade e UF, perfil, coleção pública e anúncios disponíveis | Municípios, visibilidade e filtros por região |
+| [05 · Confirmações e reputação](#marco-05) | A reserva e a confirmação bilateral já funcionam | Proteger entregas parciais e resolver abandono antes de publicar avaliações |
+| [06 · Leilões](#marco-06) | Planejado | Reutilizar negociação, histórico, chat e notificações com prazos próprios |
 
-**Ordem de trabalho.** Fechar o acesso e a privacidade antes de ampliar a descoberta regional. Implementar eventos recuperáveis antes do chat. Disponibilizar denúncia e revisão antes de abrir conversas ao público. Testar as reservas sob concorrência antes de introduzir leilões. Um fluxo local pode avançar enquanto a escolha do provedor de produção está pendente.
+### Sequência de entregas
+
+Os números identificam as milestones do GitHub e preservam seus links. A ordem de execução é a seguinte.
+
+1. **Negociação direta.** Documentar a transição de proposta para troca, definir quem responde a cada revisão e cobrir o fluxo atual com testes. Este é o próximo PR funcional.
+2. **Notificações.** Entregar primeiro os contadores, depois o histórico e os avisos visuais com som opcional. Reaproveitar a conexão de eventos no chat.
+3. **Chat e contrapropostas.** Abrir conversas por anúncio em ambiente de teste. Integrar as propostas e o histórico de revisões na conversa e em Minhas propostas. Garantir bloqueio, denúncia e e-mail verificado antes da abertura pública.
+4. **Troca presencial.** Tratar reservas abandonadas e entregas já confirmadas. Completar filtros regionais e anúncios em lote antes de ampliar a descoberta.
+5. **Leilões e reputação.** Entregar prazos e ofertas privadas, depois a escolha do vencedor. Acrescentar avaliações e revisão de sanções. A denúncia básica já deve funcionar na abertura do chat.
+
+### Entregas verificadas no fork
+
+- [x] [PR #15](https://github.com/EduardoLopes085/PokeBox/pull/15) integrado à `main`. O [deploy do fork](https://github.com/EduardoLopes085/PokeBox/actions/runs/50194889807) passou pelos testes e publicou a API no Render e o frontend na Vercel. A API respondeu com a versão da `main` da publicação, autorizou a origem de produção e consultou o banco no Neon.
+- [x] Habilitar a [rotina semanal do catálogo](../.github/workflows/catalog-sync.yml) e iniciar a [primeira carga](https://github.com/EduardoLopes085/PokeBox/actions/runs/50194725434). A busca externa pode retornar cartas mesmo sem a carga completa.
+- [x] Validar a consulta de ranking local em produção. `GET /cards?sort=recent&lang=pt&limit=1` e a mesma consulta com `lang=en` retornaram HTTP 200 e uma carta em cada idioma. Essa ordenação depende do catálogo local.
+- [ ] Conferir falhas e cobertura por coleção antes de considerar a carga completa.
+- [x] [PR #16](https://github.com/EduardoLopes085/PokeBox/pull/16) integrado à `develop`. Links da API e do Swagger usam a URL do ambiente. Rodapé, documentação e indicadores de CI apontam para o fork.
+- [ ] Publicar o PR #16 na próxima versão da `main` e validar os links em produção. A correção do CORS de produção não resolve a [questão dos previews #1](https://github.com/EduardoLopes085/PokeBox/issues/1).
+
+<a id="marco-07"></a>
+
+## [07 · Negociações e contrapropostas](https://github.com/EduardoLopes085/PokeBox/milestone/7)
+
+**Objetivo.** Permitir que as duas pessoas ajustem as cartas e quantidades sem recusar e recomeçar. Uma negociação tem duas partes fixas, um anúncio de origem e uma única revisão vigente. O autor da revisão pode alternar sem mudar a identidade do anunciante ou do interessado.
+
+### 7.1 · Ponto de partida e primeira entrega
+
+- [x] Criar propostas com itens e quantidades, validar o aviso e guardar o aceite com a proposta. Conferir [OfferService](../backend/src/services/OfferService.ts) e [schema](../backend/prisma/schema.prisma).
+- [x] Reservar ao aceitar e atualizar as coleções digitais após a segunda confirmação. Preservar a regra de disponibilidade para outras ofertas afetadas. Ver [marco 05](#marco-05).
+- [ ] Inventariar em [regras de troca](../context.md/trading.md) as rotas, permissões e condições para enviar, aceitar, recusar, retirar, confirmar e cancelar. Cobrir aprovações simultâneas, estoque insuficiente e ações de terceiros antes de mudar o modelo.
+- [ ] Exibir a próxima ação e quem precisa agir. Distinguir “Aguardando resposta”, “Em negociação”, “Proposta aceita”, “Aguardando encontro”, “Aguardando confirmação”, “Concluída”, “Recusada”, “Cancelada” e “Expirada”. Derivar os rótulos do estado e das confirmações, sem criar um estado de banco para cada texto.
+
+### 7.2 · Fluxo de contraproposta
+
+**Exemplo.** Ana anuncia um Charizard. Bruno oferece Pikachu, Gengar e Eevee na revisão 1. Ana pede Mewtwo no lugar de Eevee na revisão 2. Bruno vê a remoção e a inclusão, confere a quantidade e a condição e decide. Ana não pode aceitar a própria revisão. Se Bruno responder com a revisão 3, só Ana pode aceitá-la.
+
+| Ação | Quem pode agir | Efeito esperado |
+| --- | --- | --- |
+| Enviar a proposta inicial | Interessado elegível | Criar a revisão 1 e avisar o anunciante |
+| Contrapropor | Destinatário da revisão vigente | Criar a próxima revisão, preservar a anterior e inverter quem deve responder |
+| Aceitar | Destinatário da revisão vigente | Revalidar os dois lados e criar uma única troca com as cartas reservadas |
+| Recusar | Destinatário da revisão vigente | Encerrar a negociação sem reservar nem restaurar uma versão anterior |
+| Retirar | Autor da revisão vigente | Encerrar a oferta aberta e avisar a outra parte |
+| Confirmar recebimento | Cada participante da troca aceita | Registrar uma confirmação por lado e concluir na segunda |
+
+- [ ] Oferecer **Recusar**, **Fazer contraproposta** e **Aceitar** em Minhas propostas e na conversa. Mostrar “Você entrega” e “Você recebe” sempre na perspectiva da pessoa conectada. Comparar inclusões, remoções e alterações de quantidade, estado de conservação, acabamento e edição.
+- [ ] Permitir que cada pessoa selecione suas próprias cópias. Para pedir uma substituição, usar itens que a outra pessoa disponibilizou ou solicitar a carta pelo catálogo. Uma solicitação sem cópia definida exige nova revisão pelo dono antes do aceite. Nunca listar coleção privada nem comprometer uma carta alheia sem autorização.
+- [ ] Exigir o aviso de cinco segundos e a caixa de maioridade a cada envio, inclusive de contraproposta. Registrar o aceite do remetente para aquela revisão, com contexto, versão do aviso e data. O aceite de chat é independente.
+- [ ] Mostrar histórico cronológico privado, autor, horário, diferenças e resultado. Revisões anteriores são somente leitura. Destacar quando uma oferta estiver em espera por falta de estoque e explicar como revisar a seleção.
+
+### 7.3 · Persistência, concorrência e integração
+
+- [ ] **Proposta técnica.** Preservar o ID de `Offer` e acrescentar revisões imutáveis com sequência única por oferta, autor, itens dos dois lados e referência à versão vigente. Guardar os atributos negociados mesmo se a cópia sair da coleção. Vincular a troca à revisão aceita. Migrar propostas anteriores como revisão 1 sem repetir reservas ou emitir avisos retroativos.
+- [ ] Adaptar `SafetyAcceptance`. A chave atual usa oferta, conta, contexto e versão do aviso. Ela não distingue dois envios da mesma conta na mesma negociação. Preservar os registros existentes e distinguir a revisão comercial da versão do texto de segurança.
+- [ ] Exigir identificação da revisão esperada e chave de idempotência. Repetir uma requisição idêntica retorna o mesmo resultado. Se outra revisão já estiver vigente, responder HTTP 409, atualizar a comparação e pedir nova decisão. Nunca aceitar automaticamente a revisão nova.
+- [ ] Resolver participantes pela sessão e pelo anúncio. Verificar permissões, bloqueios e situação das contas na API. Bloquear a negociação e as cópias em ordem estável. Validar estoque, gravar o aceite, reservar, criar a troca e registrar o evento em uma transação. Em falha, desfazer tudo e publicar eventos somente após a confirmação.
+- [ ] Na contraproposta, atualizar a pendência de quem deve responder. O ato de ler o aviso não decide a oferta. Abrir a revisão exata a partir do evento, sinalizando quando já tiver sido substituída.
+- [ ] **Lotes.** Permitir anúncios com uma ou várias cartas, preservando anúncios unitários. Definir se o lote pode ser dividido antes de publicar. Revalidar cada item e reservar o conjunto inteiro ou nenhum. O primeiro leilão continua limitado a uma unidade.
+
+**Aceite.** Testar com Ana, Bruno e uma terceira conta. Repetir o exemplo no celular e no desktop. A terceira conta não acessa histórico ou eventos. Tentar aceitar a revisão 1 depois da 2 deve falhar. Simular aceite e contraproposta simultâneos, duplo clique, reconexão e perda de estoque. Só uma transição vence, sem duplicar reserva, troca ou notificação. Concluir a revisão válida e conferir que apenas as cartas acordadas mudaram de coleção.
 
 <a id="marco-01"></a>
 
@@ -27,7 +87,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 ### 1.1 · Cadastro, experiência e senha
 
-- [x] [PR #8](https://github.com/EduardoLopes085/PokeBox/pull/8) · Ajustar a wishlist no celular, as ações das cartas no catálogo e a navegação por teclado. Regressão a conferir na [issue #3](https://github.com/EduardoLopes085/PokeBox/issues/3).
+- [x] [PR #8](https://github.com/EduardoLopes085/PokeBox/pull/8) · Ajustar a wishlist no celular, as ações das cartas no catálogo e a navegação por teclado. Correção encerrada na [issue #3](https://github.com/EduardoLopes085/PokeBox/issues/3).
 - [x] [PR #11](https://github.com/EduardoLopes085/PokeBox/pull/11) · Substituir o vídeo de fundo pela Mesa de Trocas. Login apresenta novidades. Cadastro explica coleção, wishlist e trocas. Manter pausa manual e avanço automático na home (5 s) e no acesso (6,5 s).
 - [x] Separar credenciais e localização em duas etapas. Validar os campos antes de avançar, manter os valores ao voltar, criar a conta no último envio e preservar a página de origem.
 - [x] [PR #12](https://github.com/EduardoLopes085/PokeBox/pull/12) · Aplicar no cliente e na API o mínimo de **8 caracteres** e o máximo de **72 bytes UTF-8** do bcrypt. Desconsiderar espaços nas pontas apenas para o mínimo. Recusar alguns padrões previsíveis, repetições e senha igual ao usuário, e-mail ou parte antes do @.
@@ -44,7 +104,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 - [x] Exibir progresso durante cinco segundos de aviso visível. Pausar em aba oculta, reiniciar ao reabrir e exigir a caixa marcada mesmo após o tempo. Cancelar interrompe o envio.
 - [x] Exigir `safetyAcceptance.confirmed = true` e versão vigente em `POST /listings/:id/offers`. Gravar oferta e aceite na mesma transação, com conta autenticada, proposta, contexto `PROPOSAL`, versão e data do banco. Migration `20261214190000_trade_safety_acceptance`.
 - [x] Mostrar o que cada pessoa dá e recebe antes de confirmar e explicar a consequência da confirmação bilateral.
-- [ ] Reutilizar o aviso no primeiro acesso ao chat por participante, proposta e versão. Ver marco 04.
+- [ ] Reutilizar o aviso no primeiro acesso ao chat por participante, conversa e versão, mesmo antes de existir proposta. Ver [marco 04](#marco-04).
 
 **Evitar.** O temporizador é uma orientação de interface. Ele não comprova leitura, idade ou identidade. Não coletar CPF, documento, selfie ou comprovante de residência neste MVP. Não conceder selo de identidade verificada.
 
@@ -54,7 +114,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 **Primeiro ambiente local.** O backend gera o link e entrega a mensagem à caixa de testes. Usar endereços fictícios. Ninguém precisa cadastrar cartão, comprar domínio ou fornecer senha de SMTP para testar.
 
-- [x] Na branch `feat/4-local-email`, configurar o Mailpit no Compose de desenvolvimento, com interface em [localhost:8025](http://localhost:8025). Usar a API HTTP na rede interna e manter o serviço fora da configuração padrão de produção.
+- [x] [PR #13](https://github.com/EduardoLopes085/PokeBox/pull/13) · Configurar o Mailpit no Compose de desenvolvimento, com interface em [localhost:8025](http://localhost:8025). Usar a API HTTP na rede interna e manter o serviço fora da configuração padrão de produção.
 - [x] Implementar a emissão de token aleatório de 32 bytes. A migration `20261215150000_email_verification` guarda um hash SHA-256 por conta, endereço de destino, criação e expiração. Prazo de 24 h. A mensagem contém o segredo no fragmento do link.
 - [x] Implementar `POST /auth/verify-email` e `POST /auth/resend-verification`. Reenvio usa a conta autenticada, intervalo de 60 segundos e limites por hora de cinco tentativas por conta e 60 por IP. A confirmação consome o registro e altera apenas a conta pendente correspondente para `ACTIVE` e `emailVerified = true`.
 - [x] Preservar o link anterior em falha de envio, descartar entregas atrasadas e consultar `GET /auth/verification-options` antes de mostrar ações. Testar mudança de fragmento e conflito durante o reenvio.
@@ -74,7 +134,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 ### 1.4 · [Recuperação e alteração de senha #5](https://github.com/EduardoLopes085/PokeBox/issues/5)
 
-**Implementação local em `feat/5-password-recovery`.** O Mailpit entrega as mensagens de ativação, recuperação e alteração com um template comum. O token de recuperação tem tabela e finalidade próprias. Sem a integração local, os botões ficam ocultos e as rotas de alteração e recuperação não são montadas.
+**[PR #14](https://github.com/EduardoLopes085/PokeBox/pull/14) integrado à `main` pelo PR #15.** A funcionalidade de senha por e-mail permanece local. O Mailpit entrega as mensagens de ativação, recuperação e alteração com um template comum. O token de recuperação tem tabela e finalidade próprias. Sem a integração, a API omite as operações de alteração e recuperação. Links diretos exibem a indisponibilidade antes de pedir credenciais.
 
 - [x] Ligar “Esqueci minha senha” à tela de solicitação. `POST /auth/forgot-password` recebe o e-mail e retorna o mesmo status e mensagem para endereços existentes e inexistentes, com tempos de resposta semelhantes. Limitar tentativas por IP e endereço.
 - [x] Gerar token de uso único com validade de 15 minutos. Guardar apenas hashes. Substituir o link ativo quando o Mailpit aceitar o envio vigente. Testar falha no reenvio e conclusão fora de ordem.
@@ -122,13 +182,15 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 ### 3.1 · Começar pelo resumo
 
-- [ ] Medir quantas requisições e quantos itens o cabeçalho carrega. Definir um contrato de resumo autenticado com propostas recebidas que exigem ação, trocas aguardando a minha confirmação e mensagens não lidas.
-- [ ] Consultar contagens no banco por usuário e estado. Revalidar o resumo ao enviar, aceitar, cancelar ou concluir uma negociação. Distinguir uma notificação lida de uma proposta ainda pendente.
+- [x] O [contador atual](../frontend/src/hooks/usePendencias.js) consulta duas listas de pendências, ignora ofertas em espera e identifica quem precisa confirmar a troca. Recalcula após eventos locais e em navegação após o intervalo mínimo de 60 s.
+- [ ] Medir o volume de dados atual. Substituir as duas listas por `GET /notifications/summary` autenticado. Retornar `pendingOffers`, `pendingTrades`, `unreadMessages` e `unreadNotifications`. Manter a abertura da aba de trocas correta. Contar apenas a revisão que exige resposta da conta atual.
+- [ ] Exibir ícones separados para mensagens e notificações no cabeçalho atual, com rótulos acessíveis. Conferir navegação móvel sem reorganizar o menu.
+- [ ] Consultar contagens no banco por usuário e estado. Revalidar o resumo ao enviar, contrapropor, aceitar, cancelar ou concluir uma negociação. Distinguir uma notificação lida de uma proposta ainda pendente.
 - [ ] **Primeira entrega proposta.** Polling a cada 30 segundos com aba visível. Parar em segundo plano ou sem rede, atualizar ao voltar, evitar consultas simultâneas e aumentar o intervalo em falhas. Medir antes de reduzir o intervalo.
 
 ### 3.2 · Eventos persistentes e atualização em tempo real
 
-- [ ] Registrar uma decisão técnica comparando polling, SSE e WebSocket. SSE atende avisos unidirecionais. A proposta é reaproveitar uma conexão WebSocket autenticada para notificações e chat. Validar custos, reconexão e suporte da hospedagem.
+- [ ] Registrar uma decisão técnica comparando polling, SSE e WebSocket. SSE atende avisos unidirecionais. Planejar uma conexão autenticada compartilhada para notificações e chat com Socket.IO no backend Node e histórico REST no PostgreSQL. Começar sem Redis e sem worker externo. Validar custos, reconexão e suporte da hospedagem.
 - [ ] Salvar o evento destinado à conta na mesma transação da mudança de estado. Incluir ID estável, tipo, referência, horário e data de leitura. Publicar somente após a confirmação da transação.
 - [ ] Consultar histórico paginado por cursor via REST e marcar leitura de forma idempotente. Ao reconectar, buscar o que faltou e recalcular o resumo. Enquanto a conexão estiver saudável, evitar polling frequente em paralelo.
 - [ ] No desktop, mostrar aviso acionável no canto superior direito. No celular, manter o aviso dentro da tela e sem cobrir controles essenciais. Agrupar eventos próximos e deduplicar por ID entre abas.
@@ -137,7 +199,12 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 | Evento | Destinatário | Destino ao abrir |
 | --- | --- | --- |
 | Proposta recebida | Anunciante | Proposta recebida |
-| Proposta aceita ou recusada | Proponente | Troca ou proposta correspondente |
+| Contraproposta recebida | Pessoa que deve responder | Comparação com a revisão anterior |
+| Proposta aceita, recusada ou retirada | Outra parte | Troca ou proposta correspondente |
+| Prazo de reserva próximo | Ambos | Confirmação ou pedido de prorrogação |
+| Troca concluída | Ambos | Resumo e opção de avaliação |
+| Avaliação publicada | Avaliado | Avaliações do perfil |
+| Oferta em leilão | Anunciante | Oferta privada no leilão |
 | Confirmação pendente | Participante que ainda não confirmou | Detalhes da troca |
 | Nova mensagem | Outro participante | Conversa autorizada, respeitando o aceite |
 | Leilão encerrado | Anunciante e interessados elegíveis | Resultado permitido para cada conta |
@@ -155,13 +222,19 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 ### 4.1 · Entrada e autorização
 
 - [x] Reservar o contexto `CHAT` no enum `SafetyContext`. A existência do enum ainda não disponibiliza mensagens.
-- [ ] Vincular uma conversa a uma proposta e aos dois participantes. Identificar o remetente pela sessão e conferir participação, situação da conta e bloqueios ao listar, entrar, ler e enviar.
+- [ ] Oferecer “Conversar” no anúncio direto e no leilão antes de existir proposta. Identificar a dupla pelo anunciante e pelo interessado autenticado. Reutilizar a conversa aberta da dupla naquele anúncio. Impedir contato consigo mesmo, limitar novos contatos e isolar os interessados entre si.
+- [ ] Separar o vínculo da conversa com o anúncio do vínculo opcional com a proposta. Adaptar o aceite `CHAT` hoje dependente de `offerId` para funcionar por conversa, sem criar ofertas fictícias.
+- [ ] Resolver o remetente pela sessão e verificar participação, estado da conta e bloqueios ao listar, entrar, ler e enviar. Revogar o acesso ao expirar a sessão, alterar a senha ou suspender a conta. Exigir e-mail verificado antes da abertura pública, após disponibilizar a entrega externa.
 - [ ] Antes do primeiro acesso de **cada participante**, exigir o aviso de segurança por cinco segundos visíveis e a mesma caixa de leitura e maioridade. Registrar `CHAT` separado de `PROPOSAL`. Cancelar mantém o chat fechado.
-- [ ] Conferir no servidor a combinação conta, proposta, contexto e versão antes de liberar o histórico ou os eventos. Em outro aparelho, aceitar o registro já existente. Nova versão exige novo aceite.
+- [ ] Conferir no servidor a combinação conta, conversa, contexto e versão antes de liberar o histórico ou os eventos. Em outro aparelho, aceitar o registro já existente. Nova versão exige novo aceite.
 
 ### 4.2 · Mensagens e ciclo de vida
 
-- [ ] Persistir texto simples com ID do servidor, proposta, remetente, data e ID de envio do cliente. Repetir um envio após falha deve retornar a mensagem já gravada. Ordenar por data e ID. Paginar mensagens antigas por cursor.
+- [ ] Mostrar lista de conversas, busca, anúncio de origem, horário, mensagens não lidas e confirmação de leitura. No celular, separar lista e conversa com retorno que preserve a posição.
+- [ ] Oferecer “Fazer proposta” e “Contrapropor” na conversa direta, com as mesmas permissões e revisões de Minhas propostas. No leilão, respeitar os prazos e as ações do [marco 06](#marco-06).
+- [ ] Permitir que o usuário compartilhe voluntariamente um contato como WhatsApp em texto. Orientar sobre riscos antes do compartilhamento. Não preencher nem publicar o telefone do cadastro.
+
+- [ ] Persistir texto simples com ID do servidor, conversa, remetente, data e ID de envio do cliente. Repetir um envio após falha deve retornar a mensagem já gravada. Ordenar por data e ID. Paginar mensagens antigas por cursor.
 - [ ] Usar WebSocket para eventos em tempo real, REST para recuperar histórico e um marcador de leitura por participante. Enviar a confirmação ao cliente só após gravar.
 - [ ] Mostrar “digitando…” como evento efêmero, com expiração automática ao parar de digitar, sair ou perder conexão. Não manter histórico desse indicador.
 - [ ] Validar comprimento, conteúdo, frequência e palavrões no servidor. Mostrar orientação antes do envio e permitir corrigir o texto. Testar acentos e palavras legítimas que contêm trechos parecidos.
@@ -176,7 +249,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 **Evitar.** Não implementar áudio, mídia, anexos, chamadas, status online ou acesso livre ao histórico. Não incluir texto de mensagens no aviso antes do aceite. Não banir automaticamente por palavra detectada.
 
-**Aceite.** A e B aceitam individualmente e conversam. C tenta acessar a mesma proposta e não recebe dados. Reenviar após queda de rede não duplica a mensagem. Simular 2h59 e 3h após a conclusão e conferir a recusa no servidor. Bloquear, denunciar e verificar que a evidência fica restrita.
+**Aceite.** A e B aceitam individualmente e conversam. C abre outra conversa no mesmo anúncio e não acessa a conversa de A e B. A e B negociam antes da primeira oferta, criam uma proposta e mantêm o histórico. Reenviar após queda de rede não duplica a mensagem. Simular 2h59 e 3h após a conclusão e conferir a recusa no servidor. Bloquear, denunciar e verificar que a evidência fica restrita.
 
 <a id="marco-05"></a>
 
@@ -187,7 +260,8 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 - [x] Reservar cartas ao aceitar uma oferta. A primeira confirmação registra a ação de uma das partes. A segunda conclui a transferência no banco. Conferir [TradeService](../backend/src/services/TradeService.ts).
 - [x] Mostrar as cartas dadas e recebidas antes da confirmação. Manter a conclusão bilateral como registro final da troca.
 - [ ] Impedir cancelamento unilateral depois da primeira confirmação em todas as rotas. Antes disso, liberar reservas apenas nas transições permitidas. Testar ações simultâneas e pedidos repetidos.
-- [ ] Criar uma fila de pendências para casos de abandono. Enviar lembrete, registrar prazo, permitir resposta e encaminhar à revisão. Definir o prazo antes de automatizar qualquer medida.
+- [ ] Contar sete dias a partir da aceitação da proposta. Exibir o prazo, avisar antes do vencimento e permitir prorrogação com nova data aprovada por ambos. Persistir pedidos e decisões. Uma solicitação sem resposta não estende o prazo.
+- [ ] Sem confirmações no vencimento, expirar a troca e liberar as reservas uma única vez. Com uma confirmação, manter a reserva, lembrar a outra pessoa e encaminhar a pendência para revisão. Verificar o prazo no servidor inclusive após reinício e testar a corrida entre confirmação, prorrogação e expiração.
 - [ ] Documentar como um moderador resolve uma reserva pendente, com motivo, histórico e notificação às partes. Inatividade isolada não deve transferir cartas nem comprovar entrega.
 
 ### 5.2 · Avaliações
@@ -217,7 +291,7 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 | Etapa | Quem pode agir | Regra do servidor |
 | --- | --- | --- |
-| Aberto | Interessados elegíveis | Uma unidade anunciada por 24, 48 ou 72 h. Aceitar, editar ou retirar ofertas antes do prazo |
+| Aberto | Interessados elegíveis | Uma unidade anunciada por 24, 48 ou 72 h. Receber, revisar ou retirar ofertas antes do prazo, sem escolher vencedor |
 | Em escolha | Anunciante | Congelar propostas. Dar até 24 h após o encerramento para escolher uma oferta válida |
 | Em negociação | Dupla selecionada | Reservar as cartas atomicamente e iniciar o fluxo normal da troca |
 | Encerrado sem vencedor | Sistema | Encerrar se não houver ofertas ou se o prazo de escolha terminar sem decisão |
@@ -227,7 +301,8 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 - [ ] Adicionar modalidade, datas e estado ao anúncio. Preservar anúncios existentes como diretos. Guardar horários em UTC e usar o relógio do servidor nas escritas, inclusive quando a rotina de encerramento atrasar.
 - [ ] Mostrar prazo, contagem regressiva e número de propostas válidas. O anunciante vê as ofertas. Cada interessado só vê a própria. Ocultar cartas e identidades dos concorrentes em APIs, avisos e perfis.
-- [ ] **Proposta.** Manter uma oferta ativa por interessado e histórico das revisões. Revalidar disponibilidade e aceite de segurança a cada envio. Definir se uma edição substitui a proposta ou cria uma nova versão antes de definir o contrato.
+- [ ] Manter uma oferta ativa por interessado. Cada edição cria uma revisão e preserva o histórico do [marco 07](#marco-07). Revalidar disponibilidade e aceite de segurança a cada envio. Bloquear encerramento antecipado pelo anunciante após a primeira oferta, mesmo se for retirada.
+- [ ] Permitir conversa privada por interessado. No primeiro ciclo, limitar a edição ao próprio ofertante. Decidir separadamente se haverá contraproposta do anunciante durante o leilão. Congelar toda edição na virada do prazo.
 - [ ] Permitir comparar cartas, quantidades, condição, acabamento e correspondências com a wishlist. A escolha é manual. Não eleger automaticamente pelo maior preço.
 - [ ] Revalidar estoque do anunciante e do interessado na escolha. Bloquear os registros em ordem estável e criar no máximo uma troca. Caso uma oferta fique indisponível, permitir outra escolha enquanto houver prazo.
 - [ ] **Decisão pendente.** A proposta inicial é manter as demais em espera até a conclusão, encerrá-las ao concluir e liberar reservas se a negociação for desfeita. Definir se será possível escolher novamente dentro da janela restante. Nunca reabrir sem regra explícita.

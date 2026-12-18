@@ -21,7 +21,7 @@ flowchart LR
 O app está no ar:
 
 - Site: https://poke-box-gt.vercel.app
-- API: https://pokebox-api.onrender.com (Swagger em [`/docs`](https://pokebox-api.onrender.com/docs))
+- A API usa `https://pokebox-api-anpv.onrender.com`. Consulte o [status](https://pokebox-api-anpv.onrender.com/health) e o [Swagger](https://pokebox-api-anpv.onrender.com/docs).
 
 Para entrar, use os usuários do seed; a senha de demonstração é passada a quem for avaliar fora do GitHub.
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "../../test/renderWithProviders";
 import Footer from "./footer";
 
-const REPOSITORIO = "https://github.com/GeracaoBezerra/PokeBox";
+const REPOSITORIO = "https://github.com/EduardoLopes085/PokeBox";
 
 describe("Rodapé", () => {
   it("tem os links de Informação, com Segurança e Trabalhe Conosco levando à página não encontrada", () => {

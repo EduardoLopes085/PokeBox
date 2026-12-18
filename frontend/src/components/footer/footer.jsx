@@ -1,8 +1,7 @@
 import { Link } from "react-router-dom";
 import Logo from "../Logo/Logo";
+import { REPOSITORIO } from "../../config";
 import styles from "./footer.module.css";
-
-const REPOSITORIO = "https://github.com/GeracaoBezerra/PokeBox";
 
 const informacoes = [
   { label: "Sobre PokeBox", to: "/sobre" },
