@@ -23,6 +23,7 @@ export const offerInclude = {
 export type OfferWithDetails = Prisma.OfferGetPayload<{ include: typeof offerInclude }>;
 
 export interface LockedOffer {
+  revision?: number;
   id: string;
   status: OfferStatus;
   listingId: string;
@@ -48,6 +49,7 @@ export interface OfferListOptions extends Partial<PageWindow> {
 }
 
 export interface OfferRepository {
+  assertNegotiable(proposerId: string, ownerId: string): Promise<void>;
   create(data: NewOffer, db?: Db): Promise<OfferWithDetails>;
   findById(id: string, db?: Db): Promise<OfferWithDetails | null>;
   lockById(id: string, db?: Db): Promise<LockedOffer | null>;

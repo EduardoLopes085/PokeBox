@@ -187,7 +187,10 @@ export class TradeService {
       if (!listing) continue;
 
       const change = returnedListingState({ listing, quantity: hold.quantity });
-      if (change) await uow.listingChanges.apply(listing, change);
+      if (change) {
+        // A escolha é única. Desfazer a troca libera o estoque sem reabrir o leilão.
+        await uow.listingChanges.apply(listing, listing.auctionEndsAt ? { status: 'CLOSED' } : change);
+      }
     }
   }
 

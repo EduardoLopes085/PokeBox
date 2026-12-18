@@ -37,7 +37,7 @@ export interface TradableCheck {
 }
 
 export interface TradeActionCheck {
-  trade: TradeParties & { status: TradeStatus };
+  trade: TradeParties & Partial<Confirmations> & { status: TradeStatus };
   userId: string;
   action: TradeAction;
 }
@@ -196,6 +196,9 @@ export function assertTradeAction({ trade, userId, action }: TradeActionCheck): 
   }
 
   assertTradeOpen(trade);
+  if (trade.proposerConfirmedAt || trade.recipientConfirmedAt) {
+    throw new AppError(409, 'O recebimento já foi confirmado por uma das partes. A reserva não pode ser desfeita.');
+  }
 }
 
 function assertTradeOpen(trade: { status: TradeStatus }): void {

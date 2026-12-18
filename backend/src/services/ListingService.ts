@@ -1,4 +1,5 @@
-import { NotFoundError } from '../errors/domainErrors.js';
+import { ConflictError, NotFoundError } from '../errors/domainErrors.js';
+import { auctionDates } from '../utils/auctionRules.js';
 import type { Db } from '../lib/prisma.js';
 import type { CollectionLocker, LockedCollectionItem } from '../repositories/CollectionRepository.js';
 import type { ListingRepository, ListingWithItem } from '../repositories/ListingRepository.js';
@@ -20,7 +21,7 @@ import type { ListingChangeApplier } from './ListingChangeApplier.js';
 
 export type ListingStore = Pick<
   ListingRepository,
-  'findActive' | 'findWishlistCardIds' | 'findByOwner' | 'findById' | 'sumOpenByItem' | 'create'
+  'findActive' | 'findWishlistCardIds' | 'findByOwner' | 'findById' | 'sumOpenByItem' | 'create' | 'hasOffers'
 >;
 
 export type ListingChanger = Pick<ListingChangeApplier, 'apply'>;
@@ -86,6 +87,12 @@ export class ListingService {
     const listing = await this.deps.listings.findById(id);
     if (!listing || !isListingVisible(listing, viewer)) throw new NotFoundError(LISTING_NOT_FOUND);
 
+    if (listing.auctionEndsAt && listing.status === 'ACTIVE' && viewer?.id === listing.collectionItem.userId) {
+      return {
+        ...toListingResponse(listing),
+        canCloseAuction: listing.auctionEndsAt.getTime() > Date.now() && !(await this.deps.listings.hasOffers(id)),
+      };
+    }
     return toListingResponse(listing);
   }
 
@@ -99,7 +106,8 @@ export class ListingService {
       assertOwner(item, userId);
       await this.assertStock(tx, item, input.quantity);
 
-      return listings.create(input, tx);
+      const { auctionHours, ...data } = input;
+      return listings.create(auctionHours ? { ...data, ...auctionDates(auctionHours) } : data, tx);
     });
 
     return toListingResponse(listing);
@@ -122,6 +130,19 @@ export class ListingService {
         isOwner: item.userId === user.id,
         isAdmin: user.role === 'ADMIN',
       });
+
+      if (current.auctionEndsAt && item.userId === user.id) {
+        if (input.status !== 'CLOSED' || input.description !== undefined || input.quantity !== undefined) {
+          throw new ConflictError('Não é possível alterar as condições de um leilão publicado.');
+        }
+        // Inclui as propostas já retiradas. A criação usa o mesmo bloqueio do item.
+        if (await listings.hasOffers(id, tx)) throw new ConflictError('Após a primeira proposta, o leilão encerra automaticamente.');
+      }
+
+      // O bloqueio cancela as ofertas. Um desbloqueio não deve ressuscitar uma disputa antiga.
+      if (current.auctionEndsAt && current.status === 'BLOCKED' && input.status === 'PAUSED') {
+        return changes.apply(current, { status: 'CLOSED' }, tx);
+      }
 
       const next = {
         quantity: input.quantity ?? current.quantity,

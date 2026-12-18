@@ -68,6 +68,7 @@ const accepted = { id: OFFER_ID, status: 'ACCEPTED' as const, listingId: LISTING
 
 function setup() {
   const offers = {
+    assertNegotiable: jest.fn<UnitOffers['assertNegotiable']>(async () => {}),
     create: jest.fn<UnitOffers['create']>(async () => offerFrom('PROPOSED')),
     findById: jest.fn<UnitOffers['findById']>(async () => offerFrom('ACCEPTED')),
     lockById: jest.fn<UnitOffers['lockById']>(async () => accepted),

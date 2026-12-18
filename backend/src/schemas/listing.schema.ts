@@ -25,10 +25,15 @@ const description = z
 export const createListingSchema = z
   .object({
     collectionItemId: z.uuid(),
+    auctionHours: z.literal([24, 48, 72]).optional(),
     quantity: z.number().int().min(1),
     description: description.optional(),
   })
-  .strict();
+  .strict()
+  .refine((input) => !input.auctionHours || input.quantity === 1, {
+    message: 'Cada leilão deve anunciar uma única unidade.',
+    path: ['quantity'],
+  });
 
 export const updateListingSchema = z
   .object({
@@ -41,6 +46,7 @@ export const updateListingSchema = z
   .refine((data) => Object.keys(data).length > 0, 'Envie ao menos um campo');
 
 export const listListingsQuerySchema = z.object({
+  auction: booleanFilter('auction').optional(),
   cardId: z
     .string()
     .regex(CARD_ID_PATTERN, 'ID de carta inválido')

@@ -1,4 +1,7 @@
 import { Prisma, type OfferCancelReason, type OfferStatus } from '../generated/prisma/index.js';
+import { isBlocked } from '../chat/blocks.js';
+import { AppError } from '../errors/AppError.js';
+import { USABLE_STATUSES } from '../utils/accountStatus.js';
 import type { Db } from '../lib/prisma.js';
 import { NotFoundError } from '../errors/domainErrors.js';
 import type { OfferCounts } from '../utils/collectionRules.js';
@@ -16,6 +19,17 @@ const newestFirst = [{ createdAt: 'desc' }, { id: 'asc' }] as const;
 export class PrismaOfferRepository implements OfferRepository {
   constructor(private readonly db: Db) {}
 
+  async assertNegotiable(proposerId: string, ownerId: string): Promise<void> {
+    // Serialize contact with a simultaneous block, using the same order as the chat.
+    await this.db.$queryRaw`SELECT id FROM "User" WHERE id IN (${proposerId}, ${ownerId}) ORDER BY id FOR SHARE`;
+    const active = await this.db.user.count({
+      where: { id: { in: [proposerId, ownerId] }, accountStatus: { in: USABLE_STATUSES }, deletedAt: null },
+    });
+    if (active !== 2 || await isBlocked(this.db, proposerId, ownerId)) {
+      throw new AppError(403, 'Esta negociação não está disponível.');
+    }
+  }
+
   async create({ items, safetyVersion, ...data }: NewOffer, db: Db = this.db): Promise<OfferWithDetails> {
     const copies = await db.collectionItem.findMany({
       where: { id: { in: items.map((item) => item.collectionItemId) } },
@@ -23,7 +37,7 @@ export class PrismaOfferRepository implements OfferRepository {
     });
     const byId = new Map(copies.map(({ id, ...copy }) => [id, copy]));
 
-    return db.offer.create({
+    const offer = await db.offer.create({
       data: {
         ...data,
         safetyAcceptances: {
@@ -39,6 +53,8 @@ export class PrismaOfferRepository implements OfferRepository {
       },
       include: offerInclude,
     });
+    await saveRevision(db, offer, offer.proposerId);
+    return offer;
   }
 
   findById(id: string, db: Db = this.db): Promise<OfferWithDetails | null> {
@@ -47,7 +63,7 @@ export class PrismaOfferRepository implements OfferRepository {
 
   async lockById(id: string, db: Db = this.db): Promise<LockedOffer | null> {
     const rows = await db.$queryRaw<LockedOffer[]>`
-      SELECT "id", "status", "listingId", "proposerId"
+      SELECT "id", "status", "listingId", "proposerId", "revision"
       FROM "Offer"
       WHERE "id" = ${id}
       FOR UPDATE
@@ -93,7 +109,9 @@ export class PrismaOfferRepository implements OfferRepository {
       WHERE ci."userId" = ${userId}
       ORDER BY
         CASE
-          WHEN o."status" = 'PROPOSED' AND l."status" <> 'IN_TRADE' AND o."quantity" <= l."quantity" THEN 0
+          WHEN o."status" = 'PROPOSED' AND l."status" <> 'IN_TRADE' AND o."quantity" <= l."quantity"
+            AND ((l."auctionEndsAt" IS NULL AND o.revision % 2 = 1)
+              OR (l."auctionEndsAt" <= CURRENT_TIMESTAMP AND l."auctionDecisionEndsAt" > CURRENT_TIMESTAMP)) THEN 0
           WHEN o."status" = 'PROPOSED' THEN 1
           ELSE 2
         END,
@@ -173,4 +191,27 @@ export class PrismaOfferRepository implements OfferRepository {
       db,
     );
   }
+}
+
+function cardSummary({ id, name, imageUrl, setName, number }: OfferWithDetails['listing']['collectionItem']['card']) {
+  return { id, name, imageUrl, setName, number };
+}
+
+// Persist a fixed projection of both sides. Never snapshot the user or the private inventory.
+export async function saveRevision(
+  db: Db, offer: OfferWithDetails, authorId: string, clientId?: string, requestHash?: string,
+) {
+  const { id, condition, finish, firstEdition, card } = offer.listing.collectionItem;
+  const terms = {
+    message: offer.message,
+    quantity: offer.quantity,
+    listing: { item: { id, condition, finish, firstEdition }, card: cardSummary(card) },
+    items: offer.items.map((item) => ({
+      collectionItemId: item.collectionItemId, quantity: item.quantity, condition: item.condition,
+      finish: item.finish, firstEdition: item.firstEdition, card: cardSummary(item.card),
+    })),
+  };
+  await db.offerRevision.create({
+    data: { offerId: offer.id, revision: offer.revision, authorId, terms, clientId, requestHash },
+  });
 }

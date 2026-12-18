@@ -1,3 +1,4 @@
+import { chatRouter } from '../chat/routes.js';
 import { OfferController } from '../controllers/OfferController.js';
 import { TradeController } from '../controllers/TradeController.js';
 import { PrismaCollectionRepository } from '../repositories/PrismaCollectionRepository.js';
@@ -9,6 +10,7 @@ import { PrismaUnitOfWorkFactory } from '../repositories/PrismaUnitOfWorkFactory
 import type { ListingOfferHandlers } from '../routes/listing.routes.js';
 import { createOfferRoutes } from '../routes/offer.routes.js';
 import { createTradeRoutes } from '../routes/trade.routes.js';
+import { OfferRevisionService } from '../services/OfferRevisionService.js';
 import { OfferService } from '../services/OfferService.js';
 import { TradeOpener } from '../services/TradeOpener.js';
 import { TradeService } from '../services/TradeService.js';
@@ -25,6 +27,7 @@ export function buildTradingModule(infra: Infra): TradingModule {
 
   const offerController = new OfferController(
     new OfferService({ listings: new PrismaListingRepository(infra.prisma), offers, unitOfWork, opener }),
+    new OfferRevisionService(infra.prisma),
   );
   const tradeController = new TradeController(
     new TradeService({
@@ -39,7 +42,8 @@ export function buildTradingModule(infra: Infra): TradingModule {
   return {
     offers: offerController,
     routes: [
-      { path: '/offers', router: createOfferRoutes(infra.auth, offerController) },
+      { path: '/chat', router: chatRouter(infra) },
+      { path: '/offers', router: createOfferRoutes(infra.auth, offerController, infra.prisma) },
       { path: '/trades', router: createTradeRoutes(infra.auth, tradeController) },
     ],
   };

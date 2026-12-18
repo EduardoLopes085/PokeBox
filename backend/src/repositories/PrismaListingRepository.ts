@@ -20,7 +20,12 @@ const newestFirst = [{ createdAt: 'desc' }, { id: 'asc' }] as const;
 export class PrismaListingRepository implements ListingRepository {
   constructor(private readonly db: Db) {}
 
+  async hasOffers(listingId: string, db: Db = this.db): Promise<boolean> {
+    return Boolean(await db.offer.findFirst({ where: { listingId }, select: { id: true } }));
+  }
+
   findActive({
+    auction,
     cardId,
     username,
     q,
@@ -36,8 +41,16 @@ export class PrismaListingRepository implements ListingRepository {
     skip = 0,
     take,
   }: ActiveListingFilters): Promise<ListingWithItem[]> {
+    const now = new Date();
     return this.db.listing.findMany({
       where: {
+        ...(auction === undefined ? {} : { auctionEndsAt: auction ? { not: null } : null }),
+        OR: [
+          { auctionEndsAt: null },
+          { status: 'IN_TRADE' },
+          { auctionEndsAt: { gt: now } },
+          { auctionDecisionEndsAt: { gt: now }, offers: { some: { status: 'PROPOSED' } } },
+        ],
         status: withInTrade ? { in: [...PUBLIC_STATUSES] } : 'ACTIVE',
         collectionItem: {
           cardId,
@@ -84,7 +97,7 @@ export class PrismaListingRepository implements ListingRepository {
   findOpenByItem(collectionItemId: string, db: Db = this.db): Promise<OpenListing[]> {
     return db.listing.findMany({
       where: { collectionItemId, status: { in: [...OPEN_STATUSES] } },
-      select: { id: true, quantity: true, status: true },
+      select: { id: true, quantity: true, status: true, auctionEndsAt: true },
       orderBy: [...newestFirst],
     });
   }

@@ -1,10 +1,12 @@
 import type { CardCondition, CardFinish, ListingStatus, Prisma } from '../generated/prisma/index.js';
 import type { Db } from '../lib/prisma.js';
+import type { AuctionDates } from '../utils/auctionRules.js';
 import type { ListingCounts } from '../utils/collectionRules.js';
 import type { CardType, ListingSort } from '../utils/listingSearch.js';
 import type { PageWindow } from '../utils/pagination.js';
 
 export const listingInclude = {
+  _count: { select: { offers: { where: { status: 'PROPOSED' } } } },
   collectionItem: {
     include: {
       card: true,
@@ -16,6 +18,7 @@ export const listingInclude = {
 export type ListingWithItem = Prisma.ListingGetPayload<{ include: typeof listingInclude }>;
 
 export interface ActiveListingFilters {
+  auction?: boolean;
   wishlistUserId?: string;
   cardId?: string;
   username?: string;
@@ -32,7 +35,7 @@ export interface ActiveListingFilters {
   take?: number;
 }
 
-export interface OpenListing {
+export interface OpenListing extends AuctionDates {
   id: string;
   quantity: number;
   status: ListingStatus;
@@ -40,7 +43,7 @@ export interface OpenListing {
 
 export type ListingRef = Pick<OpenListing, 'id' | 'status'>;
 
-export interface NewListing {
+export interface NewListing extends AuctionDates {
   collectionItemId: string;
   quantity: number;
   description?: string | null;
@@ -53,6 +56,7 @@ export interface ListingChanges {
 }
 
 export interface ListingRepository {
+  hasOffers(listingId: string, db?: Db): Promise<boolean>;
   findActive(filters: ActiveListingFilters): Promise<ListingWithItem[]>;
   findWishlistCardIds(userId: string, cardIds: string[]): Promise<string[]>;
   findByOwner(userId: string, window?: Partial<PageWindow>): Promise<ListingWithItem[]>;

@@ -2,6 +2,8 @@ import { loadEnv } from './config/env.js';
 import { createApp } from './app.js';
 import { buildContainer } from './container.js';
 import { shutdownTracing } from './instrumentation.js';
+import { attachChat } from './chat/socket.js';
+import { scheduleAuctions } from './services/auctionScheduler.js';
 
 const env = loadEnv();
 const container = buildContainer(env);
@@ -14,6 +16,8 @@ const server = app.listen(PORT, () => {
   logger.info({ port: PORT, docs: `http://localhost:${PORT}/docs` }, `servidor no ar em http://localhost:${PORT}`);
 });
 
+const stopAuctions = scheduleAuctions(container.infra);
+const chat = attachChat(server, container.infra);
 let shuttingDown = false;
 
 async function shutdown(signal: NodeJS.Signals) {
@@ -21,7 +25,8 @@ async function shutdown(signal: NodeJS.Signals) {
   shuttingDown = true;
   logger.info({ signal }, 'encerrando o servidor');
 
-  server.close();
+  stopAuctions();
+  await chat.close();
   try {
     await container.shutdown();
     await shutdownTracing();

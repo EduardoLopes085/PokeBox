@@ -13,7 +13,7 @@ describe('buildContainer', () => {
     const paths = container.modules.flatMap((module) => module.routes.map((route) => route.path));
 
     expect(paths.sort()).toEqual(
-      ['/auth', '/cards', '/collection', '/listings', '/offers', '/trades', '/user', '/users', '/wishlist'].sort(),
+      ['/auth', '/chat', '/cards', '/collection', '/listings', '/offers', '/trades', '/user', '/users', '/wishlist'].sort(),
     );
 
     await container.shutdown();
