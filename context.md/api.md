@@ -17,8 +17,9 @@ No Express, o pedido passa por log, Helmet, CORS, compressão e parser JSON limi
 | `/collection` | GET /, filters, summary · POST / · PATCH e DELETE :id | Coleção do titular autenticado |
 | `/wishlist` | GET /, filters · POST / · DELETE :id | Wishlist do titular autenticado |
 | `/listings` | GET /, me, :id · POST / · PATCH :id · POST :id/offers | Vitrine pública. Consulta com wishlist ou includeWishlist igual a true exige sessão. Detalhe aceita identidade opcional. Sessão nas demais operações |
-| `/offers` | GET me, :id · PATCH :id/status | Participantes; ação depende de quem propôs e de quem anunciou |
-| `/trades` | POST / · GET me, :id · POST :id/accept, :id/reject, :id/cancel | Participantes; confirmação por pessoa e desistência por papel |
+| `/offers` | GET me, me/summary, :id, :id/revisions, :id/alternatives · POST :id/counter · PATCH :id/status | Participantes, autor e destinatário da versão vigente |
+| `/chat` | GET unread, :id · POST :id/accept, :id/block, :id/report | Chat por oferta, com eventos Socket.IO via WebSocket |
+| `/trades` | POST / · GET me, :id · POST :id/accept, :id/reject, :id/cancel | Participantes; confirmação por pessoa e desistência por papel até a primeira confirmação |
 
 Os routers declaram os middlewares por operação. Com autenticação opcional, um pedido sem Authorization segue anônimo; um cabeçalho enviado passa pela validação integral. O detalhe de oferta consultado por terceiro devolve 404. A moderação atua no anúncio; o administrador segue as mesmas regras de participação nas negociações. [Rotas](../backend/src/routes) · [Autorização](../backend/src/middlewares/AuthMiddleware.ts) · [Contrato e exemplos](../docs/api.md)
 
