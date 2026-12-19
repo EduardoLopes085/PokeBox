@@ -2,18 +2,38 @@ import type { RequestHandler } from 'express';
 
 import { listingIdSchema } from '../schemas/listing.schema.js';
 import {
+  counterOfferSchema,
   createOfferSchema,
   listOffersQuerySchema,
   offerIdSchema,
   updateOfferStatusSchema,
 } from '../schemas/offer.schema.js';
+import type { OfferRevisionService } from '../services/OfferRevisionService.js';
 import type { OfferService } from '../services/OfferService.js';
 import { currentUser } from '../utils/currentUser.js';
 
 export type OfferActions = Pick<OfferService, 'create' | 'listMine' | 'listMinePage' | 'getById' | 'changeStatus'>;
 
 export class OfferController {
-  constructor(private readonly offers: OfferActions) {}
+  constructor(private readonly offers: OfferActions, private readonly revisions: OfferRevisionService) {}
+
+  history: RequestHandler = async (req, res) => {
+    const { id } = offerIdSchema.parse(req.params);
+    const revisions = await this.revisions.history(currentUser(req).id, id);
+    res.json({ success: true, data: { revisions } });
+  };
+
+  alternatives: RequestHandler = async (req, res) => {
+    const { id } = offerIdSchema.parse(req.params);
+    const listings = await this.revisions.alternatives(currentUser(req).id, id);
+    res.json({ success: true, data: { listings } });
+  };
+
+  counter: RequestHandler = async (req, res) => {
+    const { id } = offerIdSchema.parse(req.params);
+    const offer = await this.revisions.counter(currentUser(req).id, id, counterOfferSchema.parse(req.body));
+    res.json({ success: true, data: { offer } });
+  };
 
   create: RequestHandler = async (req, res) => {
     const { id } = listingIdSchema.parse(req.params);
@@ -49,8 +69,8 @@ export class OfferController {
 
   changeStatus: RequestHandler = async (req, res) => {
     const { id } = offerIdSchema.parse(req.params);
-    const { status } = updateOfferStatusSchema.parse(req.body);
-    const offer = await this.offers.changeStatus(currentUser(req).id, id, status);
+    const { status, expectedRevision } = updateOfferStatusSchema.parse(req.body);
+    const offer = await this.offers.changeStatus(currentUser(req).id, id, status, expectedRevision);
 
     res.status(200).json({ success: true, data: { offer } });
   };

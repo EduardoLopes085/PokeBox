@@ -1,4 +1,5 @@
-import { NotFoundError } from '../errors/domainErrors.js';
+import { ConflictError, NotFoundError } from '../errors/domainErrors.js';
+import { assertAuctionAction } from '../utils/auctionRules.js';
 import type { LockedCollectionItem } from '../repositories/CollectionRepository.js';
 import type { ListingWithItem } from '../repositories/ListingRepository.js';
 import type { OfferWithDetails } from '../repositories/OfferRepository.js';
@@ -23,6 +24,7 @@ export function lockedOrFail(locked: Map<string, LockedCollectionItem | null>, i
 
 export class TradeOpener {
   async open(uow: TradeUnitOfWork, { offer, listing, locked }: OpenTradeInput): Promise<TradeWithItems> {
+    assertAuctionAction(listing, 'ACCEPTED');
     const offered = offeredItems(offer);
     assertStillFulfillable({
       offerQuantity: offer.quantity,
@@ -64,7 +66,11 @@ export class TradeOpener {
     reserved: number,
   ): Promise<ListingHold[]> {
     const listings = await uow.listings.findOpenByItem(item.id);
-    const changes = trimListings({ listings, available: item.quantity - reserved });
+    // Uma troca em outro anúncio nunca pode retirar a carta de um leilão.
+    const protectedUnits = listings.reduce((total, row) => total + (row.auctionEndsAt ? row.quantity : 0), 0);
+    const available = item.quantity - reserved - protectedUnits;
+    if (available < 0) throw new ConflictError('Uma das cartas oferecidas está comprometida em um leilão.');
+    const changes = trimListings({ listings: listings.filter((row) => !row.auctionEndsAt), available });
     const holds: ListingHold[] = [];
 
     for (const { id, taken, ...change } of changes) {

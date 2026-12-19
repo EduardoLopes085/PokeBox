@@ -3,7 +3,7 @@ import type { CardCondition, CardFinish, ListingStatus, OfferCancelReason, Offer
 import { toCardResponse } from './cardRecord.js';
 import { toListingResponse, type ListingResponse, type ListingSource } from './listingRules.js';
 
-const RESPONSES_BY_OWNER: readonly OfferStatus[] = ['ACCEPTED', 'REJECTED'];
+const RECIPIENT_ACTIONS: readonly OfferStatus[] = ['ACCEPTED', 'REJECTED'];
 
 type PricedCard = { marketPrice: unknown };
 
@@ -29,7 +29,7 @@ export interface OfferItemCheck {
 }
 
 export interface StatusChangeCheck {
-  offer: { status: OfferStatus };
+  offer: { status: OfferStatus; ownerAuthored?: boolean };
   nextStatus: OfferStatus;
   isProposer: boolean;
   isListingOwner: boolean;
@@ -62,8 +62,15 @@ export interface OfferTradeItemSource<C extends PricedCard = PricedCard> {
   card: C;
 }
 
+export type AuthorSide = 'PROPOSER' | 'OWNER';
+
+export function authorSide(revision: number, auction: boolean): AuthorSide {
+  return auction || revision % 2 === 1 ? 'PROPOSER' : 'OWNER';
+}
+
 export interface OfferSource<C extends PricedCard = PricedCard> {
   id: string;
+  revision?: number;
   proposerId?: string;
   trade: { id: string; status?: TradeStatus; items?: OfferTradeItemSource<C>[] } | null;
   status: OfferStatus;
@@ -75,6 +82,7 @@ export interface OfferSource<C extends PricedCard = PricedCard> {
   proposer: { username: string; name: string };
   listing: ListingSource<C>;
   items: {
+    collectionItem?: AvailableItem | null;
     quantity: number;
     collectionItemId: string | null;
     condition: CardCondition;
@@ -95,6 +103,8 @@ export interface OfferItemResponse<C extends PricedCard = PricedCard> {
 
 export interface OfferResponse<C extends PricedCard = PricedCard> {
   id: string;
+  revision: number;
+  authorSide: AuthorSide;
   tradeId: string | null;
   tradeStatus: TradeStatus | null;
   status: OfferStatus;
@@ -135,11 +145,13 @@ export function assertStatusChange({ offer, nextStatus, isProposer, isListingOwn
     throw new AppError(403, 'Esta oferta é de outros usuários');
   }
 
-  if (RESPONSES_BY_OWNER.includes(nextStatus) && !isListingOwner) {
+  const sender = offer.ownerAuthored ? isListingOwner : isProposer;
+  if (RECIPIENT_ACTIONS.includes(nextStatus) && sender) {
+    if (offer.ownerAuthored) throw new AppError(403, 'Você não pode aceitar ou recusar a própria contraproposta');
     throw new AppError(403, 'Só o dono do anúncio pode aceitar ou recusar a oferta');
   }
 
-  if (nextStatus === 'CANCELED' && !isProposer) {
+  if (nextStatus === 'CANCELED' && !sender) {
     throw new AppError(403, 'Só quem fez a oferta pode cancelá-la');
   }
 
@@ -191,11 +203,15 @@ export function assertStillFulfillable({ offerQuantity, listing, offeredItems }:
 export function toOfferResponse<C extends PricedCard>(offer: OfferSource<C>): OfferResponse<C> {
   return {
     id: offer.id,
+    revision: offer.revision ?? 1,
+    authorSide: authorSide(offer.revision ?? 1, Boolean(offer.listing.auctionEndsAt)),
     tradeId: offer.trade?.id ?? null,
     tradeStatus: offer.trade?.status ?? null,
     status: offer.status,
     cancelReason: offer.cancelReason,
-    onHold: isOnHold(offer),
+    onHold: isOnHold(offer) || (offer.status === 'PROPOSED' && offer.items.some(({ collectionItem, quantity }) =>
+      collectionItem === null || (collectionItem !== undefined && quantity > collectionItem.quantity - collectionItem.reservedQuantity)
+    )),
     quantity: offer.quantity,
     message: offer.message,
     createdAt: offer.createdAt,

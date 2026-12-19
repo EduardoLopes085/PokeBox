@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, ArrowLeftRight } from "lucide-react";
 import s from "../../styles/detalheCarta.module.css";
 import { CONDICOES, variante } from "../../utils/rotulos";
+import PrazoLeilao from "../PrazoLeilao/PrazoLeilao";
 
 export default function AnunciosDaCarta({ listings }) {
   return (
@@ -23,6 +24,7 @@ export default function AnunciosDaCarta({ listings }) {
             <li className={s.anuncio} key={anuncio.id}>
               <div className={s.anuncioTopo}><span className={s.avatar} aria-hidden="true">{anuncio.owner.username.slice(0, 1).toUpperCase()}</span><Link className={s.link} to={`/u/${anuncio.owner.username}`}>@{anuncio.owner.username}</Link></div>
               <h3>{variante(anuncio.item)}</h3>
+              <PrazoLeilao anuncio={anuncio} compacto />
               <p className={s.suave}>{CONDICOES[anuncio.item.condition]} · {anuncio.quantity} {anuncio.quantity === 1 ? "disponível" : "disponíveis"}</p>
               <Link className={s.botaoSecundario} to={`/marketplace/${anuncio.id}`}>Ver anúncio <ArrowUpRight size={16} aria-hidden="true" /></Link>
             </li>

@@ -45,6 +45,7 @@ export class ListingController {
   getById: RequestHandler = async (req, res) => {
     const { id } = listingIdSchema.parse(req.params);
     const listing = await this.listings.getById(req.user, id);
+    if (req.user) res.set('Cache-Control', 'private, no-store');
 
     res.status(200).json({ success: true, data: { listing } });
   };

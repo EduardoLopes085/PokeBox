@@ -76,27 +76,29 @@ describe('conservação da coleção em cada caminho da troca', () => {
     await expectConserved([owner, proposer], totals);
   });
 
-  test('recusar depois de confirmar: cada coleção volta igual ao início', async () => {
-    const { owner, proposer, listing, offer, before, totals } = await scene();
+  test('recusar depois de confirmar: preserva as reservas', async () => {
+    const { owner, proposer, listing, offer, totals } = await scene();
     const tradeId = await accept(owner, offer.id);
     await confirmTrade(ctx.app, owner, tradeId);
 
-    await request(ctx.app).post(`/trades/${tradeId}/reject`).set(bearer(owner)).expect(200);
+    const reserved = await collectionsOf(db, [owner.id, proposer.id]);
+    await request(ctx.app).post(`/trades/${tradeId}/reject`).set(bearer(owner)).expect(409);
 
-    expect(await collectionsOf(db, [owner.id, proposer.id])).toEqual(before);
-    expect(await listingState(listing.id)).toEqual({ status: 'ACTIVE', quantity: 1 });
+    expect(await collectionsOf(db, [owner.id, proposer.id])).toEqual(reserved);
+    expect(await listingState(listing.id)).toEqual({ status: 'IN_TRADE', quantity: 0 });
     await expectConserved([owner, proposer], totals);
   });
 
-  test('cancelar depois de confirmar: cada coleção volta igual ao início', async () => {
-    const { owner, proposer, listing, offer, before, totals } = await scene();
+  test('cancelar depois de confirmar: preserva as reservas', async () => {
+    const { owner, proposer, listing, offer, totals } = await scene();
     const tradeId = await accept(owner, offer.id);
     await confirmTrade(ctx.app, proposer, tradeId);
 
-    await request(ctx.app).post(`/trades/${tradeId}/cancel`).set(bearer(proposer)).expect(200);
+    const reserved = await collectionsOf(db, [owner.id, proposer.id]);
+    await request(ctx.app).post(`/trades/${tradeId}/cancel`).set(bearer(proposer)).expect(409);
 
-    expect(await collectionsOf(db, [owner.id, proposer.id])).toEqual(before);
-    expect(await listingState(listing.id)).toEqual({ status: 'ACTIVE', quantity: 1 });
+    expect(await collectionsOf(db, [owner.id, proposer.id])).toEqual(reserved);
+    expect(await listingState(listing.id)).toEqual({ status: 'IN_TRADE', quantity: 0 });
     await expectConserved([owner, proposer], totals);
   });
 

@@ -16,6 +16,7 @@ import Logo from "../Logo/Logo";
 import MenuUsuario from "../MenuUsuario/MenuUsuario";
 import BuscaGeral from "./BuscaGeral";
 import { useSession } from "../../auth/useSession";
+import { useChatUnread } from "../../hooks/useChatUnread";
 import { usePendencias } from "../../hooks/usePendencias";
 import styles from "./header.module.css";
 
@@ -36,10 +37,15 @@ const SEM_PENDENCIAS = { ofertas: 0, trocas: 0 };
 
 function MinhaAreaLogada({ aoNavegar }) {
   const pendencias = usePendencias();
-  return <MinhaArea aoNavegar={aoNavegar} pendencias={pendencias} />;
+  const { total } = useChatUnread();
+  return <MinhaArea aoNavegar={aoNavegar} pendencias={pendencias} mensagens={total} />;
 }
 
-function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS }) {
+function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS, mensagens = 0 }) {
+  const alertas = [
+    pendencias.ofertas && pendencias.ofertas + " aguardando resposta",
+    mensagens && mensagens + (mensagens === 1 ? " mensagem não lida" : " mensagens não lidas"),
+  ].filter(Boolean).join(", ");
   return (
     <GrupoNav id="grupo-minha-area" titulo="Minha área">
       <NavLink to="/colecao" className={classeDoLink} onClick={aoNavegar}>
@@ -58,14 +64,14 @@ function MinhaArea({ aoNavegar, pendencias = SEM_PENDENCIAS }) {
       </NavLink>
 
       <NavLink
-        to={pendencias.ofertas > 0 ? "/propostas?aba=recebidas&status=PROPOSED" : "/propostas"}
+        to={pendencias.ofertas > 0 ? `/propostas?aba=${pendencias.abaOfertas ?? "recebidas"}&status=PROPOSED` : "/propostas"}
         className={classeDoLink}
         onClick={aoNavegar}
-        aria-label={pendencias.ofertas > 0 ? `Propostas, ${pendencias.ofertas} aguardando resposta` : undefined}
+        aria-label={alertas ? `Propostas, ${alertas}` : undefined}
       >
         <Inbox size={16} aria-hidden="true" />
         <span>Propostas</span>
-        {pendencias.ofertas > 0 && <span className={styles.selo} aria-hidden="true">{pendencias.ofertas}</span>}
+        {(pendencias.ofertas + mensagens) > 0 && <span className={styles.selo} aria-hidden="true">{pendencias.ofertas + mensagens}</span>}
       </NavLink>
 
       <NavLink

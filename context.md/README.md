@@ -1,5 +1,7 @@
 # Como o PokeBox funciona
 
+**Comece por [continuidade.md](continuidade.md)** se estiver assumindo o projeto. O guia reúne decisões, estado das entregas, issue atual, preferências de Eduardo e instruções de trabalho.
+
 O PokeBox negocia exemplares físicos de cartas Pokémon TCG. Uma carta do catálogo tem identidade própria; cada pessoa mantém quantidades por condição e variante. O anúncio expõe unidades para troca, a oferta especifica a contrapartida e a troca registra as duas confirmações de recebimento. O preço importado da TCGdex serve como referência de mercado.
 
 | Pergunta | Onde consultar |
@@ -14,6 +16,7 @@ O PokeBox negocia exemplares físicos de cartas Pokémon TCG. Uma carta do catá
 ```mermaid
 flowchart LR
   browser["Navegador · React"] -->|Axios / JSON| api["Express"]
+  browser <-->|Socket.IO / WebSocket| api
   api --> service["Serviços de domínio"]
   service --> repo["Repositórios Prisma"]
   repo --> pg[("PostgreSQL")]
@@ -26,4 +29,4 @@ flowchart LR
 
 **Exemplo de leitura transversal.** Na tela de propostas, aceitar chama `PATCH /offers/:id/status`. O controller valida o corpo, o serviço localiza as cartas e o anúncio, e a unidade de trabalho cria a troca e reserva o estoque. A página de trocas usa outro endpoint para confirmar o recebimento. Para investigar uma divergência de quantidade, comece pelos movimentos da troca e pelas reservas do anúncio. [Tela de propostas](../frontend/src/pages/myOffers.jsx) · [Serviço de ofertas](../backend/src/services/OfferService.ts) · [Teste de conservação](../backend/test/integration/tradeConservation.int.test.ts)
 
-Referência da árvore local baseada no commit `d88c005`. As regras numeradas, os exemplos de payloads e as decisões históricas continuam consultáveis em [regras de negócio](../docs/regras.md), [contrato da API](../docs/api.md) e [decisões de arquitetura](../docs/decisoes/README.md).
+Documentação atualizada após o PR #19 integrado à develop (96c6351), em 18/12/2026. O índice do código mantém referências históricas e uma seção de arquivos recentes. As regras numeradas, os exemplos de payloads e as decisões históricas continuam consultáveis em [regras de negócio](../docs/regras.md), [contrato da API](../docs/api.md) e [decisões de arquitetura](../docs/decisoes/README.md).

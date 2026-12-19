@@ -21,7 +21,22 @@ export async function getOffer(id) {
   return body.data.offer;
 }
 
-export async function updateOfferStatus(id, status) {
-  const body = await http.patch(`/offers/${id}/status`, { status });
+export async function updateOfferStatus(id, status, expectedRevision) {
+  const body = await http.patch(`/offers/${id}/status`, { status, expectedRevision });
   return body.data.offer;
+}
+
+export async function counterOffer(id, data) {
+  const body = await http.post(`/offers/${id}/counter`, data);
+  return body.data.offer;
+}
+
+export async function listOfferRevisions(id) {
+  const body = await http.get(`/offers/${id}/revisions`);
+  return body.data.revisions;
+}
+
+export async function listOfferAlternatives(id) {
+  const body = await http.get(`/offers/${id}/alternatives`);
+  return body.data.listings;
 }

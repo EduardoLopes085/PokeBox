@@ -32,6 +32,10 @@ model PasswordReset {
 }
 
 model User {
+  chatMessages ChatMessage[]
+  blockedUsers UserBlock[] @relation("Blocker")
+  blockedBy UserBlock[] @relation("Blocked")
+  chatReports ChatReport[]
   tokenVersion Int @default(0)
   passwordReset PasswordReset?
   emailVerification EmailVerification?
@@ -145,6 +149,8 @@ model Listing {
   quantity         Int
   description      String?
   status           ListingStatus @default(ACTIVE)
+  auctionEndsAt         DateTime?
+  auctionDecisionEndsAt DateTime?
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
 
@@ -154,9 +160,14 @@ model Listing {
 
   @@index([collectionItemId])
   @@index([status, createdAt(sort: Desc), id])
+  @@index([status, auctionEndsAt])
 }
 
 model Offer {
+  revision     Int @default(1)
+  revisions    OfferRevision[]
+  chatMessages ChatMessage[]
+  chatReports ChatReport[]
   safetyAcceptances SafetyAcceptance[]
   id           String             @id @default(uuid())
   listingId    String
@@ -183,7 +194,22 @@ enum SafetyContext {
   CHAT
 }
 
+model OfferRevision {
+  offerId     String
+  revision    Int
+  authorId    String
+  clientId    String?
+  requestHash String?
+  terms       Json
+  createdAt   DateTime @default(now())
+  offer       Offer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@id([offerId, revision])
+  @@unique([offerId, authorId, clientId])
+}
+
 model SafetyAcceptance {
+  revision   Int @default(1)
   offerId    String
   userId     String
   context    SafetyContext
@@ -192,7 +218,7 @@ model SafetyAcceptance {
   offer      Offer         @relation(fields: [offerId], references: [id], onDelete: Cascade)
   user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@id([offerId, userId, context, version])
+  @@id([offerId, userId, context, version, revision])
   @@index([userId, acceptedAt])
 }
 
@@ -382,4 +408,43 @@ enum TradeStatus {
   ACCEPTED
   REJECTED
   CANCELED
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  offerId   String
+  senderId  String
+  clientId  String
+  text      String
+  createdAt DateTime @default(now())
+  readAt    DateTime?
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  sender    User     @relation(fields: [senderId], references: [id])
+
+  @@unique([offerId, senderId, clientId])
+  @@index([offerId, createdAt, id])
+  @@index([offerId, readAt])
+  @@index([senderId, createdAt])
+}
+
+model UserBlock {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+}
+
+model ChatReport {
+  offerId    String
+  reporterId String
+  reason     String
+  details    String?
+  createdAt  DateTime @default(now())
+  offer      Offer    @relation(fields: [offerId], references: [id])
+  reporter   User     @relation(fields: [reporterId], references: [id])
+
+  @@id([offerId, reporterId])
 }

@@ -41,6 +41,18 @@ export default function AcoesAnuncio({ anuncio, onMudou, acao: acaoDeFora }) {
     );
   }
 
+  if (anuncio.auctionEndsAt) {
+    if (!anuncio.canCloseAuction) return null;
+    return (
+      <>
+        <button className={s.botaoPerigo} disabled={acao.ocupado} onClick={fechar}>
+          Fechar leilão
+        </button>
+        {!acaoDeFora && <Aviso erro={acao.erro} />}
+      </>
+    );
+  }
+
   return (
     <>
       <div className={s.acoes}>

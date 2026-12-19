@@ -7,6 +7,7 @@ import Aviso from "../components/Aviso/Aviso";
 import CabecalhoPagina from "../components/CabecalhoPagina/CabecalhoPagina";
 import CartaoOferta from "../components/CartaoOferta/CartaoOferta";
 import { idDaAba } from "../components/Abas/idDaAba";
+import { useChatUnread } from "../hooks/useChatUnread";
 import { useListaPaginada } from "../hooks/useListaPaginada";
 import { useFiltrosNegociacao } from "../hooks/useFiltrosNegociacao";
 import { useTransicaoPropostas } from "../hooks/useTransicaoPropostas";
@@ -39,6 +40,7 @@ function SemPropostas({ aba, status, page, limpar }) {
 
 function ListaPropostas({ filtros, painel }) {
   const { aba, side, status, page, atualizar } = filtros;
+  const { byOffer, onRead } = useChatUnread();
   const grade = useRef(null);
   const rodape = useRef(null);
   const proximoFoco = useRef(null);
@@ -84,6 +86,7 @@ function ListaPropostas({ filtros, painel }) {
           <li key={oferta.id} data-id={oferta.id}>
             <CartaoOferta
               oferta={oferta}
+              unread={byOffer[oferta.id]} onRead={onRead}
               recebida={aba === "recebidas"}
               atualizando={atualizando}
               onMudou={lista.atualizarCarregadas}
@@ -134,8 +137,7 @@ export default function MyOffersPage() {
   return (
     <div className={s.pagina}>
       <CabecalhoPagina titulo="Propostas">
-        Acompanhe as ofertas de cartas que você recebeu e enviou. Quando o dono aceita, a troca nasce e as cartas ficam
-        reservadas.
+        As propostas ficam na aba de origem, mesmo após uma contraproposta. A última versão aceita reserva as cartas dos dois lados.
       </CabecalhoPagina>
 
       <Aviso sucesso={aviso} />

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { CONDICOES, precoReferencia, variante } from "../../utils/rotulos";
 import CartaCard from "../CartaCard/CartaCard";
+import PrazoLeilao from "../PrazoLeilao/PrazoLeilao";
 import styles from "./CartaAnuncio.module.css";
 
 const DE_MARKETPLACE = { deMarketplace: true };
@@ -15,6 +16,7 @@ export default function CartaAnuncio({ anuncio, naWishlist, seuAnuncio }) {
     <div className={styles.anuncio}>
       <CartaCard carta={card} link={destino} estadoLink={DE_MARKETPLACE} />
       <div className={styles.legenda}>
+        <PrazoLeilao anuncio={anuncio} compacto />
         {(naWishlist || seuAnuncio || emTroca) && (
           <div className={styles.selos}>
             {emTroca && <span className={styles.emTroca}>Em troca</span>}

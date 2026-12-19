@@ -126,3 +126,28 @@ body:has(.galeria[open]) { overflow: hidden; }
   .cartasGaleria { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-8); }
   .galeria > div { padding: var(--esp-12); }
 }
+
+.lado[data-compacto] {
+  padding: 0 0 var(--esp-16);
+  border: 0;
+  border-bottom: 1px solid var(--borda-suave);
+  border-radius: 0;
+  background: none;
+  align-items: stretch;
+}
+.lado[data-compacto] h3 { text-align: left; color: var(--texto-suave); }
+.lado[data-compacto] .previa { display: grid; grid-template-columns: minmax(0, 1fr); }
+.lado[data-compacto] .previa .carta {
+  display: grid;
+  grid-template-columns: clamp(4rem, 10vw, 7.25rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--esp-16);
+  max-width: none;
+  border: none;
+  padding: 0;
+  background: none;
+}
+.lado[data-compacto] .nomeCarta { font-size: var(--fs-lg); font-family: var(--fonte-titulo); }
+.lado[data-compacto] .infoCarta { display: grid; gap: var(--esp-4); }
+.lado[data-compacto] .quantidade { color: var(--acento); font-size: 1rem; }
+.lado[data-compacto] .verPacote[data-so-compacto="true"] { display: none; }

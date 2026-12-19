@@ -183,7 +183,7 @@ describe('recusar, cancelar e ver a troca', () => {
     expect(await listingOf(owner, listing.id)).toMatchObject({ status: 'ACTIVE', quantity: 1 });
   });
 
-  test('quem fez a oferta cancela mesmo depois de ter confirmado', async () => {
+  test('quem fez a oferta não cancela depois de ter confirmado', async () => {
     const owner = await registerUser(ctx.app);
     const proposer = await registerUser(ctx.app);
     const { tradeId } = await acceptedOffer(ctx.app, owner, proposer);
@@ -191,8 +191,7 @@ describe('recusar, cancelar e ver a troca', () => {
 
     const res = await request(ctx.app).post(`/trades/${tradeId}/cancel`).set(bearer(proposer));
 
-    expect(res.status).toBe(200);
-    expect(res.body.data.trade.status).toBe('CANCELED');
+    expect(res.status).toBe(409);
   });
 
   test('anúncio fechado no meio-tempo não reabre quando a troca cai', async () => {

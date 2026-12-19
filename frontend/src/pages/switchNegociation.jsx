@@ -8,6 +8,7 @@ import CabecalhoPagina from "../components/CabecalhoPagina/CabecalhoPagina";
 import CartaoTroca from "../components/CartaoTroca/CartaoTroca";
 import { idDaAba } from "../components/Abas/idDaAba";
 import Paginacao from "../components/Paginacao/Paginacao";
+import { useChatUnread } from "../hooks/useChatUnread";
 import { useCarregar } from "../hooks/useCarregar";
 import { useFiltrosNegociacao } from "../hooks/useFiltrosNegociacao";
 import s from "../styles/negociacoes.module.css";
@@ -17,14 +18,14 @@ const PAINEL = "painel-trocas";
 const VAZIO = {
   recebidas: {
     titulo: "Nenhuma troca recebida",
-    texto: "Elas aparecem quando você aceita uma oferta num anúncio seu.",
+    texto: "Aqui aparecem as trocas dos seus anúncios.",
     para: "/propostas",
     link: "Ver propostas",
     Icone: Inbox,
   },
   enviadas: {
     titulo: "Nenhuma troca enviada",
-    texto: "Elas aparecem quando o dono aceita uma oferta sua.",
+    texto: "Aqui aparecem as trocas que você iniciou com uma oferta.",
     para: "/propostas?aba=enviadas",
     link: "Ver propostas enviadas",
     Icone: Send,
@@ -50,6 +51,7 @@ function SemTrocas({ aba, status, page, limpar }) {
 }
 
 export default function SwitchNegociationPage() {
+  const { byOffer, onRead } = useChatUnread();
   const { aba, side, status, page, atualizar } = useFiltrosNegociacao(STATUS_TROCA);
   const { dados, erro, carregando, recarregar } = useCarregar(
     async () => ({ ...(await listMyTrades({ side, status, page })), side }),
@@ -64,8 +66,7 @@ export default function SwitchNegociationPage() {
   return (
     <div className={s.pagina}>
       <CabecalhoPagina titulo="Trocas">
-        Recebidas: trocas nos seus anúncios (você pode recusar). Enviadas: trocas das suas ofertas aceitas (você pode
-        cancelar). As cartas ficam reservadas até os dois confirmarem o recebimento; aí elas mudam de dono.
+        Você só pode desistir antes da primeira confirmação. As cartas ficam reservadas até que os dois confirmem o recebimento.
       </CabecalhoPagina>
 
       <div className={s.filtros}>
@@ -93,7 +94,7 @@ export default function SwitchNegociationPage() {
             <ul className={s.lista} role="list" aria-label="Lista de trocas">
               {lista.map((troca) => (
                 <li key={troca.id}>
-                  <CartaoTroca troca={troca} souDonoDoAnuncio={aba === "recebidas"} onMudou={recarregar} />
+                  <CartaoTroca troca={troca} unread={byOffer[troca.offerId]} onRead={onRead} souDonoDoAnuncio={aba === "recebidas"} onMudou={recarregar} />
                 </li>
               ))}
             </ul>

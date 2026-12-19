@@ -5,9 +5,11 @@ import type { ListingReader, ListingWithItem } from '../repositories/ListingRepo
 import type { OfferRepository, OfferWithDetails } from '../repositories/OfferRepository.js';
 import type { TradeUnitOfWork, UnitOfWorkFactory } from '../repositories/UnitOfWork.js';
 import type { CreateOfferInput, OfferStatusChange } from '../schemas/offer.schema.js';
+import { assertAuctionAction } from '../utils/auctionRules.js';
 import { isListingVisible, type ListingViewer } from '../utils/listingRules.js';
 import { toPage, toSkipTake, type ListSide, type Page, type PageParams } from '../utils/pagination.js';
 import {
+  authorSide,
   assertCanPropose,
   assertListingActive,
   assertOfferItem,
@@ -77,6 +79,8 @@ export class OfferService {
         assertOfferItem({ item, proposerId: user.id, requested: quantity });
       }
 
+      await uow.offers.assertNegotiable(user.id, listing.collectionItem.userId);
+      assertAuctionAction(listing, 'CREATE');
       return uow.offers.create({
         listingId,
         proposerId: user.id,
@@ -120,9 +124,9 @@ export class OfferService {
     return toOfferResponse(offer);
   }
 
-  async changeStatus(userId: string, id: string, nextStatus: OfferStatusChange): Promise<OfferView> {
+  async changeStatus(userId: string, id: string, nextStatus: OfferStatusChange, expectedRevision = 1): Promise<OfferView> {
     const found = await this.deps.offers.findById(id);
-    if (!found) throw new NotFoundError(OFFER_NOT_FOUND);
+    if (!found || !isParticipant(found, userId)) throw new NotFoundError(OFFER_NOT_FOUND);
 
     const offer = await this.deps.unitOfWork.run(async (uow) => {
       const lockedItems =
@@ -139,13 +143,19 @@ export class OfferService {
       const listing = await uow.listings.findById(locked.listingId);
       if (!listing) throw new NotFoundError(OFFER_NOT_FOUND);
 
+      const revision = locked.revision ?? 1;
+      if (revision !== expectedRevision || revision !== (found.revision ?? 1)) {
+        throw new ConflictError('A proposta mudou. Confira a revisão mais recente antes de responder.');
+      }
       assertStatusChange({
-        offer: locked,
+        offer: { ...locked, ownerAuthored: authorSide(revision, !!listing.auctionEndsAt) === 'OWNER' },
         nextStatus,
         isProposer: locked.proposerId === userId,
         isListingOwner: listing.collectionItem.userId === userId,
       });
 
+      if (lockedItems) await uow.offers.assertNegotiable(locked.proposerId, listing.collectionItem.userId);
+      assertAuctionAction(listing, nextStatus);
       if (lockedItems) return this.acceptIntoTrade(uow, id, listing, lockedItems);
 
       return uow.offers.updateStatus(id, nextStatus, undefined, nextStatus === 'CANCELED' ? 'PROPOSER' : null);

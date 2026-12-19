@@ -387,7 +387,8 @@ export const swaggerSpec = {
     { name: "Wishlist", description: "Cartas que o usuário autenticado quer ter" },
     { name: "Listings", description: "Anúncios de troca (RN-05: só anuncia o que tem)" },
     { name: "Offers", description: "Ofertas de troca em anúncios (RN-06: aceitar cria a troca; oferta finalizada não muda mais)" },
-    { name: "Trades", description: "Trocas em 3 passos: o dono aceita a oferta (a troca nasce e reserva as cartas, RN-08), as duas partes confirmam o recebimento e a segunda confirmação troca as cartas de dono (RN-07, tudo ou nada). Até concluir, qualquer parte desiste." },
+    { name: "Chat", description: "Socket.IO via WebSocket em /socket.io. Envie token e offerId em auth. Eventos send, read, typing e changed. Consulte o histórico por HTTP." },
+    { name: "Trades", description: "O destinatário aceita a proposta e reserva as cartas. A primeira confirmação impede desistência e a segunda transfere as cartas." },
   ],
   paths: {
     "/health": {
@@ -1653,6 +1654,152 @@ export const swaggerSpec = {
         },
       },
     },
+    "/offers/me/summary": {
+      get: {
+        tags: ["Offers"],
+        summary: "Pendências da sessão agrupadas por lado",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/offers/{id}/revisions": {
+      get: {
+        tags: ["Offers"],
+        summary: "Histórico cronológico privado e termos de cada revisão",
+        security: [{ bearerAuth: [] }],
+        parameters: [offerIdParam],
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/offers/{id}/alternatives": {
+      get: {
+        tags: ["Offers"],
+        summary: "Até 50 anúncios diretos do interessado, disponíveis para contraproposta",
+        security: [{ bearerAuth: [] }],
+        parameters: [offerIdParam],
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/offers/{id}/counter": {
+      post: {
+        tags: ["Offers"],
+        summary: "Contraproposta direta ou edição da própria oferta em leilão",
+        security: [{ bearerAuth: [] }],
+        parameters: [offerIdParam],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/CounterOfferRequest" } } } },
+        responses: {
+          200: offerResponse("Proposta atualizada"),
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/chat/unread": {
+      get: {
+        tags: ["Chat"],
+        summary: "Total de mensagens não lidas e contagem por proposta",
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/chat/{id}": {
+      get: {
+        tags: ["Chat"],
+        summary: "Histórico privado. Antes do aceite retorna apenas accepted=false.",
+        security: [{ bearerAuth: [] }],
+        parameters: [offerIdParam, { name: "before", in: "query", schema: { type: "string", format: "uuid" } }],
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/chat/{id}/accept": {
+      post: {
+        tags: ["Chat"],
+        summary: "Aceita o aviso de segurança para esta conversa",
+        security: [{ bearerAuth: [] }],
+        parameters: [offerIdParam],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ChatSafetyRequest" } } } },
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/chat/{id}/block": {
+      post: {
+        tags: ["Chat"],
+        summary: "Bloqueia ou desbloqueia o outro participante em todas as negociações",
+        security: [{ bearerAuth: [] }],
+        parameters: [offerIdParam],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ChatBlockRequest" } } } },
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
+    "/chat/{id}/report": {
+      post: {
+        tags: ["Chat"],
+        summary: "Registra uma denúncia por conversa e denunciante",
+        security: [{ bearerAuth: [] }],
+        parameters: [offerIdParam],
+        requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/ChatReportRequest" } } } },
+        responses: {
+          200: { description: "Consulta ou operação realizada" },
+          400: errorResponse("Requisição inválida", "ApiValidationError"),
+          403: errorResponse("Ação indisponível para a conta"),
+          404: errorResponse("Negociação não encontrada"),
+          409: errorResponse("Prazo encerrado ou versão desatualizada"),
+          ...authErrors,
+        },
+      },
+    },
     "/offers/me": {
       get: {
         tags: ["Offers"],
@@ -1697,7 +1844,7 @@ export const swaggerSpec = {
         tags: ["Offers"],
         summary: "Aceita (e cria a troca), recusa ou cancela uma oferta",
         description:
-          "RN-06: só o dono do anúncio aceita (ACCEPTED) ou recusa (REJECTED); só o proponente cancela (CANCELED, cancelReason PROPOSER). Aceitar cria a troca na mesma transação, como o POST /trades: confere de novo se a oferta dá para cumprir (anúncio ACTIVE com a quantidade pedida e cartas oferecidas disponíveis), reserva as cartas dos dois lados (RN-08), copia os itens da oferta para a troca, tira do anúncio só a quantidade da oferta (em 0, vira IN_TRADE) e reduz os anúncios abertos de quem ofertou que passariam do disponível (em 0, ACTIVE vira IN_TRADE e PAUSED continua PAUSED). Quanto saiu de cada anúncio fica guardado para voltar se a troca cair. As outras ofertas do anúncio não são canceladas: as que não cabem ficam em espera (onHold) e aceitar uma delas dá 422. Se a troca não puder nascer, nada muda (422). A resposta traz tradeId. Oferta ACCEPTED não muda mais (409): para desistir, recuse ou cancele a troca. REJECTED e CANCELED não mudam mais (422). Recusar ou cancelar mantém os itens oferecidos (histórico): cada item traz a cópia da carta, e collectionItemId fica null se o item sair da coleção.",
+          "O destinatário da revisão aceita ou recusa. O autor retira. No leilão somente o anunciante escolhe após o prazo. Envie expectedRevision para decidir sobre a versão exibida. Uma versão anterior retorna 409. Aceitar cria uma única troca e reserva as duas partes atomicamente.",
         security: [{ bearerAuth: [] }],
         parameters: [offerIdParam],
         requestBody: {
@@ -1808,7 +1955,7 @@ export const swaggerSpec = {
       post: {
         tags: ["Trades"],
         summary: "Recusa a troca",
-        description: "Só o dono do anúncio, mesmo depois de ter confirmado. Libera a reserva dos dois lados e devolve a cada anúncio a quantidade que a troca tirou, se ele ainda estiver ACTIVE, PAUSED ou IN_TRADE (IN_TRADE volta a ACTIVE; PAUSED continua PAUSED). Anúncio fechado ou bloqueado no meio-tempo não reabre. As ofertas em espera do anúncio voltam a valer. A oferta continua ACCEPTED e não gera outra troca.",
+        description: "Só o dono do anúncio, somente antes da primeira confirmação. Libera a reserva dos dois lados e devolve a cada anúncio a quantidade que a troca tirou, se ele ainda estiver ACTIVE, PAUSED ou IN_TRADE (IN_TRADE volta a ACTIVE; PAUSED continua PAUSED). Anúncio fechado ou bloqueado no meio-tempo não reabre. As ofertas em espera do anúncio voltam a valer. A oferta continua ACCEPTED e não gera outra troca.",
         security: [{ bearerAuth: [] }],
         parameters: [tradeIdParam],
         responses: {
@@ -1821,7 +1968,7 @@ export const swaggerSpec = {
       post: {
         tags: ["Trades"],
         summary: "Cancela a troca",
-        description: "Só quem fez a oferta, mesmo depois de ter confirmado. Libera a reserva dos dois lados e devolve a cada anúncio a quantidade que a troca tirou, como no /reject. A oferta continua ACCEPTED e não gera outra troca.",
+        description: "Só quem fez a oferta, somente antes da primeira confirmação. Libera a reserva dos dois lados e devolve a cada anúncio a quantidade que a troca tirou, como no /reject. A oferta continua ACCEPTED e não gera outra troca.",
         security: [{ bearerAuth: [] }],
         parameters: [tradeIdParam],
         responses: {
@@ -2227,6 +2374,9 @@ export const swaggerSpec = {
         type: "object",
         description: "Anúncio de troca. Nunca traz userId, e-mail, reservedQuantity nem isPublic.",
         properties: {
+          auctionEndsAt: { type: "string", format: "date-time" },
+          auctionDecisionEndsAt: { type: "string", format: "date-time" },
+          auctionBidCount: { type: "integer", minimum: 0 },
           id: { type: "string", format: "uuid" },
           quantity: { type: "integer", minimum: 0, example: 1, description: "0 só fora de ACTIVE (IN_TRADE, ou PAUSED/CLOSED depois de uma troca)" },
           description: { type: "string", nullable: true, example: "Charizard Base Set 1ª edição, sem marcas na frente." },
@@ -2262,6 +2412,8 @@ export const swaggerSpec = {
         type: "object",
         description: "Oferta de troca. Nunca traz userId, proposerId, e-mail, reservedQuantity nem isPublic.",
         properties: {
+          revision: { type: "integer", minimum: 1 },
+          authorSide: { type: "string", enum: ["PROPOSER", "OWNER"] },
           id: { type: "string", format: "uuid" },
           tradeId: { type: "string", format: "uuid", nullable: true, description: "Troca criada quando a oferta foi aceita (GET /trades/{id}). null enquanto não virou troca.", example: null },
           tradeStatus: { type: "string", enum: ["PROPOSED", "ACCEPTED", "REJECTED", "CANCELED"], nullable: true, description: "Situação da troca da oferta: PROPOSED em andamento, ACCEPTED concluída, REJECTED ou CANCELED desfeita. null enquanto não virou troca.", example: null },
@@ -2340,15 +2492,65 @@ export const swaggerSpec = {
           },
         },
       },
+      CounterOfferRequest: {
+        type: "object",
+        required: ["expectedRevision", "clientId", "quantity", "items", "safetyAcceptance"],
+        additionalProperties: false,
+        properties: {
+          expectedRevision: { type: "integer", minimum: 1 },
+          clientId: { type: "string", format: "uuid" },
+          quantity: { type: "integer", minimum: 1, example: 1 },
+          safetyAcceptance: {
+            type: "object",
+            required: ["confirmed", "version"],
+            additionalProperties: false,
+            properties: {
+              confirmed: { type: "boolean", enum: [true] },
+              version: { type: "integer", enum: [1] },
+            },
+          },
+          message: { type: "string", maxLength: 500, example: "Troco meu Mew holo pelo seu Charizard?" },
+          items: {
+            type: "array",
+            minItems: 1,
+            maxItems: 20,
+            description: "Cada collectionItemId só pode aparecer uma vez.",
+            items: {
+              type: "object",
+              required: ["collectionItemId", "quantity"],
+              additionalProperties: false,
+              properties: {
+                collectionItemId: { type: "string", format: "uuid", description: "Item da sua coleção (pegue em GET /collection)" },
+                quantity: { type: "integer", minimum: 1, example: 1 },
+              },
+            },
+          },
+        },
+      },
+      ChatSafetyRequest: {
+        type: "object", required: ["safetyAcceptance"],
+        properties: { safetyAcceptance: { $ref: "#/components/schemas/CreateOfferRequest/properties/safetyAcceptance" } },
+      },
+      ChatBlockRequest: {
+        type: "object", required: ["blocked"], properties: { blocked: { type: "boolean" } },
+      },
+      ChatReportRequest: {
+        type: "object", required: ["reason"],
+        properties: {
+          reason: { type: "string", enum: ["ABUSE", "FRAUD", "SPAM", "OTHER"] },
+          details: { type: "string", maxLength: 500 },
+        },
+      },
       UpdateOfferStatusRequest: {
         type: "object",
         required: ["status"],
         additionalProperties: false,
         properties: {
+          expectedRevision: { type: "integer", minimum: 1, default: 1 },
           status: {
             type: "string",
             enum: ["ACCEPTED", "REJECTED", "CANCELED"],
-            description: "Dono do anúncio: ACCEPTED ou REJECTED. Proponente: CANCELED.",
+            description: "Destinatário pode aceitar ou recusar. Autor pode retirar.",
           },
         },
       },
@@ -2409,6 +2611,7 @@ export const swaggerSpec = {
         required: ["collectionItemId", "quantity"],
         additionalProperties: false,
         properties: {
+          auctionHours: { type: "integer", enum: [24, 48, 72], description: "Exige quantidade 1. Omitir para troca direta." },
           collectionItemId: { type: "string", format: "uuid", description: "Item da sua coleção (pegue em GET /collection)" },
           quantity: { type: "integer", minimum: 1, example: 1 },
           description: { type: "string", maxLength: 500, example: "Charizard Base Set 1ª edição, sem marcas na frente." },
