@@ -77,6 +77,7 @@ O processo de validação inclui testes de API, regras de negócio, integração
 
 ## Explore o código
 
+- [Contexto para continuidade do desenvolvimento](context.md/continuidade.md) — decisões, estado das entregas e instruções para novos colaboradores.
 - [Guia técnico completo](README-TECNICO.md) — configuração local, regras de negócio e documentação original.
 - [Arquitetura e SOLID](docs/arquitetura.md) — camadas, decisões e padrões.
 - [Contratos da API](docs/api.md) — endpoints e comportamento.

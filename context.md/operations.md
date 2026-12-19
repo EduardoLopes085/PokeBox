@@ -35,3 +35,11 @@ A aplicação usa DATABASE_URL em tempo de execução e o Prisma CLI lê PRISMA_
 | CI | O workflow de backend gera Prisma Client, verifica tipos, compila e mede cobertura. O front passa por lint, cobertura e build. Os limites de linhas são 95% no backend e 40% no front; as demais métricas têm limites próprios. O E2E roda em workflow separado |
 
 [Testes de integração](../backend/test/integration) · [Cobertura backend](../backend/jest.coverage.config.js) · [Vitest](../frontend/vite.config.js) · [Configuração Cypress](../e2e/cypress.config.js) · [CI](../.github/workflows/ci.yml) · [Guia de testes](../docs/testes.md)
+
+## Infraestrutura do fork e próxima release
+
+- Frontend Vercel em [poke-box-gt.vercel.app](https://poke-box-gt.vercel.app/). API Render em [pokebox-api-anpv.onrender.com](https://pokebox-api-anpv.onrender.com/health). Banco Neon PostgreSQL 18 na região US East. Configuração local PostgreSQL 17.
+- Render usa a imagem Docker de backend; a Vercel recebe VITE_API_URL na compilação. Conferir o endpoint de saúde e a origem CORS sem expor credenciais. Os dados de conexão e segredos permanecem nas configurações dos serviços e arquivos ignorados.
+- Mailpit é serviço local do Compose, com interface em http://localhost:8025. MAILPIT_URL e LOCAL_APP_URL são utilizadas para os fluxos de e-mail local; a entrega externa em produção ainda precisa ser implementada/configurada.
+- A próxima publicação de negociações deve aplicar as três migrations do PR #19, validar a conexão WebSocket através do proxy, o CORS, a exigência de e-mail verificado e a integração com o PostgreSQL. A develop contém a entrega e a main ainda estava anterior a ela em 18/12/2026.
+- Atualizar os dados do estado da release conforme o GitHub. O usuário acompanha CI/CD remoto e autoriza commits e PRs, sem merge ou deploy manual automático.

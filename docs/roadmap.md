@@ -47,7 +47,7 @@ Estimativas relativas ao código já disponível. O tamanho da entrega, as alter
 | 10 | Moderação e sanções progressivas | Alto | Revisão de denúncias, evidências privadas, histórico de decisões, restrições e contestação. |
 | 11 | Anúncios em lote | Alto | Reserva atômica de múltiplas cartas e compatibilidade com anúncios unitários. |
 
-**Entrega rápida recomendada.** Começar pelos avisos visuais simples e, em seguida, adicionar som opcional. Os hooks `usePendencias` e `useChatUnread` já consultam resumos autenticados. Reutilizar esses dados, registrar uma referência inicial silenciosa, avisar apenas sobre aumentos detectados e limpar o estado na troca de sessão. Um aumento indica uma nova pendência, mas não identifica o evento exato. Usar texto genérico e abrir a lista apropriada. Não prometer entrega de todos os eventos ou histórico nessa etapa.
+**Entrega rápida recomendada ([issue #21](https://github.com/EduardoLopes085/PokeBox/issues/21)).** Começar pelos avisos visuais simples e, em seguida, adicionar som opcional. Os hooks `usePendencias` e `useChatUnread` já consultam resumos autenticados. Reutilizar esses dados, registrar uma referência inicial silenciosa, avisar apenas sobre aumentos detectados e limpar o estado na troca de sessão. Um aumento indica uma nova pendência, mas não identifica o evento exato. Usar texto genérico e abrir a lista apropriada. Não prometer entrega de todos os eventos ou histórico nessa etapa.
 
 - [ ] Avisos visuais provisórios acionados por aumentos nas contagens atuais. Testar carregamento inicial, reconexão, troca de conta, várias abas e navegação móvel.
 - [ ] Som opcional associado aos avisos, com preferência local e controle acessível. Testar permissões de reprodução e deduplicação.
