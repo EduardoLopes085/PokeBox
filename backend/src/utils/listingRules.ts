@@ -1,6 +1,7 @@
 import { AppError } from '../errors/AppError.js';
 import type { CardCondition, CardFinish, ListingStatus, OfferCancelReason } from '../generated/prisma/index.js';
 import type { Role } from '../types/auth.js';
+import type { AuctionDates } from './auctionRules.js';
 import { isPublicProfileVisible, type ProfileVisibility } from './accountStatus.js';
 import { toCardResponse } from './cardRecord.js';
 
@@ -42,14 +43,16 @@ export interface ListingViewer {
   role: Role;
 }
 
-export interface VisibleListing {
+export interface VisibleListing extends AuctionDates {
+  _count?: { offers: number };
   status: ListingStatus;
   collectionItem: { userId: string; user: ProfileVisibility };
 }
 
 type PricedCard = { marketPrice: unknown };
 
-export interface ListingSource<C extends PricedCard = PricedCard> {
+export interface ListingSource<C extends PricedCard = PricedCard> extends AuctionDates {
+  _count?: { offers: number };
   id: string;
   quantity: number;
   description: string | null;
@@ -66,7 +69,9 @@ export interface ListingSource<C extends PricedCard = PricedCard> {
   };
 }
 
-export interface ListingResponse<C extends PricedCard = PricedCard> {
+export interface ListingResponse<C extends PricedCard = PricedCard> extends AuctionDates {
+  auctionBidCount?: number;
+  canCloseAuction?: boolean;
   id: string;
   quantity: number;
   description: string | null;
@@ -150,6 +155,9 @@ export function needsStockCheck(current: ListingState, next: ListingState): bool
 
 export function isListingVisible(listing: VisibleListing, viewer: ListingViewer | null | undefined): boolean {
   if (viewer && (viewer.role === 'ADMIN' || viewer.id === listing.collectionItem.userId)) return true;
+  if (listing.auctionEndsAt && listing.status === 'ACTIVE' && Date.now() >= listing.auctionEndsAt.getTime()) {
+    if (!listing._count?.offers || !listing.auctionDecisionEndsAt || Date.now() >= listing.auctionDecisionEndsAt.getTime()) return false;
+  }
   return PUBLIC_STATUSES.includes(listing.status) && isPublicProfileVisible(listing.collectionItem.user);
 }
 
@@ -158,6 +166,11 @@ export function toListingResponse<C extends PricedCard>(listing: ListingSource<C
 
   return {
     id: listing.id,
+    ...(listing.auctionEndsAt ? {
+      auctionEndsAt: listing.auctionEndsAt,
+      auctionDecisionEndsAt: listing.auctionDecisionEndsAt,
+      auctionBidCount: listing._count?.offers ?? 0,
+    } : {}),
     quantity: listing.quantity,
     description: listing.description,
     status: listing.status,

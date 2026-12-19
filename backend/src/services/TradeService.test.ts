@@ -117,7 +117,7 @@ const offer = {
   ],
 } as unknown as OfferWithDetails;
 
-function setup() {
+function setup(lockedTrade = confirmedByProposer) {
   const collection = {
     reserve: jest.fn<UnitCollection['reserve']>(async () => undefined),
     release: jest.fn<UnitCollection['release']>(async () => undefined),
@@ -127,7 +127,7 @@ function setup() {
   const trades = {
     create: jest.fn<UnitTrades['create']>(async () => trade),
     findByOfferId: jest.fn<UnitTrades['findByOfferId']>(async () => null),
-    lockById: jest.fn<UnitTrades['lockById']>(async () => confirmedByProposer),
+    lockById: jest.fn<UnitTrades['lockById']>(async () => lockedTrade),
     updateStatus: jest.fn<UnitTrades['updateStatus']>(async (_id, status) => ({ ...trade, status })),
     confirm: jest.fn<UnitTrades['confirm']>(async (_id, role, completes) => ({
       ...trade,
@@ -140,6 +140,7 @@ function setup() {
     hasOpenFor: jest.fn<UnitTrades['hasOpenFor']>(async () => false),
   };
   const offers = {
+    assertNegotiable: jest.fn<UnitOffers['assertNegotiable']>(async () => {}),
     create: jest.fn<UnitOffers['create']>(),
     findById: jest.fn<UnitOffers['findById']>(async () => offer),
     lockById: jest.fn<UnitOffers['lockById']>(async () => ({
@@ -330,7 +331,7 @@ describe('accept: segunda confirmação conclui (RN-07)', () => {
 
 describe('reject e cancel liberam a reserva (RN-08)', () => {
   it('dono recusa: solta a reserva de cada item e marca REJECTED', async () => {
-    const { service, collection, trades, lockItemsInOrder } = setup();
+    const { service, collection, trades, lockItemsInOrder } = setup(trade);
 
     const result = await service.reject(OWNER_ID, TRADE_ID);
 
@@ -342,7 +343,7 @@ describe('reject e cancel liberam a reserva (RN-08)', () => {
   });
 
   it('devolve a quantidade guardada ao anúncio; Em troca volta a ativo', async () => {
-    const { service, listings, listingChanges } = setup();
+    const { service, listings, listingChanges } = setup(trade);
     const inTrade = { ...listing, status: 'IN_TRADE', quantity: 0 } as ListingWithItem;
     listings.findById.mockResolvedValue(inTrade);
 
@@ -352,7 +353,7 @@ describe('reject e cancel liberam a reserva (RN-08)', () => {
   });
 
   it('anúncio pausado recebe a quantidade e continua pausado', async () => {
-    const { service, listings, listingChanges } = setup();
+    const { service, listings, listingChanges } = setup(trade);
     const paused = { ...listing, status: 'PAUSED', quantity: 0 } as ListingWithItem;
     listings.findById.mockResolvedValue(paused);
 
@@ -362,7 +363,7 @@ describe('reject e cancel liberam a reserva (RN-08)', () => {
   });
 
   it.each(['CLOSED', 'BLOCKED'] as const)('anúncio %s no meio-tempo não reabre', async (status) => {
-    const { service, listings, listingChanges } = setup();
+    const { service, listings, listingChanges } = setup(trade);
     listings.findById.mockResolvedValue({ ...listing, status } as ListingWithItem);
 
     await service.reject(OWNER_ID, TRADE_ID);
@@ -370,13 +371,11 @@ describe('reject e cancel liberam a reserva (RN-08)', () => {
     expect(listingChanges.apply).not.toHaveBeenCalled();
   });
 
-  it('desistir vale mesmo depois de ter confirmado', async () => {
-    const { service, trades } = setup();
-
-    const result = await service.cancel(PROPOSER_ID, TRADE_ID);
-
-    expect(trades.updateStatus).toHaveBeenCalledWith(TRADE_ID, 'CANCELED');
-    expect(result.status).toBe('CANCELED');
+  it('mantém as reservas após uma confirmação', async () => {
+    const { service, trades, collection } = setup();
+    await expect(service.cancel(PROPOSER_ID, TRADE_ID)).rejects.toMatchObject({ statusCode: 409 });
+    expect(trades.updateStatus).not.toHaveBeenCalled();
+    expect(collection.release).not.toHaveBeenCalled();
   });
 
   it('dono não pode cancelar: 403 e nada é liberado', async () => {

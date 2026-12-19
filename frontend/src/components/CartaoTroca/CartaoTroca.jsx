@@ -13,11 +13,12 @@ import {
 } from "../../utils/rotulos";
 import TradeEmblem from "../TradeSafetyDialog/TradeEmblem";
 import dialog from "../TradeSafetyDialog/TradeSafetyDialog.module.css";
+import OfferChat from "../OfferChat/OfferChat";
 import Aviso from "../Aviso/Aviso";
 import LadoNegociacao from "../LadoNegociacao/LadoNegociacao";
 import s from "../../styles/cartaoNegociacao.module.css";
 
-export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou }) {
+export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou, unread, onRead }) {
   const acao = useAcao();
   const { pedir } = useConfirmacao();
   const parceiro = souDonoDoAnuncio ? troca.proposer : troca.recipient;
@@ -26,6 +27,7 @@ export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou }) {
   const recebo = troca.items.filter((item) => item.to === eu.username);
   const emAndamento = troca.status === "PROPOSED";
   const { euConfirmei, parceiroConfirmou } = confirmacoesDaTroca(troca, souDonoDoAnuncio);
+  const podeDesistir = emAndamento && !euConfirmei && !parceiroConfirmou;
   const podeConfirmar = emAndamento && !euConfirmei;
 
   async function agir(fn, mensagem) {
@@ -46,7 +48,7 @@ export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou }) {
           <li><ArrowDownLeft aria-hidden="true" /><span>Você recebe <strong>{descreverCartas(recebo)}</strong></span></li>
         </ul>
       ),
-      mensagem: `Quando você e @${parceiro.username} confirmarem, as cartas mudam de dono e não dá para desfazer.`,
+      mensagem: `A primeira confirmação impede o cancelamento. Quando você e @${parceiro.username} confirmarem, as cartas mudam de dono e não dá para desfazer.`,
       textoConfirmar: "Confirmar recebimento",
       textoCancelar: "Voltar",
     });
@@ -111,17 +113,33 @@ export default function CartaoTroca({ troca, souDonoDoAnuncio, onMudou }) {
         </aside>
       )}
 
+      {emAndamento && !podeDesistir && <p className={s.detalhes}>Após a primeira confirmação, a troca não pode mais ser cancelada.</p>}
+      {troca.offerId && (
+        <OfferChat outgoing={dou} incoming={recebo}
+          offer={{
+            id: troca.offerId,
+            proposer: troca.proposer,
+            listing: { owner: troca.recipient, card: (souDonoDoAnuncio ? dou : recebo)[0]?.card },
+            status: "ACCEPTED",
+            tradeId: troca.id,
+            tradeStatus: troca.status,
+          }}
+          unread={unread}
+          onRead={onRead}
+        />
+      )}
+
       <footer className={s.rodape}>
         <p className={`${s.contexto} ${s.proximoPasso}`}>
           {proximoPassoTroca({ status: troca.status, euConfirmei, parceiroConfirmou, parceiro: parceiro.username })}
         </p>
         <div className={s.acoes}>
-          {souDonoDoAnuncio && emAndamento && (
+          {souDonoDoAnuncio && podeDesistir && (
             <button type="button" className={s.perigo} disabled={acao.ocupado} onClick={recusar}>
               Recusar troca
             </button>
           )}
-          {!souDonoDoAnuncio && emAndamento && (
+          {!souDonoDoAnuncio && podeDesistir && (
             <button type="button" className={s.perigo} disabled={acao.ocupado} onClick={cancelar}>
               Cancelar troca
             </button>

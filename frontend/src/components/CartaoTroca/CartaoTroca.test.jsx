@@ -86,11 +86,11 @@ describe("CartaoTroca", () => {
     expect(within(cartao).queryByRole("button", { name: "Recusar troca" })).toBeNull();
   });
 
-  it("depois de você confirmar, espera o outro e ainda deixa desistir", () => {
+  it("depois de você confirmar, espera o outro e bloqueia a desistência", () => {
     const { cartao } = renderizar({ troca: { ...troca, recipientConfirmedAt: "2026-11-20T13:00:00Z" } });
     expect(within(cartao).getByText("Você confirmou. Aguardando @misty confirmar.")).toBeVisible();
     expect(within(cartao).queryByRole("button", { name: "Confirmar recebimento" })).toBeNull();
-    expect(within(cartao).getByRole("button", { name: "Recusar troca" })).toBeEnabled();
+    expect(within(cartao).queryByRole("button", { name: "Recusar troca" })).toBeNull();
     expect(cartao).toHaveAttribute("data-pendente", "false");
   });
 
@@ -98,6 +98,12 @@ describe("CartaoTroca", () => {
     const { cartao } = renderizar({ troca: { ...troca, proposerConfirmedAt: "2026-11-20T13:00:00Z" } });
     expect(within(cartao).getByText("@misty já confirmou. Confirme quando receber as cartas.")).toBeVisible();
     expect(within(cartao).getByRole("button", { name: "Confirmar recebimento" })).toBeEnabled();
+  });
+
+  it.each([true, false])("bloqueia a desistência após qualquer confirmação (anunciante %s)", (souDonoDoAnuncio) => {
+    const { cartao } = renderizar({ souDonoDoAnuncio, troca: { ...troca, proposerConfirmedAt: "2026-11-20T13:00:00Z" } });
+    expect(within(cartao).getByText(/não pode mais ser cancelada/)).toBeVisible();
+    expect(within(cartao).queryByRole("button", { name: /Cancelar troca|Recusar troca/ })).toBeNull();
   });
 
   it("troca concluída não tem ações", () => {
@@ -143,7 +149,7 @@ describe("CartaoTroca", () => {
     expect(await screen.findByText("Troca concluída: as cartas mudaram de dono.")).toBeVisible();
   });
 
-  it("quem ofertou pode cancelar depois de ter confirmado", async () => {
+  it("quem ofertou pode cancelar antes das confirmações", async () => {
     let chamou = false;
     server.use(
       http.post(url("/trades/t1/cancel"), () => {
@@ -151,9 +157,7 @@ describe("CartaoTroca", () => {
         return HttpResponse.json({ success: true, data: { trade: { ...troca, status: "CANCELED" } } });
       })
     );
-    const { cartao } = renderizar({ souDonoDoAnuncio: false, troca: { ...troca, proposerConfirmedAt: "2026-11-20T13:00:00Z" } });
-
-    expect(within(cartao).queryByRole("button", { name: "Confirmar recebimento" })).toBeNull();
+    const { cartao } = renderizar({ souDonoDoAnuncio: false });
     await userEvent.click(within(cartao).getByRole("button", { name: "Cancelar troca" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancelar troca" }));
 
@@ -161,7 +165,7 @@ describe("CartaoTroca", () => {
     expect(chamou).toBe(true);
   });
 
-  it("o dono pode recusar depois de ter confirmado", async () => {
+  it("o dono pode recusar antes das confirmações", async () => {
     let chamou = false;
     server.use(
       http.post(url("/trades/t1/reject"), () => {
@@ -169,7 +173,7 @@ describe("CartaoTroca", () => {
         return HttpResponse.json({ success: true, data: { trade: { ...troca, status: "REJECTED" } } });
       })
     );
-    const { cartao } = renderizar({ troca: { ...troca, recipientConfirmedAt: "2026-11-20T13:00:00Z" } });
+    const { cartao } = renderizar();
 
     await userEvent.click(within(cartao).getByRole("button", { name: "Recusar troca" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Recusar troca" }));

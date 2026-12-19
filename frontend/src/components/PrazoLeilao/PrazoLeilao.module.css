@@ -1,0 +1,38 @@
+.prazo {
+  min-width: 0;
+  color: var(--texto);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+}
+
+.linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--esp-8);
+  row-gap: var(--esp-4);
+}
+
+.linha svg {
+  color: var(--acento);
+}
+
+.linha time {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--peso-semi);
+}
+
+.prazo[data-urgente="true"] time {
+  background: var(--aviso-fundo);
+  border-bottom: 2px solid var(--aviso);
+  padding-inline: var(--esp-4);
+}
+
+.prazo p {
+  margin: var(--esp-4) 0 0;
+  color: var(--texto-suave);
+}
+
+.prazo[data-compacto="true"] {
+  font-size: var(--fs-xs);
+}

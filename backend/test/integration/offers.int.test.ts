@@ -31,7 +31,7 @@ describe('POST /listings/:id/offers (RN-06)', () => {
     expect(offer.status).toBe('PROPOSED');
     const records = await ctx.container.infra.prisma.safetyAcceptance.findMany({ where: { offerId: offer.id } });
     expect(records).toEqual([{
-      offerId: offer.id, userId: proposer.id, context: 'PROPOSAL', version: 1, acceptedAt: expect.any(Date),
+      offerId: offer.id, userId: proposer.id, context: 'PROPOSAL', version: 1, revision: 1, acceptedAt: expect.any(Date),
     }]);
   });
 

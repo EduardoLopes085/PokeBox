@@ -39,19 +39,19 @@ export class AuthMiddleware {
       const token = extractBearerToken(req.headers.authorization);
       if (!token) throw new AppError(401, 'Token de autenticação ausente');
 
-      const { userId, version } = this.verifyToken(token);
-
-      const user = await this.users.findById(userId, version);
-      if (!user || !isAccountUsable(user.accountStatus)) {
-        throw new AppError(401, 'Sessão inválida');
-      }
-
-      req.user = user;
+      req.user = await this.authenticate(token);
       next();
     } catch (error) {
       next(error);
     }
   };
+
+  async authenticate(token: string) {
+    const { userId, version } = this.verifyToken(token);
+    const user = await this.users.findById(userId, version);
+    if (!user || !isAccountUsable(user.accountStatus)) throw new AppError(401, 'Sessão inválida');
+    return user;
+  }
 
   readonly optionalAuth: RequestHandler = (req, res, next) => {
     if (!req.headers.authorization) return next();

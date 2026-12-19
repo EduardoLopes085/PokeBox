@@ -30,13 +30,13 @@ function Cartas({ itens, className }) {
   );
 }
 
-export default function LadoNegociacao({ titulo, itens }) {
+export default function LadoNegociacao({ titulo, itens, compacto = false }) {
   const dialogo = useRef(null);
   const tituloGaleria = useId();
   const [aberto, setAberto] = useState(false);
 
   return (
-    <section className={s.lado} aria-label={titulo}>
+    <section className={s.lado} data-compacto={compacto || undefined} aria-label={titulo}>
       <h3>{titulo}</h3>
       {itens.length > 0
         ? <Cartas className={s.previa} itens={itens.slice(0, LIMITE_PREVIA)} />

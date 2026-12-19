@@ -84,11 +84,11 @@ Em `GET /listings`, `wishlist=true` filtra pela wishlist da sessão antes de pag
 | `POST /listings/:id/offers` | 🔒 | exige `"safetyAcceptance": {"confirmed": true, "version": 1}` em cada envio. A conta vem da sessão e o horário vem do banco. Campos da oferta incluem `quantity` (quantas cartas do anúncio quero), `message?` e `items` (de 1 a 20 cartas da minha coleção, cada uma com `collectionItemId` e `quantity`) |
 | `GET /offers/me?status=&side=&page=&limit=` | 🔒 | minhas ofertas: `sent` (que fiz) e `received` (nos meus anúncios), mais novas primeiro. Em `received` sem `status`, as que esperam sua resposta (`PROPOSED`) vêm antes das outras, também com paginação: a página 1 traz as pendentes mesmo que sejam antigas, e a página seguinte continua de onde a anterior parou (#199). Com `side=sent` ou `side=received`, vem só aquele lado em `{ items }` paginado; `page`/`limit` sem `side` → **400**. `status` sozinho não pagina. Em `received` sem `status`, as **em espera** vêm depois das que dá para aceitar e antes das respondidas. Cada oferta traz `tradeId` (id da troca criada no aceite, ou `null`), `tradeStatus` (situação dessa troca: `PROPOSED`, `ACCEPTED`, `REJECTED`, `CANCELED` ou `null`), `items` (as cartas oferecidas, com a cópia gravada na oferta, inclusive depois de recusada, cancelada ou trocada; `collectionItemId` vira `null` se o item sair da coleção), `cancelReason` (`PROPOSER`, `LISTING_CLOSED`, `LISTING_BLOCKED`, `LISTING_TRADED`, `ACCOUNT_DEACTIVATED` ou `null`) e `onHold` (`true` quando está `PROPOSED` mas não dá para aceitar agora: anúncio Em troca ou com menos unidades do que ela pede) |
 | `GET /offers/:id` | 🔒 | detalhe; só quem fez a oferta e o dono do anúncio veem (outros → 404) |
-| `PATCH /offers/:id/status` | 🔒 | `{ status }`: o dono do anúncio aceita (`ACCEPTED`) ou recusa (`REJECTED`); quem fez a oferta cancela (`CANCELED`). **Aceitar já cria a troca** na mesma transação e a resposta traz o `tradeId`; se a troca não puder nascer (cartas indisponíveis, anúncio Em troca, oferta em espera), **422** e nada muda. Oferta aceita não muda mais (**409**) |
+| `PATCH /offers/:id/status` | 🔒 | `{ status, expectedRevision }`. O destinatário aceita ou recusa. O autor pode retirar. **Aceitar já cria a troca** na mesma transação e a resposta traz o `tradeId`; se a troca não puder nascer (cartas indisponíveis, anúncio Em troca, oferta em espera), **422** e nada muda. Oferta aceita não muda mais (**409**) |
 
 ### Trocas
 
-A troca tem 3 passos (#213): **1.** quem quer a carta faz a oferta; **2.** o dono do anúncio aceita e a troca **já nasce** (as cartas dos dois lados ficam reservadas, o anúncio perde a quantidade da oferta e, em 0, fica **Em troca**); **3.** **as duas partes confirmam o recebimento**, e a segunda confirmação faz as cartas mudarem de dono (tudo ou nada). Até concluir, qualquer parte desiste, mesmo depois de ter confirmado: o dono recusa, quem ofertou cancela, a reserva é liberada e a quantidade volta aos anúncios.
+A troca tem 3 passos (#213): **1.** quem quer a carta faz a oferta; **2.** o destinatário da revisão aceita e a troca **já nasce** (as cartas dos dois lados ficam reservadas, o anúncio perde a quantidade da oferta e, em 0, fica **Em troca**); **3.** **as duas partes confirmam o recebimento**, e a segunda confirmação faz as cartas mudarem de dono (tudo ou nada). Após a primeira confirmação, cancelar e recusar retornam 409.
 
 | Rota | | O que faz |
 |---|---|---|
@@ -96,8 +96,8 @@ A troca tem 3 passos (#213): **1.** quem quer a carta faz a oferta; **2.** o don
 | `GET /trades/me?status=&side=&page=&limit=` | 🔒 | minhas trocas: `sent` (fiz a oferta) e `received` (meus anúncios), mais novas primeiro. `side` e as pendentes primeiro em `received` funcionam como em `GET /offers/me` |
 | `GET /trades/:id` | 🔒 | detalhe; só as duas partes veem (outros, inclusive ADMIN → 403) |
 | `POST /trades/:id/accept` | 🔒 | confirma o recebimento, para as **duas partes**: a primeira só grava a data (`proposerConfirmedAt` ou `recipientConfirmedAt`); a segunda conclui e as cartas trocam de dono, tudo ou nada. Confirmar de novo ou troca finalizada → **409** |
-| `POST /trades/:id/reject` | 🔒 | o dono do anúncio recusa (mesmo depois de confirmar; outro → **403**); a reserva é liberada e a quantidade volta aos anúncios ainda abertos |
-| `POST /trades/:id/cancel` | 🔒 | quem fez a oferta cancela (mesmo depois de confirmar; outro → **403**); a reserva é liberada e a quantidade volta aos anúncios ainda abertos |
+| `POST /trades/:id/reject` | 🔒 | o dono do anúncio recusa (antes da primeira confirmação, outro → **403**); a reserva é liberada e a quantidade volta aos anúncios ainda abertos |
+| `POST /trades/:id/cancel` | 🔒 | quem fez a oferta cancela (antes da primeira confirmação, outro → **403**); a reserva é liberada e a quantidade volta aos anúncios ainda abertos |
 
 A documentação completa, com exemplos de corpo e resposta, está no **Swagger (`/docs`)**.
 
@@ -150,3 +150,21 @@ Cadastro, login e recuperação removem espaços nas pontas do e-mail, limitam o
 O pedido de recuperação é processado em segundo plano, sem fila persistente. Apenas o pedido vigente substitui o link ativo após o aceite do envio pelo Mailpit. Se o envio falhar, o link anterior mantém o prazo original. O link aponta para `/redefinir-senha#<token>`. O token expira em 15 minutos e a abertura da página não o consome. A confirmação de endereço usa outro token. Contas ativas e pendentes podem trocar a senha sem mudar seu estado de verificação. Contas suspensas ou inativas não são reativadas.
 
 Salvar a nova senha invalida sessões e links de recuperação anteriores. O usuário entra novamente pelo login. A falha no aviso posterior é registrada sem desfazer a mudança de senha. Use apenas contas fictícias na caixa compartilhada do Mailpit.
+
+## Negociações e chat
+
+Todas as rotas abaixo exigem Bearer. Consulte as [regras de negociação](../context.md/trading.md) e o Swagger em `/docs` da API. Publicar com `auctionHours` igual a 24, 48 ou 72 em `POST /listings` exige uma única unidade. Omitir esse campo cria uma troca direta. O filtro de vitrine `auction=true` seleciona leilões.
+
+| Operação | Contrato |
+| --- | --- |
+| GET /offers/me/summary | Contagens próprias em offers e trades, cada uma com sent e received |
+| GET /offers/:id/revisions | Lista cronológica privada de termos, autor relativo e horário |
+| GET /offers/:id/alternatives | Sugestões de substituição para o anunciante durante a vez dele |
+| POST /offers/:id/counter | Mesmo corpo da criação, com expectedRevision e clientId UUID. Repetir a mesma tentativa mantém a revisão. Reutilizar a chave com dados diferentes ou decidir sobre versão substituída retorna 409 |
+| GET /chat/unread | total e byOffer, sem texto das mensagens |
+| GET /chat/:id | Antes do aceite retorna accepted=false. Depois, até 40 mensagens e nextCursor para o parâmetro before |
+| POST /chat/:id/accept | safetyAcceptance com confirmed=true e version=1 |
+| POST /chat/:id/block | blocked booleano afeta a dupla em todos os anúncios |
+| POST /chat/:id/report | reason entre FRAUD, ABUSE, SPAM e OTHER. details opcional até 500 caracteres |
+
+O cliente Socket.IO conecta em `/socket.io` com transporte websocket, token e offerId no objeto auth. Envia `send` com clientId UUID e text de até 1.000 caracteres, `typing` sem conteúdo e `read` com o ID da mensagem. O evento `changed` sinaliza uma atualização para buscar o histórico autenticado. A reconexão consulta o histórico novamente. Manter a mesma chave ao repetir um envio sem confirmação.

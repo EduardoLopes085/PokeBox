@@ -24,6 +24,9 @@ const owner = { id: OWNER_ID, role: 'USER' as const };
 const admin = { id: 'admin-id', role: 'ADMIN' as const };
 
 const listing = {
+  _count: { offers: 0 },
+  auctionEndsAt: null,
+  auctionDecisionEndsAt: null,
   id: LISTING_ID,
   collectionItemId: 'item-id',
   quantity: 3,
@@ -59,6 +62,7 @@ const lockedItem: LockedCollectionItem = {
 
 function setup() {
   const listings = {
+    hasOffers: jest.fn<ListingStore['hasOffers']>(async () => false),
     findActive: jest.fn<ListingStore['findActive']>(async () => [listing]),
     findWishlistCardIds: jest.fn<ListingStore['findWishlistCardIds']>(async () => []),
     findByOwner: jest.fn<ListingStore['findByOwner']>(async () => [listing]),

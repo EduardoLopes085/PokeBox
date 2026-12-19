@@ -16,13 +16,14 @@ import { LIMITE_BUSCA } from "../utils/busca";
 import { temPalavra, usernameValido } from "../utils/filtrosMarketplace";
 import { ACABAMENTOS, CONDICOES, ORDENACOES, TIPOS } from "../utils/rotulos";
 
-const CAMPOS_FILTRO = ["cardId", "username", "condition", "finish", "firstEdition", "type", "rarity", "wishlist"];
-const CAMPOS_PAINEL = ["username", "condition", "finish", "firstEdition", "type", "rarity", "wishlist"];
+const CAMPOS_PAINEL = ["username", "auction", "condition", "finish", "firstEdition", "type", "rarity", "wishlist"];
+const CAMPOS_FILTRO = ["cardId", ...CAMPOS_PAINEL];
 const VAZIOS = Object.fromEntries(CAMPOS_FILTRO.map((campo) => [campo, ""]));
 
 const VALIDOS = { condition: CONDICOES, finish: ACABAMENTOS, firstEdition: { true: "", false: "" }, type: TIPOS };
 
 function valorValido(campo, valor) {
+  if (campo === "auction") return valor === "true" || valor === "false";
   if (campo === "username") return usernameValido(valor);
   return !VALIDOS[campo] || Object.hasOwn(VALIDOS[campo], valor);
 }
@@ -33,6 +34,8 @@ function semVazios(filtros) {
 
 function rotuloDoSelo(campo, valor, nomeDaCarta) {
   switch (campo) {
+    case "auction":
+      return valor === "true" ? "Leilões" : "Trocas diretas";
     case "cardId":
       return nomeDaCarta ? `Carta: ${nomeDaCarta} (${valor})` : `Carta: ${valor}`;
     case "username":

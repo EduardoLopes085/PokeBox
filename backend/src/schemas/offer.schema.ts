@@ -40,8 +40,18 @@ export const createOfferSchema = z
   })
   .strict();
 
+const revision = z.number().int().min(1).max(2147483646);
+
+export const counterOfferSchema = createOfferSchema.extend({
+  expectedRevision: revision,
+  clientId: z.uuid(),
+});
+
+export type CounterOfferInput = z.infer<typeof counterOfferSchema>;
+
 export const updateOfferStatusSchema = z
   .object({
+    expectedRevision: revision.optional(),
     status: z.enum(['ACCEPTED', 'REJECTED', 'CANCELED']),
   })
   .strict();
