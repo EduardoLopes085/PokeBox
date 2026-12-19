@@ -1,6 +1,6 @@
 # Regras de negócio
 
-Onde ver cada regra no app e como demonstrar: [README](../README.md#regras-de-negócio).
+Onde ver cada regra no app e como demonstrar: [README](../README-TECNICO.md#regras-de-negócio).
 
 | Regra | Como funciona |
 |---|---|
