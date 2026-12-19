@@ -6,8 +6,13 @@
 | Card | Snapshot compartilhado da carta salva, com dados de apresentação e referência de preço. Serve coleção, wishlist, vitrine e histórico |
 | CollectionItem | Estoque de um usuário por cardId, condition, finish e firstEdition. A chave composta inclui userId; quantity, reservedQuantity e isPublic pertencem ao item |
 | WishlistItem | Um desejo por par userId e cardId, independente da variante |
-| Listing | Quantidade anunciada de um CollectionItem e estado da publicação. Vários anúncios podem disputar o mesmo saldo |
-| Offer e OfferItem | Pedido de unidades do anúncio e itens oferecidos. As linhas preservam carta, variante e quantidade; a referência ao item da coleção pode ficar nula |
+| Listing | Quantidade anunciada de um CollectionItem e estado da publicação. Vários anúncios podem disputar o mesmo saldo. auctionEndsAt e auctionDecisionEndsAt definem leilão unitário quando preenchidos |
+| Offer e OfferItem | Termos da revisão vigente. As linhas preservam carta, variante e quantidade; a referência ao item da coleção pode ficar nula |
+| OfferRevision | Snapshot imutável dos termos por oferta e revisão, autor, data e chave de idempotência |
+| SafetyAcceptance | Aceite individual por oferta, usuário, contexto (PROPOSAL ou CHAT), versão do aviso e revisão comercial |
+| ChatMessage | Mensagem de texto com remetente, oferta, clientId, horário e leitura |
+| UserBlock | Par de contas com bloqueio iniciado por uma delas |
+| ChatReport | Denúncia vinculada à oferta e conta denunciante |
 | Trade e TradeItem | Uma troca por oferta, duas partes, estado e datas de confirmação. Cada movimento identifica origem, destino, carta, variante e quantidade |
 | TradeListingHold | Quanto uma troca retirou de cada anúncio. A chave única por troca e anúncio permite recompor a disponibilidade ao desfazer |
 | CardCache | Detalhe completo por cardId e idioma, com data de atualização. Pode existir mesmo para cartas que ninguém possui |

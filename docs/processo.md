@@ -9,7 +9,7 @@ Organização do board, do repositório e do fluxo de entrega. Números de 24/11
 - Cada tarefa é uma issue com contexto, o que fazer, como testar, fora do escopo e "pronto quando".
 - Labels de prioridade (`P0` para a entrega, `P1`, `P2 · pós-entrega`), de tamanho (`P` algumas horas, `M` um dia, `G` vários dias), de tipo (`melhoria`, `do zero`) e de área (Frontend, Backend, Testes, Infra/Deploy, Observabilidade, Banco de dados).
 - Milestones: MVP (20/10) e Entrega 22/11.
-- As issues que seguem abertas na entrega estão em [Limitações, dívidas e próximos passos](../README.md#limitações-dívidas-e-próximos-passos).
+- As issues que seguem abertas na entrega estão em [Limitações, dívidas e próximos passos](../README-TECNICO.md#limitações-dívidas-e-próximos-passos).
 
 ## Branches e pull requests
 

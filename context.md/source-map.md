@@ -2,6 +2,19 @@
 
 Os links levam à implementação, à configuração e aos testes da árvore local. Dentro de cada diretório, os testes com sufixo test aparecem junto ao código que verificam. As migrations estão em ordem cronológica. Para interpretar as relações entre estes arquivos, consulte a [visão geral](README.md).
 
+## Arquivos adicionados ou atualizados na evolução de dezembro
+
+| Área | Implementação principal |
+| --- | --- |
+| Segurança da conta | [AuthMiddleware](../backend/src/middlewares/AuthMiddleware.ts), [EmailVerificationService](../backend/src/services/EmailVerificationService.ts), [auth.routes](../backend/src/routes/auth.routes.ts) |
+| Revisões | [OfferRevisionService](../backend/src/services/OfferRevisionService.ts), [OfferRepository](../backend/src/repositories/PrismaOfferRepository.ts), [OfferController](../backend/src/controllers/OfferController.ts), [revisions.int.test](../backend/test/integration/revisions.int.test.ts) |
+| Leilão | [auctionRules](../backend/src/utils/auctionRules.ts), [auctionScheduler](../backend/src/services/auctionScheduler.ts), [auctions.int.test](../backend/test/integration/auctions.int.test.ts), [PrazoLeilao](../frontend/src/components/PrazoLeilao/PrazoLeilao.jsx) |
+| Chat | [socket](../backend/src/chat/socket.ts), [service](../backend/src/chat/service.ts), [routes](../backend/src/chat/routes.ts), [chat.int.test](../backend/test/integration/chat.int.test.ts), [OfferChat](../frontend/src/components/OfferChat/OfferChat.jsx) |
+| Notificações | [tradingSummary](../backend/src/services/tradingSummary.ts), [usePendencias](../frontend/src/hooks/usePendencias.js), [useChatUnread](../frontend/src/hooks/useChatUnread.js), [ToastProvider](../frontend/src/components/ToastProvider/ToastProvider.jsx) |
+| Migrations | [auction_deadlines](../backend/prisma/migrations/20261218020000_auction_deadlines/migration.sql), [offer_revisions](../backend/prisma/migrations/20261218021000_offer_revisions/migration.sql), [offer_chat](../backend/prisma/migrations/20261218040000_offer_chat/migration.sql) |
+
+O índice abaixo preserva o levantamento original. Consulte rg --files e o schema para localizar arquivos adicionados desde aquele levantamento.
+
 ## Inicialização, automação e configuração
 
 | Diretório | Arquivos |
