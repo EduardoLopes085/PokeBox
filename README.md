@@ -3,9 +3,11 @@
 
   # Sua coleção. Novas possibilidades de troca.
 
-  Plataforma full-stack para colecionadores de Pokémon TCG organizarem suas cartas, descobrirem outros colecionadores e negociarem trocas presenciais.
+  Encontre cartas, conheça colecionadores e transforme duplicatas em novas descobertas.
 
-  [**Explorar o PokeBox**](https://poke-box-gt.vercel.app/) · [Documentação da API](https://pokebox-api-anpv.onrender.com/docs) · [Guia técnico](README-TECNICO.md) · [Roadmap](docs/roadmap.md)
+  **PokeBox é o espaço para organizar sua coleção Pokémon TCG e combinar trocas presenciais com mais clareza e confiança.**
+
+  [**Explorar o PokeBox**](https://poke-box-gt.vercel.app/) · [Conhecer o projeto](#uma-nova-forma-de-trocar-cartas) · [Roadmap](docs/roadmap.md) · [Guia técnico](README-TECNICO.md)
 
   [![CI](https://github.com/EduardoLopes085/PokeBox/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/EduardoLopes085/PokeBox/actions/workflows/ci.yml)
   [![Deploy](https://github.com/EduardoLopes085/PokeBox/actions/workflows/deploy.yml/badge.svg)](https://github.com/EduardoLopes085/PokeBox/actions/workflows/deploy.yml)
@@ -13,88 +15,86 @@
   <img src="frontend/src/assets/banners/pokebox-colecionismo-desktop.webp" alt="Cartas colecionáveis organizadas sobre uma mesa verde, identidade visual do PokeBox" width="100%" />
 </div>
 
-## Sobre o projeto
+## Uma nova forma de trocar cartas
 
-Quem coleciona cartas costuma ter exemplares repetidos, uma lista de cartas desejadas e dificuldade para encontrar parceiros de troca. O PokeBox reúne essas atividades em um marketplace especializado, com catálogo, gestão da coleção, anúncios e negociação entre colecionadores.
+Toda coleção conta uma história — e cada carta repetida pode ser o começo de uma nova. O PokeBox aproxima colecionadores, ajuda a descobrir quem tem aquela carta que você procura e organiza a negociação para que as duas pessoas saibam exatamente o que estão combinando.
 
-O produto começou como um projeto em equipe do curso Geração Tech. Após o encerramento do trabalho acadêmico, **Eduardo Lopes** deu continuidade ao desenvolvimento neste fork, ampliando o produto, sua segurança, a experiência de uso e a infraestrutura.
+Feito para trocas de cartas físicas entre colecionadores. Sem venda ou pagamento dentro da plataforma: você combina a troca e o encontro diretamente com a outra pessoa.
 
-## O que é possível fazer
+## Sua coleção em movimento
 
-| Experiência | Funcionalidades |
+- **Organize cada carta:** catalogue exemplares, variantes, acabamento, condição e quantidade; mantenha sua wishlist sempre à mão.
+- **Descubra novas possibilidades:** explore anúncios, encontre colecionadores e veja as cartas que eles escolheram compartilhar publicamente.
+- **Negocie com flexibilidade:** envie propostas, compare mudanças e faça contrapropostas sem perder o histórico do que foi combinado.
+- **Escolha o melhor caminho:** aceite uma troca direta ou participe de leilões de troca com duração definida.
+- **Converse no contexto da troca:** chat privado ligado à proposta, com os termos e as cartas negociadas acessíveis junto da conversa.
+- **Acompanhe cada etapa:** veja pendências, revisões e o andamento das trocas até que ambas as pessoas confirmem o recebimento.
+
+## Propostas que evoluem junto com a conversa
+
+Uma troca nem sempre começa perfeita. No PokeBox, as pessoas podem ajustar cartas e quantidades por meio de **contrapropostas versionadas**. Cada versão fica registrada, então os dois lados conseguem comparar o que mudou e decidir com base nos termos atuais.
+
+Quando um anúncio recebe várias possibilidades, o **leilão de troca** permite que o anunciante escolha entre propostas privadas ao fim do prazo. E, durante a negociação, o **chat privado por proposta** mantém a conversa ligada às cartas e às condições combinadas — no desktop e no celular.
+
+As propostas aceitas reservam as cartas envolvidas. A troca só é concluída depois da confirmação das duas pessoas, mantendo o estoque coerente durante todo o processo.
+
+## Feito para colecionadores
+
+| Descobrir | Colecionar | Trocar |
+| --- | --- | --- |
+| Catálogo Pokémon TCG em português e inglês, busca de colecionadores, marketplace e perfis públicos. | Coleção pessoal com variantes e quantidades, wishlist e filtros para encontrar o que importa. | Anúncios diretos e leilões, propostas com contrapropostas, chat privado e confirmação bilateral. |
+
+## Tecnologia que cuida dos detalhes
+
+Por trás de uma experiência simples, o PokeBox trata com cuidado os desafios de uma troca real: disponibilidade de exemplares, propostas concorrentes, privacidade entre participantes e histórico dos acordos.
+
+| O que precisa funcionar | Como o PokeBox trata isso |
 | --- | --- |
-| Colecionar | Catálogo Pokémon TCG em português e inglês, filtros, coleção pessoal, variantes, quantidades e wishlist. |
-| Descobrir | Marketplace, busca de colecionadores, perfis e coleções públicas. |
-| Negociar | Anúncios e propostas de troca, reservas de exemplares e confirmação bilateral de recebimento. |
-| Acompanhar | Histórico de propostas e trocas, pendências no cabeçalho e gerenciamento da conta. |
-
-### Nova etapa de negociações
-
-A versão integrada à branch `develop` inclui contrapropostas versionadas, leilões de 24, 48 ou 72 horas e chat privado com WebSockets. Os termos da troca aparecem ao lado da conversa, com uma apresentação responsiva para celular.
-
-Essa etapa foi validada localmente e integrada pelo [PR #19](https://github.com/EduardoLopes085/PokeBox/pull/19). A publicação e a validação do chat na infraestrutura hospedada fazem parte da próxima release.
-
-## Engenharia por trás da experiência
-
-| Desafio | Solução |
-| --- | --- |
-| Concorrência de propostas | Transações PostgreSQL, bloqueios de registros em ordem estável e validação de estoque no aceite. |
-| Integridade da negociação | Revisões imutáveis, controle da versão vigente, idempotência e confirmação bilateral. |
-| Conversas privadas | Socket.IO, autorização por participante, persistência de mensagens, reconexão e histórico paginado. |
-| Segurança de contas | Autenticação JWT, bcrypt, validação Zod, verificação de e-mail e invalidação de sessões ao redefinir senha. |
-| Catálogo externo | Integração TCGdex, cache persistente e busca no PostgreSQL, reduzindo dependência de chamadas externas. |
-| Entrega contínua | GitHub Actions, testes automatizados, containers Docker e migrations versionadas. |
+| Uma mesma carta não pode ser comprometida em duas trocas incompatíveis | Reservas e validações transacionais no PostgreSQL. |
+| Os termos precisam continuar claros enquanto a negociação muda | Revisões preservadas, comparação entre versões e controle de quem pode responder. |
+| A conversa deve permanecer privada | Chat em tempo real autorizado por participante e vinculado à proposta. |
+| O catálogo precisa continuar útil | Dados da TCGdex com cache persistente e busca local. |
+| A experiência deve funcionar em diferentes telas | Interface responsiva, com a conversa e as cartas reunidas no mesmo fluxo. |
 
 ```mermaid
 flowchart LR
-    U["Colecionador"] --> F["React · Vite"]
-    F -->|"HTTPS / REST"| B["Node.js · Express"]
-    F <-->|"Socket.IO / WebSocket"| B
-    B --> P[("PostgreSQL · Prisma")]
+    C["Colecionadores"] --> F["PokeBox · React"]
+    F -->|"API segura"| B["Node.js · Express"]
+    F <-->|"Conversa em tempo real"| B
+    B --> D[("PostgreSQL · Prisma")]
     B --> T["TCGdex"]
 ```
 
-## Stack tecnológica
+## Um projeto vivo
 
-**Frontend** · React, Vite, React Router, Axios, CSS Modules, Socket.IO Client.
+O PokeBox começou como um projeto em equipe do curso Geração Tech e continua evoluindo no portfólio de **Eduardo Lopes**. A branch `develop` já reúne a experiência de coleção, propostas com contrapropostas, leilões de troca e chat privado. O roadmap mostra as próximas melhorias e o que ainda está em construção.
 
-**Backend** · Node.js, TypeScript, Express, Prisma, Zod, JWT, bcrypt, Socket.IO.
-
-**Dados** · PostgreSQL, Neon, TCGdex.
-
-**Qualidade e infraestrutura** · Jest, Vitest, Testing Library, MSW, Cypress, Docker Compose, GitHub Actions, Swagger, Vercel e Render.
-
-## Qualidade em números
-
-Resultados locais da entrega de negociações de 18/12/2026, registrados no PR #19.
+Resultados registrados na validação local da entrega de negociações ([PR #19](https://github.com/EduardoLopes085/PokeBox/pull/19)):
 
 | Backend | Frontend |
 | :---: | :---: |
 | **1.212 testes aprovados** | **572 testes aprovados** |
 | 97,61% de cobertura de linhas | 84,14% de cobertura de linhas |
 
-O processo de validação inclui testes de API, regras de negócio, integração com PostgreSQL real, componentes React, concorrência de reservas e comunicação entre dois clientes WebSocket. O projeto também possui uma suíte Cypress para fluxos de ponta a ponta.
+O projeto também conta com testes de integração usando PostgreSQL, verificações de qualidade automatizadas e testes de ponta a ponta com Cypress.
 
-## Explore o código
+## Explore
 
-- [Contexto para continuidade do desenvolvimento](context.md/continuidade.md) — decisões, estado das entregas e instruções para novos colaboradores.
-- [Guia técnico completo](README-TECNICO.md) — configuração local, regras de negócio e documentação original.
-- [Arquitetura e SOLID](docs/arquitetura.md) — camadas, decisões e padrões.
-- [Contratos da API](docs/api.md) — endpoints e comportamento.
-- [Regras de negociação](context.md/trading.md) — transações, reservas, leilões e chat.
-- [Estratégia de testes](docs/testes.md) — cobertura e cenários.
-- [Roadmap do produto](docs/roadmap.md) — entregas realizadas e próximos passos.
+- [**Abrir o PokeBox**](https://poke-box-gt.vercel.app/)
+- [Documentação da API](https://pokebox-api-anpv.onrender.com/docs)
+- [Roadmap e próximas entregas](docs/roadmap.md)
+- [Guia técnico e instruções para rodar](README-TECNICO.md)
+- [Arquitetura](docs/arquitetura.md) · [Regras de troca](context.md/trading.md) · [Estratégia de testes](docs/testes.md)
+- [Issues abertas e ideias](https://github.com/EduardoLopes085/PokeBox/issues)
 
 ## Sobre o desenvolvedor
 
 **Eduardo Lopes** · Desenvolvimento full-stack
 
-O PokeBox faz parte do meu portfólio e demonstra minha experiência prática com evolução de produtos web, APIs, bancos relacionais, experiências responsivas, integrações, testes e entrega contínua.
+Estou aberto a oportunidades em desenvolvimento de software e a conversar sobre os desafios técnicos e as decisões por trás do PokeBox.
 
-Estou aberto a oportunidades de desenvolvimento de software e a conversar sobre os desafios técnicos deste projeto.
-
-[Meu GitHub](https://github.com/EduardoLopes085) · [Histórico de contribuições](https://github.com/EduardoLopes085/PokeBox/commits/develop/) · [Repositório original do time](https://github.com/GeracaoBezerra/PokeBox)
+[Meu GitHub](https://github.com/EduardoLopes085) · [Histórico de contribuições](https://github.com/EduardoLopes085/PokeBox/commits/develop) · [Repositório original do time](https://github.com/GeracaoBezerra/PokeBox)
 
 ---
 
-Projeto independente de estudo e portfólio, desenvolvido originalmente em equipe. Pokémon e Pokémon TCG pertencem aos seus respectivos titulares. O PokeBox facilita trocas entre colecionadores, sem intermediar pagamentos ou verificar entregas físicas.
+Projeto independente de estudo e portfólio, desenvolvido originalmente em equipe. Pokémon e Pokémon TCG pertencem aos seus respectivos titulares. O PokeBox facilita trocas entre colecionadores; não intermedeia pagamentos, transporte ou confirmação da entrega física.
