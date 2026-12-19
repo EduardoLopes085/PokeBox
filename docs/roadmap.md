@@ -24,14 +24,40 @@ Ao concluir uma tarefa, atualizar a caixa e a referência no mesmo PR. Registrar
 
 Os números identificam as milestones do GitHub e preservam seus links. A ordem de execução é a seguinte.
 
-1. **Trocas e contrapropostas.** Implementadas nesta branch. Validar com colecionadores e conferir notificações de revisão.
+1. **Trocas e contrapropostas.** Integradas à develop. Validar com colecionadores e conferir notificações de revisão.
 2. **Leilões.** O anunciante escolhe entre ofertas privadas. Testar horários e retomada da API no ambiente de homologação.
 3. **Chat integrado.** Conversa privada vinculada à proposta, também disponível na troca. Preparar entrega externa de e-mails, revisão de denúncias e regras de retenção antes de abrir ao público.
 4. **Próximas entregas.** Contato anterior à proposta, eventos persistentes, reservas abandonadas, filtros regionais, lotes e reputação.
 
-### Em revisão na branch feat/negociacoes
+### Próximas entregas por esforço
 
-As mudanças desta etapa ainda não foram publicadas. Consulte [regras e limitações](../context.md/trading.md), [contratos](api.md) e testes de [revisões](../backend/test/integration/revisions.int.test.ts), [leilões](../backend/test/integration/auctions.int.test.ts) e [conversas](../backend/test/integration/chat.int.test.ts).
+Estimativas relativas ao código já disponível. O tamanho da entrega, as alterações no banco, as integrações e os testes influenciam o esforço e o consumo de tokens. Os níveis não representam uma previsão exata de tempo ou custo.
+
+| Ordem sugerida | Entrega | Esforço | Critério de conclusão |
+| --- | --- | --- | --- |
+| 1 | Ajustes do indicador de pendências e avisos visuais simples | Baixo | Aviso discreto em primeira sessão ativa, link para propostas ou trocas e atualização sem recarregar. |
+| 2 | Som opcional dos avisos simples | Baixo | Preferência desligada inicialmente, som breve após interação explícita e ausência de duplicação entre abas. |
+| 3 | Melhorar filtro de palavras no chat | Baixo a médio | Testes de acentos, variações, falsos positivos e mensagem de erro que permita corrigir o texto. |
+| 4 | Filtros de cidade e UF | Médio | Busca paginada, região da conta como atalho e respeito à privacidade. |
+| 5 | Configurar e-mail externo e validar a release | Médio, depende do provedor | Cadastro, recuperação, CORS, migrations, chat e leilão testados na infraestrutura hospedada. |
+| 6 | Notificações persistentes | Médio a alto | Eventos transacionais, histórico, leitura, destinos corretos e recuperação de eventos após desconexão. |
+| 7 | Chat anterior à proposta | Alto | Conversa por anúncio e dupla, vínculo posterior com proposta, autorização e migração compatível. |
+| 8 | Avaliações e reputação | Médio a alto | Uma avaliação por participante e troca concluída, média e quantidade no perfil. |
+| 9 | Prazos e prorrogação das trocas | Alto | Expiração segura, decisão bilateral e preservação de reservas após confirmação parcial. |
+| 10 | Moderação e sanções progressivas | Alto | Revisão de denúncias, evidências privadas, histórico de decisões, restrições e contestação. |
+| 11 | Anúncios em lote | Alto | Reserva atômica de múltiplas cartas e compatibilidade com anúncios unitários. |
+
+**Entrega rápida recomendada.** Começar pelos avisos visuais simples e, em seguida, adicionar som opcional. Os hooks `usePendencias` e `useChatUnread` já consultam resumos autenticados. Reutilizar esses dados, registrar uma referência inicial silenciosa, avisar apenas sobre aumentos detectados e limpar o estado na troca de sessão. Um aumento indica uma nova pendência, mas não identifica o evento exato. Usar texto genérico e abrir a lista apropriada. Não prometer entrega de todos os eventos ou histórico nessa etapa.
+
+- [ ] Avisos visuais provisórios acionados por aumentos nas contagens atuais. Testar carregamento inicial, reconexão, troca de conta, várias abas e navegação móvel.
+- [ ] Som opcional associado aos avisos, com preferência local e controle acessível. Testar permissões de reprodução e deduplicação.
+- [ ] Migrar os avisos para eventos persistentes do marco 03 quando o contrato completo estiver pronto. Retirar a inferência provisória baseada em contagens.
+
+**Antes da abertura pública.** A validação da release, o envio externo de e-mails e o fluxo de revisão de denúncias são prioridades operacionais que podem antecipar a ordem por esforço. Manter o chat condicionado ao e-mail verificado em produção.
+
+### Integrado à develop · PR #19
+
+O [PR #19](https://github.com/EduardoLopes085/PokeBox/pull/19) foi integrado à develop. A main ainda não contém essa entrega. A próxima release precisa validar a infraestrutura hospedada. Nos testes locais do PR, 1.212 testes de backend (97,61% das linhas) e 572 testes de frontend (84,14% das linhas) passaram, além do fluxo em duas sessões no Brave e da simulação de migrations com dados antigos. Consulte [regras e limitações](../context.md/trading.md), [contratos](api.md) e testes de [revisões](../backend/test/integration/revisions.int.test.ts), [leilões](../backend/test/integration/auctions.int.test.ts) e [conversas](../backend/test/integration/chat.int.test.ts).
 
 ### Entregas verificadas no fork
 
@@ -186,10 +212,13 @@ As mudanças desta etapa ainda não foram publicadas. Consulte [regras e limita�
 ### 3.1 · Começar pelo resumo
 
 - [x] O [contador](../frontend/src/hooks/usePendencias.js) busca GET /offers/me/summary a cada 30 s em primeiro plano e após decisões. O chat compartilha a consulta /chat/unread entre páginas e cabeçalho a cada 45 s.
-- [ ] Medir o volume de dados atual. Substituir as duas listas por `GET /notifications/summary` autenticado. Retornar `pendingOffers`, `pendingTrades`, `unreadMessages` e `unreadNotifications`. Manter a abertura da aba de trocas correta. Contar apenas a revisão que exige resposta da conta atual.
+- [x] Substituir as listas completas por resumos autenticados em `GET /offers/me/summary` e `GET /chat/unread`. Contar a revisão que exige resposta e manter o destino por aba.
+- [ ] Medir o volume de dados e considerar unificar os resumos quando existir o histórico persistente.
 - [ ] Exibir ícones separados para mensagens e notificações no cabeçalho atual, com rótulos acessíveis. Conferir navegação móvel sem reorganizar o menu.
-- [ ] Consultar contagens no banco por usuário e estado. Revalidar o resumo ao enviar, contrapropor, aceitar, cancelar ou concluir uma negociação. Distinguir uma notificação lida de uma proposta ainda pendente.
-- [ ] **Primeira entrega proposta.** Polling a cada 30 segundos com aba visível. Parar em segundo plano ou sem rede, atualizar ao voltar, evitar consultas simultâneas e aumentar o intervalo em falhas. Medir antes de reduzir o intervalo.
+- [x] Consultar contagens no banco por usuário e estado e revalidar pendências após ações locais.
+- [ ] Distinguir leitura de eventos persistentes da existência de propostas ainda pendentes.
+- [x] Polling de pendências a cada 30 segundos com aba visível e intervalo de 90 segundos em erro; mensagens não lidas a cada 45 segundos.
+- [ ] Refinar suspensão offline, sincronização entre abas e recuperação de falhas das consultas de mensagens.
 
 ### 3.2 · Eventos persistentes e atualização em tempo real
 
@@ -306,7 +335,7 @@ As mudanças desta etapa ainda não foram publicadas. Consulte [regras e limita�
 ### 6.2 · Ordem de implementação
 
 - [x] Adicionar modalidade, datas e estado ao anúncio. Preservar anúncios existentes como diretos. Guardar horários em UTC e usar o relógio do servidor nas escritas, inclusive quando a rotina de encerramento atrasar.
-- [ ] Mostrar prazo, contagem regressiva e número de propostas válidas. O anunciante vê as ofertas. Cada interessado só vê a própria. Ocultar cartas e identidades dos concorrentes em APIs, avisos e perfis.
+- [x] Mostrar prazo, contagem regressiva e número de propostas abertas. O anunciante vê as ofertas e cada interessado só vê a própria. Validar a apresentação em produção na próxima release.
 - [x] Manter uma oferta ativa por interessado. Cada edição cria uma revisão e preserva o histórico do [marco 07](#marco-07). Revalidar disponibilidade e aceite de segurança a cada envio. Bloquear encerramento antecipado pelo anunciante após a primeira oferta, mesmo se for retirada.
 - [x] Permitir conversa privada por oferta, edição pelo próprio interessado durante o leilão e congelamento das ofertas na virada do prazo.
 - [ ] Permitir comparar cartas, quantidades, condição, acabamento e correspondências com a wishlist. A escolha é manual. Não eleger automaticamente pelo maior preço.

@@ -1,6 +1,6 @@
 # Desenvolvimento: estrutura, ambiente e seed
 
-Guia para quem vai rodar e mexer no código. O caminho rápido (tudo no Docker) está no [README](../README.md#como-rodar).
+Guia para quem vai rodar e mexer no código. O caminho rápido (tudo no Docker) está no [README](../README-TECNICO.md#como-rodar).
 
 ## Estrutura do repositório
 
