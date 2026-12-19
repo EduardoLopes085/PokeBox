@@ -1,0 +1,49 @@
+name: Seed
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed-production
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    name: popular dados de demonstração
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      PRISMA_DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      SEED_ADMIN_PASSWORD: ${{ secrets.SEED_ADMIN_PASSWORD }}
+      SEED_DEMO_PASSWORD: ${{ secrets.SEED_DEMO_PASSWORD }}
+    steps:
+      - name: Verificar secrets obrigatórios
+        shell: bash
+        run: |
+          missing=()
+          [ -n "${DATABASE_URL}" ] || missing+=("DATABASE_URL")
+          [ -n "${SEED_ADMIN_PASSWORD}" ] || missing+=("SEED_ADMIN_PASSWORD")
+          [ -n "${SEED_DEMO_PASSWORD}" ] || missing+=("SEED_DEMO_PASSWORD")
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Secrets ausentes no environment production: ${missing[*]}"
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run db:seed

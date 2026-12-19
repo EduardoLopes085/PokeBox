@@ -46,6 +46,12 @@ Catálogo da busca em produção (#78):
 - Primeira carga: Actions > Catalog sync > Run workflow, na `main`. Ele roda perto do Neon, cabe no limite de 120 min e não precisa da URL do banco no terminal. Também dá para rodar da máquina: `cd backend && DATABASE_URL="<URL do Neon>" npm run catalog:sync` (`-- pt` para um idioma só; `--refresh-details` busca de novo o detalhe de todas as cartas). Depois, o workflow semanal só busca o detalhe das cartas novas. Como o seed, o script não roda dentro da imagem de produção, que não tem o `tsx`.
 - Depois, o workflow `.github/workflows/catalog-sync.yml` roda o mesmo script toda segunda às 06:00 UTC (e à mão, em Actions > Catalog sync > Run workflow, escolhendo a `main`). Ele usa o secret `DATABASE_URL` do environment `production`, com a URL do Neon. Sets novos saem poucas vezes por ano, então uma vez por semana basta; se o GitHub atrasar ou pular um agendamento, nada quebra, a busca só demora mais para ver o set novo.
 
+Seed de demonstração em produção:
+
+- O workflow `.github/workflows/seed.yml` roda **somente à mão** (Actions > Seed > Run workflow, na `main`), usando o mesmo `environment: production` do `catalog-sync.yml`.
+- Ele executa `npm run db:seed` em `backend/` (reaproveita `DATABASE_URL` e define `PRISMA_DATABASE_URL` com o mesmo valor). Antes de disparar, cadastre `SEED_ADMIN_PASSWORD` e `SEED_DEMO_PASSWORD` no environment `production` (8 a 72 caracteres, diferentes entre si).
+- O seed é idempotente e não apaga nem sobrescreve contas reais; ele atualiza apenas os perfis/ofertas abertas do próprio seed e as 87/62 cartas dos arquivos locais `cards.json` e `catalog-pt.json`.
+
 ## API acordada no plano gratuito
 
 O plano gratuito do Render dorme depois de 15 min sem uso, e a primeira chamada seguinte leva cerca de 2 min. Um monitor externo gratuito (UptimeRobot) chama `GET /health` a cada 5 min e avisa por e-mail se a API cair. Antes era um workflow agendado do GitHub Actions; ele foi removido porque o GitHub atrasa e descarta agendamentos (rodou 1 vez em 5 horas). O `/health` não toca no banco, então o Neon continua dormindo.
@@ -59,6 +65,7 @@ Ficam no environment `production` do repositório:
 | `RENDER_DEPLOY_HOOK_URL` | secret | `deploy.yml`, para publicar a API |
 | `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | secret | `deploy.yml`, para publicar o front |
 | `API_URL`, `APP_URL` | variável | `deploy.yml`, para conferir a API e o site depois do deploy |
-| `DATABASE_URL` | secret | `catalog-sync.yml` (URL pooled do Neon) |
+| `DATABASE_URL` | secret | `catalog-sync.yml` e `seed.yml` (URL pooled do Neon) |
+| `SEED_ADMIN_PASSWORD`, `SEED_DEMO_PASSWORD` | secret | `seed.yml` (senhas das contas de demonstração; 8 a 72 caracteres, diferentes entre si) |
 
 No Render, `RENDER_GIT_COMMIT` (do próprio Render) vira o `version` do `/health`.
