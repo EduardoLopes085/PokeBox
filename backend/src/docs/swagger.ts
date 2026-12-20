@@ -1463,6 +1463,20 @@ export const swaggerSpec = {
             schema: { type: "string", pattern: "^[a-z0-9_]{3,20}$", example: "ash" },
           },
           {
+            name: "state",
+            in: "query",
+            required: false,
+            description: "Filtra anúncios de pessoas que ativaram a descoberta regional. Pode ser usado sozinho para buscar em todo o estado.",
+            schema: { type: "string", enum: ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"] },
+          },
+          {
+            name: "city",
+            in: "query",
+            required: false,
+            description: "Cidade (exige state). A comparação ignora caixa e acentos. Apenas anúncios de pessoas que ativaram a descoberta regional são retornados.",
+            schema: { type: "string", minLength: 1, maxLength: 100, example: "Fortaleza" },
+          },
+          {
             name: "q",
             in: "query",
             required: false,
@@ -2086,6 +2100,11 @@ export const swaggerSpec = {
             description: "Sigla do estado.",
             example: "CE",
           },
+          regionalDiscoveryEnabled: {
+            type: "boolean",
+            description: "Autoriza a inclusão dos anúncios do usuário nas buscas do marketplace por UF e cidade. Padrão false.",
+            default: false,
+          },
         },
       },
       AuthUser: {
@@ -2120,6 +2139,7 @@ export const swaggerSpec = {
           neighborhood: nullableString,
           city: nullableString,
           state: nullableString,
+          regionalDiscoveryEnabled: { type: "boolean", default: false },
         },
       },
       AuthResponse: {

@@ -16,7 +16,7 @@ No Express, o pedido passa por log, Helmet, CORS, compressão e parser JSON limi
 | `/cards` | GET /, filters, :id | Busca e filtros públicos. Identidade opcional no detalhe |
 | `/collection` | GET /, filters, summary · POST / · PATCH e DELETE :id | Coleção do titular autenticado |
 | `/wishlist` | GET /, filters · POST / · DELETE :id | Wishlist do titular autenticado |
-| `/listings` | GET /, me, :id · POST / · PATCH :id · POST :id/offers | Vitrine pública. Consulta com wishlist ou includeWishlist igual a true exige sessão. Detalhe aceita identidade opcional. Sessão nas demais operações |
+| `/listings` | GET /, me, :id · POST / · PATCH :id · POST :id/offers | Vitrine pública. `state` filtra por UF; `city` exige UF. Filtros regionais retornam apenas anúncios de contas que ativaram a descoberta regional. Consulta com wishlist ou includeWishlist igual a true exige sessão. Detalhe aceita identidade opcional. Sessão nas demais operações |
 | `/offers` | GET me, me/summary, :id, :id/revisions, :id/alternatives · POST :id/counter · PATCH :id/status | Participantes, autor e destinatário da versão vigente |
 | `/chat` | GET unread, :id · POST :id/accept, :id/block, :id/report | Chat por oferta, com eventos Socket.IO via WebSocket |
 | `/trades` | POST / · GET me, :id · POST :id/accept, :id/reject, :id/cancel | Participantes; confirmação por pessoa e desistência por papel até a primeira confirmação |

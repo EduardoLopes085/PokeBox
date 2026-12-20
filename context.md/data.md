@@ -20,6 +20,10 @@
 
 O schema descreve relações, nulabilidade, enums e chaves. As migrations também declaram restrições SQL, incluindo CHECKs e índices especializados. Para reconstruir o banco, use a sequência das migrations. Para saber quem altera cada saldo, siga a unidade de trabalho no fluxo de negociação. [Schema](../backend/prisma/schema.prisma) · [Migrations](../backend/prisma/migrations) · [Dicionário de dados e constraints](../backend/docs/db.md)
 
+## Descoberta regional
+
+`User.regionalDiscoveryEnabled` controla se anúncios da conta podem aparecer nas buscas do marketplace por UF/cidade. A migration usa `false` para preservar privacidade das contas existentes. A busca não inclui cidade, CEP ou endereço nos resultados; limpar cidade/UF no perfil desativa a descoberta. A comparação de cidade usa `unaccent` e ignora caixa. [Migration](../backend/prisma/migrations/20261220120000_regional_discovery/migration.sql) · [Consulta](../backend/src/repositories/PrismaListingRepository.ts)
+
 ## Três caminhos de leitura da carta
 
 1. **Pesquisa.** LocalCatalogFinder tokeniza o texto, identifica nomes de expansões e palavras de cartas, aplica idioma, atributos, ordenação e página no índice local. Sem os dados locais necessários, delega a SmartCardFinder para buscas comuns. Rankings por desejo ou troca dependem de dados locais e podem vir vazios. Os filtros de tipo, raridade e categoria são resolvidos contra os valores do idioma. [Busca local](../backend/src/cards/search/LocalCatalogFinder.ts) · [Consultas e rankings](../backend/src/cards/search/PrismaCatalogSearchStore.ts)

@@ -48,28 +48,46 @@ export default function BlocoDados({
                   campo.tipo === "textarea" ? styles.campoLargo : styles.campo
                 }
               >
-                <label htmlFor={idCampo} className={styles.rotulo}>
-                  {campo.rotulo}
-                </label>
-
-                {campo.tipo === "textarea" ? (
-                  <textarea rows={3} {...propsEntrada} />
-                ) : campo.tipo === "select" ? (
-                  <select {...propsEntrada}>
-                    <option value="">Selecione</option>
-                    {campo.opcoes.map((opcao) => (
-                      <option key={opcao} value={opcao}>
-                        {opcao}
-                      </option>
-                    ))}
-                  </select>
+                {campo.tipo === "checkbox" ? (
+                  <>
+                    <label className={styles.opcao} htmlFor={idCampo}>
+                      <input
+                        id={idCampo}
+                        type="checkbox"
+                        checked={Boolean(valor)}
+                        aria-invalid={Boolean(erro)}
+                        aria-describedby={erro ? idErro : undefined}
+                        onChange={(evento) => onAlterar(campo.chave, evento.target.checked)}
+                      />
+                      {campo.rotulo}
+                    </label>
+                    {campo.ajuda && <p className={styles.ajuda}>{campo.ajuda}</p>}
+                  </>
                 ) : (
-                  <input
-                    type={campo.tipo ?? "text"}
-                    inputMode={campo.inputMode}
-                    required={campo.obrigatorio}
-                    {...propsEntrada}
-                  />
+                  <>
+                    <label htmlFor={idCampo} className={styles.rotulo}>
+                      {campo.rotulo}
+                    </label>
+                    {campo.tipo === "textarea" ? (
+                      <textarea rows={3} {...propsEntrada} />
+                    ) : campo.tipo === "select" ? (
+                      <select {...propsEntrada}>
+                        <option value="">Selecione</option>
+                        {campo.opcoes.map((opcao) => (
+                          <option key={opcao} value={opcao}>
+                            {opcao}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type={campo.tipo ?? "text"}
+                        inputMode={campo.inputMode}
+                        required={campo.obrigatorio}
+                        {...propsEntrada}
+                      />
+                    )}
+                  </>
                 )}
 
                 <ErroCampo id={idErro} mensagem={erro} />
@@ -81,12 +99,13 @@ export default function BlocoDados({
         <dl className={styles.lista}>
           {campos.map((campo) => {
             const valor = valores[campo.chave];
+            const exibicao = campo.tipo === "checkbox" ? (valor ? "Ativada" : "Desativada") : valor;
 
             return (
               <div key={campo.chave} className={styles.linha}>
                 <dt>{campo.rotulo}</dt>
                 <dd>
-                  {(campo.mascara && valor ? campo.mascara(valor) : valor) || (
+                  {(campo.mascara && valor ? campo.mascara(valor) : exibicao) || (
                     <span className={styles.vazio}>Não informado</span>
                   )}
                 </dd>

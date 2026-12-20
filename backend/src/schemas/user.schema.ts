@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { paginationQuery } from './pagination.schema.js';
 
+export const UFS = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
+  'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+] as const;
+
 export const searchCollectorsQuerySchema = z.object({
   q: z.string().trim().min(1).max(50).regex(/^[^\0]+$/, 'Texto de busca inválido'),
   ...paginationQuery,
@@ -30,16 +35,16 @@ export const updateUserSchema = z
     complement: optionalText(100),
     neighborhood: optionalText(100),
     city: optionalText(100),
-    state: z
-      .string()
-      .trim()
-      .toUpperCase()
-      .regex(/^[A-Z]{2}$/, 'Use a sigla, ex: CE')
-      .nullable(),
+    state: z.string().trim().toUpperCase().pipe(z.enum(UFS, { error: 'Selecione uma UF válida' })).nullable(),
+    regionalDiscoveryEnabled: z.boolean(),
   })
   .partial()
   .strict()
-  .refine((data) => Object.keys(data).length > 0, 'Envie ao menos um campo');
+  .refine((data) => Object.keys(data).length > 0, 'Envie ao menos um campo')
+  .refine((data) => !data.regionalDiscoveryEnabled || (typeof data.city === 'string' && data.city.trim().length >= 2 && typeof data.state === 'string'), {
+    message: 'Informe cidade e UF para aparecer na busca regional.',
+    path: ['regionalDiscoveryEnabled'],
+  });
 
 export const usernameParamSchema = z.object({ username: usernameRule });
 

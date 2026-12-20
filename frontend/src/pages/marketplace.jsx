@@ -15,12 +15,13 @@ import s from "../styles/vitrine.module.css";
 import { LIMITE_BUSCA } from "../utils/busca";
 import { temPalavra, usernameValido } from "../utils/filtrosMarketplace";
 import { ACABAMENTOS, CONDICOES, ORDENACOES, TIPOS } from "../utils/rotulos";
+import { UFS } from "../utils/perfil";
 
-const CAMPOS_PAINEL = ["username", "auction", "condition", "finish", "firstEdition", "type", "rarity", "wishlist"];
+const CAMPOS_PAINEL = ["username", "auction", "condition", "finish", "firstEdition", "type", "rarity", "wishlist", "city", "state"];
 const CAMPOS_FILTRO = ["cardId", ...CAMPOS_PAINEL];
 const VAZIOS = Object.fromEntries(CAMPOS_FILTRO.map((campo) => [campo, ""]));
 
-const VALIDOS = { condition: CONDICOES, finish: ACABAMENTOS, firstEdition: { true: "", false: "" }, type: TIPOS };
+const VALIDOS = { condition: CONDICOES, finish: ACABAMENTOS, firstEdition: { true: "", false: "" }, type: TIPOS, state: Object.fromEntries(UFS.map((uf) => [uf, uf])) };
 
 function valorValido(campo, valor) {
   if (campo === "auction") return valor === "true" || valor === "false";
@@ -52,6 +53,10 @@ function rotuloDoSelo(campo, valor, nomeDaCarta) {
       return `Raridade: ${valor}`;
     case "wishlist":
       return "Só da minha wishlist";
+    case "city":
+      return `Cidade: ${valor}`;
+    case "state":
+      return `UF: ${valor}`;
     default:
       return valor;
   }
@@ -71,9 +76,12 @@ function VitrineMarketplace({ sessao }) {
   const sort = sortPedido !== "recent" && Object.hasOwn(ORDENACOES, sortPedido) ? sortPedido : "";
   const paginaPedida = Number(params.get("page") ?? 1);
   const page = Number.isInteger(paginaPedida) && paginaPedida > 0 ? paginaPedida : 1;
+  const estadoPedido = (params.get("state") ?? "").toUpperCase();
+  const estadoValido = UFS.includes(estadoPedido);
   const filtros = Object.fromEntries(
     CAMPOS_FILTRO.map((campo) => {
-      const valor = params.get(campo) ?? "";
+      const valor = campo === "state" ? estadoPedido : params.get(campo) ?? "";
+      if (campo === "city" && !estadoValido) return [campo, ""];
       return [campo, valorValido(campo, valor) ? valor : ""];
     })
   );
@@ -83,6 +91,8 @@ function VitrineMarketplace({ sessao }) {
   const qApi = buscaCurta || buscaLonga ? "" : q;
   const filtrosApi = semVazios({
     ...filtros,
+    city: filtros.state && filtros.city.length >= 1 ? filtros.city : "",
+    state: filtros.state,
     wishlist: soWishlist ? "true" : "",
     includeWishlist: meuUsername ? "true" : "",
     q: qApi,
@@ -142,9 +152,11 @@ function VitrineMarketplace({ sessao }) {
           filtros={painel}
           raridades={raridades}
           logado={Boolean(sessao)}
-          onAlterar={(campo, valor) => atualizar({ [campo]: valor })}
+          localidadePessoal={sessao?.user?.city && sessao?.user?.state ? { city: sessao.user.city, state: sessao.user.state } : null}
+          onAlterar={(campo, valor) => atualizar(campo === "state" ? { state: valor, city: "" } : { [campo]: valor })}
           onLimpar={limparFiltros}
           onAplicar={atualizar}
+          onUsarMinhaCidade={({ city, state }) => atualizar({ city, state })}
         />
         <section className={s.resultados} aria-label="Anúncios do marketplace">
           <div className={s.resumo} role="status">

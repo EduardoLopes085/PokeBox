@@ -23,6 +23,7 @@ export const profileUserFields = {
   neighborhood: true,
   city: true,
   state: true,
+  regionalDiscoveryEnabled: true,
 } satisfies Prisma.UserSelect;
 
 export const credentialUserFields = { ...publicUserFields, passwordHash: true, tokenVersion: true } satisfies Prisma.UserSelect;
@@ -57,7 +58,7 @@ export interface NewUser extends UserProfileChanges {
 }
 
 export type UserProfileChanges = Partial<
-  Pick<AuthUser, 'name' | 'phone' | 'cep' | 'street' | 'number' | 'complement' | 'neighborhood' | 'city' | 'state'>
+  Pick<AuthUser, 'name' | 'phone' | 'cep' | 'street' | 'number' | 'complement' | 'neighborhood' | 'city' | 'state' | 'regionalDiscoveryEnabled'>
 >;
 
 export interface UserRepository extends UserLookup {

@@ -20,6 +20,8 @@ O Vite entrega uma SPA. main.jsx monta BrowserRouter, os providers de sessão, t
 
 As seis últimas áreas exigem sessão. RotaPrivada preserva caminho e query para o retorno após login; sair voluntariamente de uma página protegida leva à home. RotaPublicaSo usa o destino salvo ao concluir o acesso. Todos os controles de propriedade e estado são reavaliados pela API. [Guarda privada](../frontend/src/components/RotaPrivada/RotaPrivada.jsx) · [Guarda de acesso](../frontend/src/components/RotaPublicaSo/RotaPublicaSo.jsx)
 
+O marketplace permite filtrar por UF e opcionalmente cidade; os valores ficam na URL e a paginação ocorre na API. “Minha cidade” reaproveita os dados da sessão quando disponíveis. A busca regional só retorna anúncios de contas com a descoberta regional ativa no perfil; não revela cidade nem endereço na resposta do anúncio. A escolha por cidade ainda usa texto livre; a normalização por código IBGE permanece pendente no roadmap.
+
 ## Sessão e cliente HTTP
 
 AuthService encapsula validação, gateway HTTP e armazenamento local. LocalTokenStore usa pokebox.token e LocalUserStore usa pokebox.user. O provider entrega o serviço; useSession assina mudanças com useSyncExternalStore. As páginas importam operações dos módulos de api. A instância Axios usa VITE_API_URL do build ou localhost na porta 3000 e injeta o Bearer no envio. [Composição de autenticação](../frontend/src/auth/createAuthService.js) · [Serviço de sessão](../frontend/src/auth/authService.js) · [Cliente HTTP](../frontend/src/api/http.js)

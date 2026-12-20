@@ -1,16 +1,11 @@
 import { z } from 'zod';
 import { passwordError } from './password.rule.js';
 
-import { updateUserSchema, usernameRule } from './user.schema.js';
+import { UFS, updateUserSchema, usernameRule } from './user.schema.js';
 
 const profile = updateUserSchema.shape;
 const emailRule = z.string().trim().max(254, 'email inválido').toLowerCase().pipe(z.email('email inválido'));
 export const forgotPasswordSchema = z.object({ email: emailRule });
-export const UFS = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
-  'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-] as const;
-
 export const registerSchema = z.object({
   username: usernameRule,
   city: z.string().trim().min(2, 'Informe sua cidade').max(100).regex(/\p{L}/u, 'Informe sua cidade'),

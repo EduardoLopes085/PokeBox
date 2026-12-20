@@ -29,6 +29,8 @@ export interface ActiveListingFilters {
   setId?: string;
   type?: CardType;
   rarity?: string;
+  city?: string;
+  state?: string;
   sort?: ListingSort;
   withInTrade?: boolean;
   skip?: number;

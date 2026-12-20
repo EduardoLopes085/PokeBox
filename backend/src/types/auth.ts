@@ -17,6 +17,7 @@ export type AuthUser = Pick<
   | 'neighborhood'
   | 'city'
   | 'state'
+  | 'regionalDiscoveryEnabled'
 >;
 
 export type Role = AuthUser['role'];

@@ -24,7 +24,7 @@ export class PrismaListingRepository implements ListingRepository {
     return Boolean(await db.offer.findFirst({ where: { listingId }, select: { id: true } }));
   }
 
-  findActive({
+  async findActive({
     auction,
     cardId,
     username,
@@ -35,6 +35,8 @@ export class PrismaListingRepository implements ListingRepository {
     setId,
     type,
     rarity,
+    city,
+    state,
     wishlistUserId,
     sort,
     withInTrade = false,
@@ -42,6 +44,18 @@ export class PrismaListingRepository implements ListingRepository {
     take,
   }: ActiveListingFilters): Promise<ListingWithItem[]> {
     const now = new Date();
+    const regionalOwnerIds = state
+      ? await this.db.$queryRaw<Array<{ id: string }>>`
+          SELECT id FROM "User"
+          WHERE "regionalDiscoveryEnabled" = TRUE
+            AND "deletedAt" IS NULL
+            AND "accountStatus" = ANY(${USABLE_STATUSES}::"AccountStatus"[])
+            AND upper(trim("state")) = ${state}
+            AND (${city ?? null}::text IS NULL OR lower(unaccent(trim("city"))) = lower(unaccent(trim(${city ?? null}::text))))
+        `.then((rows) => rows.map(({ id }) => id))
+      : undefined;
+    if (regionalOwnerIds?.length === 0) return [];
+
     return this.db.listing.findMany({
       where: {
         ...(auction === undefined ? {} : { auctionEndsAt: auction ? { not: null } : null }),
@@ -61,7 +75,12 @@ export class PrismaListingRepository implements ListingRepository {
             ...cardWhere({ q, setId, type, rarity }),
             ...(wishlistUserId ? { wishlistItems: { some: { userId: wishlistUserId } } } : {}),
           },
-          user: { username, deletedAt: null, accountStatus: { in: USABLE_STATUSES } },
+          user: {
+            username,
+            deletedAt: null,
+            accountStatus: { in: USABLE_STATUSES },
+            ...(regionalOwnerIds ? { id: { in: regionalOwnerIds } } : {}),
+          },
         },
       },
       include: listingInclude,
