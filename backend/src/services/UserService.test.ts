@@ -21,6 +21,7 @@ const misty: AuthUser = {
   neighborhood: null,
   city: 'Cerulean',
   state: 'CE',
+  regionalDiscoveryEnabled: false,
 };
 
 function setup(hasOpenTrade = false) {

@@ -5,7 +5,7 @@ export const UFS = [
   "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
 ];
 
-export const CAMPOS_EDITAVEIS = ["name", "phone", "cep", "street", "number", "complement", "neighborhood", "city", "state"];
+export const CAMPOS_EDITAVEIS = ["name", "phone", "cep", "street", "number", "complement", "neighborhood", "city", "state", "regionalDiscoveryEnabled"];
 
 const SO_DIGITOS = ["phone", "cep"];
 
@@ -38,6 +38,10 @@ export function validarPerfil(valores) {
     if (limpo(chave).length > limite) erros[chave] = `No máximo ${limite} caracteres`;
   }
 
+  if (valores.regionalDiscoveryEnabled && (limpo("city").length < 2 || !UFS.includes(uf))) {
+    erros.regionalDiscoveryEnabled = "Informe uma cidade com pelo menos 2 caracteres e selecione uma UF antes de ativar a descoberta regional.";
+  }
+
   return erros;
 }
 
@@ -45,6 +49,17 @@ export function montarMudancas(valores, atual) {
   const mudancas = {};
   for (const chave of CAMPOS_EDITAVEIS) {
     if (!(chave in valores)) continue;
+    if (chave === "regionalDiscoveryEnabled") {
+      const novo = Boolean(valores[chave]);
+      if (novo !== Boolean(atual[chave])) {
+        mudancas[chave] = novo;
+        if (novo) {
+          mudancas.city = limparValor("city", atual.city);
+          mudancas.state = limparValor("state", atual.state).toUpperCase();
+        }
+      }
+      continue;
+    }
     const novo = limparValor(chave, valores[chave]);
     if (novo !== (atual[chave] ?? "")) mudancas[chave] = novo === "" ? null : novo;
   }

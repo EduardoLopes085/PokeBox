@@ -26,6 +26,7 @@ export default function DadosAnuncio({ anuncio }) {
         ) : (
           <div><dt>{anuncio.status === "ACTIVE" ? "Disponíveis" : "Quantidade anunciada"}</dt><dd>{anuncio.quantity} {anuncio.quantity === 1 ? "cópia" : "cópias"}</dd></div>
         )}
+        {anuncio.location && <div><dt>Cidade da troca</dt><dd>{anuncio.location.city}, {anuncio.location.state}</dd></div>}
       </dl>
       {anuncio.description && <div className={s.descricaoAnuncio}><h2>Sobre esta carta</h2><p>{anuncio.description}</p></div>}
       <p className={s.suave}>Anúncio publicado em {formatarData(anuncio.createdAt)}</p>

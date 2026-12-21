@@ -12,6 +12,8 @@ describe("Anúncio", () => {
     });
     cy.findByLabelText("Quantidade para troca").clear().type("1");
     cy.findByLabelText("Descrição (opcional)").type("Rowlet do teste E2E");
+    cy.findByLabelText("Cidade").clear().type("Caucaia");
+    cy.findByLabelText("UF").select("CE");
     cy.findByRole("button", { name: "Criar anúncio" }).click();
 
     cy.findByText("Anúncio criado. Veja em Meus anúncios.").should("be.visible");
@@ -24,6 +26,7 @@ describe("Anúncio", () => {
       cy.findByText("1 anúncio nesta página").should("be.visible");
       cy.findByRole("link", { name: "@ash" }).should("be.visible");
       cy.findByText("Seu anúncio").should("be.visible");
+      cy.findByText("Caucaia, CE").should("be.visible");
     });
   });
 });

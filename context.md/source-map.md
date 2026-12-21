@@ -15,6 +15,8 @@ Os links levam à implementação, à configuração e aos testes da árvore loc
 
 O índice abaixo preserva o levantamento original. Consulte rg --files e o schema para localizar arquivos adicionados desde aquele levantamento.
 
+- **Descoberta regional:** [migrations de perfil e an?ncio](../backend/prisma/migrations/20261220120000_regional_discovery/migration.sql), [seed](../backend/prisma/seed.ts), [PrismaListingRepository](../backend/src/repositories/PrismaListingRepository.ts), [FiltrosMarketplace](../frontend/src/components/FiltrosMarketplace/FiltrosMarketplace.jsx), [Perfil](../frontend/src/components/Perfil/Perfil.jsx).
+
 ## Inicialização, automação e configuração
 
 | Diretório | Arquivos |

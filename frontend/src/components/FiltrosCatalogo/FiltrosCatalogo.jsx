@@ -5,7 +5,7 @@ import PainelFiltros, { GrupoFiltro, GruposCarregando, SeletorExpansao } from ".
 
 const comRotulos = (valores, rotulos = {}) => valores.map((valor) => [valor, rotulos[valor] ?? valor]);
 
-export default function FiltrosCatalogo({ opcoes, filtros, onAlterar, onLimpar, onAplicar }) {
+export default function FiltrosCatalogo({ opcoes, filtros, onAlterar, onLimpar, onAplicar, variante = "completo" }) {
   const { dados, erro, carregando, recarregar } = opcoes;
 
   return (
@@ -16,6 +16,7 @@ export default function FiltrosCatalogo({ opcoes, filtros, onAlterar, onLimpar, 
       onAlterar={onAlterar}
       onLimpar={onLimpar}
       onAplicar={onAplicar}
+      variante={variante}
     >
       {(valores, alterar) => (
         <>

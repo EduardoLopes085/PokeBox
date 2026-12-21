@@ -76,7 +76,7 @@ export function GruposCarregando({ grupos = 1, opcoes = 4, comLista = false, rot
   );
 }
 
-export default function PainelFiltros({ rotulo, tituloModal, filtros, onAlterar, onLimpar, onAplicar, children }) {
+export default function PainelFiltros({ rotulo, tituloModal, filtros, onAlterar, onLimpar, onAplicar, children, variante = "completo" }) {
   const [aberto, setAberto] = useState(false);
   const [rascunho, setRascunho] = useState(filtros);
   const modalRef = useRef(null);
@@ -132,9 +132,12 @@ export default function PainelFiltros({ rotulo, tituloModal, filtros, onAlterar,
     botaoRef.current?.focus();
   }
 
+  const somenteBarra = variante === "barra";
+  const somentePainel = variante === "painel";
+
   return (
-    <aside className={s.filtros} aria-label={rotulo}>
-      <div className={s.filtrosDesktop}>
+    <aside className={`${s.filtros} ${somenteBarra ? s.filtrosBarra : somentePainel ? s.filtrosColuna : ""}`} aria-label={rotulo}>
+      {!somenteBarra && <div className={s.filtrosDesktop}>
         <div className={s.filtrosTitulo}>
           <h2>
             <SlidersHorizontal size={18} aria-hidden="true" /> Filtrar por
@@ -146,9 +149,9 @@ export default function PainelFiltros({ rotulo, tituloModal, filtros, onAlterar,
           )}
         </div>
         <div className={s.conteudoFiltros}>{children(filtros, onAlterar, false)}</div>
-      </div>
+      </div>}
 
-      <button
+      {!somentePainel && <button
         ref={botaoRef}
         type="button"
         className={s.abrirFiltros}
@@ -159,9 +162,9 @@ export default function PainelFiltros({ rotulo, tituloModal, filtros, onAlterar,
       >
         <SlidersHorizontal size={18} aria-hidden="true" /> Filtros
         {total > 0 && <span className={s.totalFiltros}>{total}</span>}
-      </button>
+      </button>}
 
-      <dialog ref={modalRef} id={modalId} className={s.modalFiltros} aria-labelledby={tituloId} onClick={clicarFora} onClose={fechou}>
+      {!somentePainel && <dialog ref={modalRef} id={modalId} className={s.modalFiltros} aria-labelledby={tituloId} onClick={clicarFora} onClose={fechou}>
         <header className={s.modalCabecalho}>
           <h2 id={tituloId}>
             <SlidersHorizontal size={20} aria-hidden="true" /> {tituloModal}
@@ -181,7 +184,7 @@ export default function PainelFiltros({ rotulo, tituloModal, filtros, onAlterar,
             Ver resultados
           </button>
         </footer>
-      </dialog>
+      </dialog>}
     </aside>
   );
 }

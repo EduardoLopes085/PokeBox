@@ -5,7 +5,9 @@ import { listListings } from "../api/listings";
 import { useSession } from "../auth/useSession";
 import Atualizando from "../components/Atualizando/Atualizando";
 import Aviso from "../components/Aviso/Aviso";
+import CabecalhoVitrine from "../components/CabecalhoVitrine/CabecalhoVitrine";
 import CartaAnuncio from "../components/CartaAnuncio/CartaAnuncio";
+import ControlesMarketplace from "../components/ControlesMarketplace/ControlesMarketplace";
 import FiltrosMarketplace from "../components/FiltrosMarketplace/FiltrosMarketplace";
 import GradeCartas, { ItemGrade } from "../components/GradeCartas/GradeCartas";
 import Paginacao from "../components/Paginacao/Paginacao";
@@ -15,12 +17,13 @@ import s from "../styles/vitrine.module.css";
 import { LIMITE_BUSCA } from "../utils/busca";
 import { temPalavra, usernameValido } from "../utils/filtrosMarketplace";
 import { ACABAMENTOS, CONDICOES, ORDENACOES, TIPOS } from "../utils/rotulos";
+import { UFS } from "../utils/perfil";
 
-const CAMPOS_PAINEL = ["username", "auction", "condition", "finish", "firstEdition", "type", "rarity", "wishlist"];
+const CAMPOS_PAINEL = ["username", "auction", "condition", "finish", "firstEdition", "type", "rarity", "wishlist", "city", "state"];
 const CAMPOS_FILTRO = ["cardId", ...CAMPOS_PAINEL];
 const VAZIOS = Object.fromEntries(CAMPOS_FILTRO.map((campo) => [campo, ""]));
 
-const VALIDOS = { condition: CONDICOES, finish: ACABAMENTOS, firstEdition: { true: "", false: "" }, type: TIPOS };
+const VALIDOS = { condition: CONDICOES, finish: ACABAMENTOS, firstEdition: { true: "", false: "" }, type: TIPOS, state: Object.fromEntries(UFS.map((uf) => [uf, uf])) };
 
 function valorValido(campo, valor) {
   if (campo === "auction") return valor === "true" || valor === "false";
@@ -52,6 +55,10 @@ function rotuloDoSelo(campo, valor, nomeDaCarta) {
       return `Raridade: ${valor}`;
     case "wishlist":
       return "Só da minha wishlist";
+    case "city":
+      return `Cidade: ${valor}`;
+    case "state":
+      return `UF: ${valor}`;
     default:
       return valor;
   }
@@ -71,9 +78,12 @@ function VitrineMarketplace({ sessao }) {
   const sort = sortPedido !== "recent" && Object.hasOwn(ORDENACOES, sortPedido) ? sortPedido : "";
   const paginaPedida = Number(params.get("page") ?? 1);
   const page = Number.isInteger(paginaPedida) && paginaPedida > 0 ? paginaPedida : 1;
+  const estadoPedido = (params.get("state") ?? "").toUpperCase();
+  const estadoValido = UFS.includes(estadoPedido);
   const filtros = Object.fromEntries(
     CAMPOS_FILTRO.map((campo) => {
-      const valor = params.get(campo) ?? "";
+      const valor = campo === "state" ? estadoPedido : params.get(campo) ?? "";
+      if (campo === "city" && !estadoValido) return [campo, ""];
       return [campo, valorValido(campo, valor) ? valor : ""];
     })
   );
@@ -83,6 +93,8 @@ function VitrineMarketplace({ sessao }) {
   const qApi = buscaCurta || buscaLonga ? "" : q;
   const filtrosApi = semVazios({
     ...filtros,
+    city: filtros.state && filtros.city.length >= 1 ? filtros.city : "",
+    state: filtros.state,
     wishlist: soWishlist ? "true" : "",
     includeWishlist: meuUsername ? "true" : "",
     q: qApi,
@@ -122,23 +134,25 @@ function VitrineMarketplace({ sessao }) {
 
   return (
     <div className={s.pagina}>
-      <header className={s.cabecalho}>
-        <span className={s.eyebrow}>Trocas entre colecionadores</span>
-        <h1>Marketplace</h1>
-        <p>Encontre quem tem a carta que você procura e proponha uma troca.</p>
-      </header>
-      <div className={s.barra}>
-        <label className={s.campo}>
-          Ordenar por
-          <select value={sort} onChange={(e) => atualizar({ sort: e.target.value })}>
-            <option value="">{ORDENACOES.recent}</option>
-            <option value="oldest">{ORDENACOES.oldest}</option>
-            <option value="name">{ORDENACOES.name}</option>
-          </select>
-        </label>
-      </div>
+      <CabecalhoVitrine
+        titulo="Marketplace"
+        descricao="Encontre cartas e proponha trocas com colecionadores."
+        nota="A busca inclui somente anúncios de pessoas que ativaram a descoberta regional."
+        controles={
+          <ControlesMarketplace
+            sort={sort}
+            filtros={filtros}
+            sessao={sessao}
+            painel={painel}
+            raridades={raridades}
+            atualizar={atualizar}
+            limparFiltros={limparFiltros}
+          />
+        }
+      />
       <div className={s.layout}>
         <FiltrosMarketplace
+          variante="painel"
           filtros={painel}
           raridades={raridades}
           logado={Boolean(sessao)}

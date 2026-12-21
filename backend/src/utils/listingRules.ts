@@ -59,12 +59,14 @@ export interface ListingSource<C extends PricedCard = PricedCard> extends Auctio
   status: ListingStatus;
   createdAt: Date;
   updatedAt: Date;
+  city?: string | null;
+  state?: string | null;
   collectionItem: {
     id: string;
     condition: CardCondition;
     finish: CardFinish;
     firstEdition: boolean;
-    user: { username: string; name: string };
+    user: { username: string; name: string; city?: string | null; state?: string | null; regionalDiscoveryEnabled?: boolean };
     card: C;
   };
 }
@@ -79,6 +81,7 @@ export interface ListingResponse<C extends PricedCard = PricedCard> extends Auct
   createdAt: Date;
   updatedAt: Date;
   owner: { username: string; name: string };
+  location?: { city: string; state: string };
   item: { id: string; condition: CardCondition; finish: CardFinish; firstEdition: boolean };
   card: Omit<C, 'marketPrice'> & { marketPrice: number | null };
 }
@@ -163,6 +166,8 @@ export function isListingVisible(listing: VisibleListing, viewer: ListingViewer 
 
 export function toListingResponse<C extends PricedCard>(listing: ListingSource<C>): ListingResponse<C> {
   const item = listing.collectionItem;
+  const city = listing.city ?? item.user.city;
+  const state = listing.state ?? item.user.state;
 
   return {
     id: listing.id,
@@ -177,6 +182,9 @@ export function toListingResponse<C extends PricedCard>(listing: ListingSource<C
     createdAt: listing.createdAt,
     updatedAt: listing.updatedAt,
     owner: { username: item.user.username, name: item.user.name },
+    ...(city && state && item.user.regionalDiscoveryEnabled
+      ? { location: { city, state } }
+      : {}),
     item: {
       id: item.id,
       condition: item.condition,

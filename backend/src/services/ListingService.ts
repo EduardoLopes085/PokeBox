@@ -1,7 +1,7 @@
 import { ConflictError, NotFoundError } from '../errors/domainErrors.js';
 import { auctionDates } from '../utils/auctionRules.js';
 import type { Db } from '../lib/prisma.js';
-import type { CollectionLocker, LockedCollectionItem } from '../repositories/CollectionRepository.js';
+import type { CollectionRepository, LockedCollectionItem } from '../repositories/CollectionRepository.js';
 import type { ListingRepository, ListingWithItem } from '../repositories/ListingRepository.js';
 import type { TransactionRunner } from '../repositories/TransactionRunner.js';
 import type { CreateListingInput, ListListingsQuery, UpdateListingInput } from '../schemas/listing.schema.js';
@@ -28,7 +28,7 @@ export type ListingChanger = Pick<ListingChangeApplier, 'apply'>;
 
 export interface ListingServiceDeps {
   listings: ListingStore;
-  collection: Pick<CollectionLocker, 'lockById'>;
+  collection: Pick<CollectionRepository, 'lockById' | 'lockForListing'>;
   transactions: TransactionRunner;
   changes: ListingChanger;
 }
@@ -100,14 +100,21 @@ export class ListingService {
     const { collection, listings, transactions } = this.deps;
 
     const listing = await transactions.run(async (tx) => {
-      const item = await collection.lockById(input.collectionItemId, tx);
+      const item = await collection.lockForListing(input.collectionItemId, tx);
       if (!item) throw new NotFoundError(ITEM_NOT_FOUND);
 
       assertOwner(item, userId);
       await this.assertStock(tx, item, input.quantity);
 
-      const { auctionHours, ...data } = input;
-      return listings.create(auctionHours ? { ...data, ...auctionDates(auctionHours) } : data, tx);
+      const city = input.city ?? item.city;
+      const state = input.state ?? item.state;
+      if (!city?.trim() || !state) {
+        throw new ConflictError('Informe uma cidade e UF no perfil antes de publicar um anúncio.');
+      }
+
+      const { auctionHours, city: _city, state: _state, ...data } = input;
+      const location = { city: city.trim(), state };
+      return listings.create(auctionHours ? { ...data, ...location, ...auctionDates(auctionHours) } : { ...data, ...location }, tx);
     });
 
     return toListingResponse(listing);

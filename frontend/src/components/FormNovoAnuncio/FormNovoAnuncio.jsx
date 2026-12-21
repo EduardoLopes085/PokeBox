@@ -1,17 +1,23 @@
 import { useId, useState } from "react";
+import { UFS } from "../../utils/perfil";
 import s from "../../styles/paginas.module.css";
 import ErroCampo from "../ErroCampo/ErroCampo";
 import f from "./FormNovoAnuncio.module.css";
 
-export default function FormNovoAnuncio({ disponivel, ocupado, onCriar, erros = {} }) {
+export default function FormNovoAnuncio({ disponivel, ocupado, onCriar, erros = {}, cidadePerfil, estadoPerfil }) {
   const [anuncio, setAnuncio] = useState({ quantity: 1, description: "" });
+  const [local, setLocal] = useState({ city: "", state: "" });
+  const [localEditado, setLocalEditado] = useState(false);
   const [horas, setHoras] = useState(0);
   const id = useId();
+  const localAtual = localEditado ? local : { city: cidadePerfil ?? "", state: estadoPerfil ?? "" };
+  const localObrigatorio = Boolean((cidadePerfil && estadoPerfil) || localEditado);
 
   function enviar(evento) {
     evento.preventDefault();
     onCriar({
       quantity: horas ? 1 : Number(anuncio.quantity),
+      ...(localAtual.city.trim() && localAtual.state ? { city: localAtual.city.trim(), state: localAtual.state } : {}),
       ...(horas ? { auctionHours: horas } : {}),
       ...(anuncio.description.trim() ? { description: anuncio.description.trim() } : {}),
     });
@@ -59,6 +65,23 @@ export default function FormNovoAnuncio({ disponivel, ocupado, onCriar, erros = 
         </label>
         <ErroCampo id={`${id}-quantidade`} mensagem={erros.quantity} />
       </div>}
+      <fieldset className={f.modalidade} disabled={ocupado}>
+        <legend>Onde acontece a troca presencial?</legend>
+        <p>Usamos a cidade do seu cadastro como padrão. Você pode escolher outra cidade. CEP e endereço não são publicados.</p>
+        <label className={s.campo}>
+          Cidade
+          <input value={localAtual.city} minLength={2} maxLength={100} required={localObrigatorio} onChange={(e) => { setLocalEditado(true); setLocal({ ...localAtual, city: e.target.value }); }} />
+        </label>
+        <label className={s.campo}>
+          UF
+          <select value={localAtual.state} required={localObrigatorio} onChange={(e) => { setLocalEditado(true); setLocal({ ...localAtual, state: e.target.value }); }}>
+            <option value="">Selecione</option>
+            {UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
+          </select>
+        </label>
+        <ErroCampo id={`${id}-local`} mensagem={erros.city} />
+        <ErroCampo id={`${id}-uf`} mensagem={erros.state} />
+      </fieldset>
       <div>
         <label className={s.campo}>
           Descrição (opcional)

@@ -65,6 +65,10 @@
   grid-column: 1 / -1;
 }
 
+.opcao { display: flex; align-items: flex-start; gap: var(--esp-12); min-height: var(--alvo-min); color: var(--texto); font-size: var(--fs-sm); line-height: var(--lh-sm); cursor: pointer; }
+.opcao input { flex: 0 0 auto; width: var(--esp-16); height: var(--esp-16); margin-top: var(--esp-4); accent-color: var(--acento); }
+.ajuda { margin: var(--esp-4) 0 0; color: var(--texto-suave); font-size: var(--fs-xs); line-height: var(--lh-sm); }
+
 .rotulo {
   display: block;
   margin-bottom: var(--esp-4);

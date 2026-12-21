@@ -30,6 +30,8 @@ const listing = {
   id: LISTING_ID,
   collectionItemId: 'item-id',
   quantity: 3,
+  city: 'Fortaleza',
+  state: 'CE',
   description: null,
   status: 'ACTIVE',
   createdAt: new Date(),
@@ -46,7 +48,7 @@ const listing = {
     isPublic: true,
     createdAt: new Date(),
     updatedAt: new Date(),
-    user: { username: 'ash', name: 'Ash', accountStatus: 'ACTIVE', deletedAt: null },
+    user: { username: 'ash', name: 'Ash', city: 'Fortaleza', state: 'CE', accountStatus: 'ACTIVE', deletedAt: null, regionalDiscoveryEnabled: true },
     card: { id: 'base1-4', name: 'Charizard', marketPrice: null } as Card,
   },
 } satisfies ListingWithItem;
@@ -58,6 +60,8 @@ const lockedItem: LockedCollectionItem = {
   quantity: 3,
   reservedQuantity: 0,
   condition: 'NEAR_MINT',
+  city: 'Fortaleza',
+  state: 'CE',
 };
 
 function setup() {
@@ -76,6 +80,7 @@ function setup() {
   };
   const collection = {
     lockById: jest.fn<ListingServiceDeps['collection']['lockById']>(async () => lockedItem),
+    lockForListing: jest.fn<ListingServiceDeps['collection']['lockForListing']>(async () => lockedItem),
   };
 
   const service = new ListingService({
@@ -191,10 +196,18 @@ describe('create (RN-05)', () => {
 
     const result = await service.create(OWNER_ID, input);
 
-    expect(collection.lockById).toHaveBeenCalledWith('item-id', tx);
+    expect(collection.lockForListing).toHaveBeenCalledWith('item-id', tx);
     expect(listings.sumOpenByItem).toHaveBeenCalledWith('item-id', tx, undefined);
-    expect(listings.create).toHaveBeenCalledWith(input, tx);
+    expect(listings.create).toHaveBeenCalledWith({ ...input, city: 'Fortaleza', state: 'CE' }, tx);
     expect(result.owner).toEqual({ username: 'ash', name: 'Ash' });
+  });
+
+  it('permite publicar em outra cidade quando cidade e UF são enviadas juntas', async () => {
+    const { service, listings } = setup();
+
+    await service.create(OWNER_ID, { ...input, city: 'Caucaia', state: 'CE' });
+
+    expect(listings.create).toHaveBeenCalledWith({ ...input, city: 'Caucaia', state: 'CE' }, tx);
   });
 
   it('anunciar mais do que tem disponível dá 422', async () => {
@@ -213,7 +226,7 @@ describe('create (RN-05)', () => {
 
   it('item que não existe dá 404', async () => {
     const { service, collection } = setup();
-    collection.lockById.mockResolvedValueOnce(null);
+    collection.lockForListing.mockResolvedValueOnce(null);
 
     await expect(service.create(OWNER_ID, input)).rejects.toMatchObject({ statusCode: 404 });
   });

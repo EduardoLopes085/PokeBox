@@ -14,7 +14,7 @@ function semUsernameInvalido(filtros) {
   return usernameValido(filtros.username) ? filtros : { ...filtros, username: "" };
 }
 
-export default function FiltrosMarketplace({ filtros, raridades, logado, onAlterar, onLimpar, onAplicar }) {
+export default function FiltrosMarketplace({ filtros, raridades, logado, onAlterar, onLimpar, onAplicar, variante = "completo" }) {
   return (
     <PainelFiltros
       rotulo="Filtros do marketplace"
@@ -23,9 +23,15 @@ export default function FiltrosMarketplace({ filtros, raridades, logado, onAlter
       onAlterar={onAlterar}
       onLimpar={onLimpar}
       onAplicar={(rascunho) => onAplicar(semUsernameInvalido(rascunho))}
+      variante={variante}
     >
       {(valores, alterar, noModal) => (
         <>
+          {noModal && valores.state && (
+            <p className={s.ajuda}>
+              Localidade ativa: {valores.city ? `${valores.city}, ` : ""}{valores.state}. Altere os campos de localidade no topo da página.
+            </p>
+          )}
           {logado && (
             <fieldset className={s.grupo}>
               <legend>Wishlist</legend>

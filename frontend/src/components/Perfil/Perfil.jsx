@@ -33,6 +33,12 @@ const BLOCOS_PERFIL = [
     campos: [
       { chave: "username", rotulo: "Usuário", somenteLeitura: true },
       { chave: "name", rotulo: "Nome", obrigatorio: true },
+      {
+        chave: "regionalDiscoveryEnabled",
+        rotulo: "Aparecer nas buscas por cidade e UF",
+        tipo: "checkbox",
+        ajuda: "Se ativar, seus anúncios podem aparecer quando alguém filtrar pela sua cidade. CEP e endereço não são mostrados.",
+      },
     ],
   },
 ];

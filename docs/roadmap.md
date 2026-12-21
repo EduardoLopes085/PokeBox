@@ -196,7 +196,10 @@ O [PR #19](https://github.com/EduardoLopes085/PokeBox/pull/19) foi integrado à 
 - [x] Disponibilizar `/u/:username` com identificação, data de entrada, coleção pública pesquisável, paginação e acesso aos anúncios do usuário.
 - [ ] Adicionar avatar, biografia, cidade/UF autorizadas e total de trocas concluídas. Contar uma vez por troca, independentemente de quantas cartas foram negociadas.
 - [ ] Diferenciar cartas da coleção visível, disponíveis para troca e já reservadas. Consultar anúncios ativos no servidor. Uma carta pública não implica disponibilidade.
-- [ ] Criar busca paginada de colecionadores e filtros de UF e município no marketplace. Preservar filtros na URL, oferecer “Minha cidade”, limpar filtros e explicar resultados vazios.
+- [x] Filtrar anúncios do marketplace por UF e cidade. Preservar filtros na URL, oferecer “Minha cidade”, limpar filtros e paginar no servidor. Contas antigas ficam fora até ativarem a descoberta regional no perfil; a API não devolve localidade privada junto aos anúncios.
+- [x] Completar o `db:seed`: 17 de 24 contas de demonstracao estao no Ceara (mais de 2/3), as demais em outros estados. Anuncios usam cidade/UF do perfil por padrao; o formulario aceita outra cidade/UF para a troca presencial. A busca usa o local do anuncio; a resposta publica so inclui cidade/UF quando o dono ativou descoberta regional. CEP e endereco nao sao expostos. Migration `20261220130000_listing_location`.
+- [ ] Trocar o campo de cidade livre por seleção validada com código municipal do IBGE, incluindo migração segura de registros antigos e revisão de valores ambíguos.
+- [ ] Criar busca paginada de colecionadores por UF e município. Manter resultados e anúncios limitados às contas que autorizaram a descoberta regional.
 - [ ] Integrar média e total de avaliações após o marco 05. Mostrar leilões públicos do anunciante após o marco 06. Manter a participação como interessado privada por padrão.
 
 **Evitar.** Não publicar e-mail, telefone, CEP, endereço ou localização precisa. Não carregar itens privados para escondê-los no navegador. Não inferir proximidade exata de pessoas na mesma cidade.

@@ -47,6 +47,8 @@ export interface LockedCollectionItem {
   quantity: number;
   reservedQuantity: number;
   condition: CardCondition;
+  city?: string | null;
+  state?: string | null;
 }
 
 export interface CollectionItemKey {
@@ -100,6 +102,7 @@ export interface CollectionRepository {
   addOrIncrement(data: NewCollectionItem, db?: Db): Promise<CollectionItemWithCard>;
   findIdsByKeys(keys: CollectionItemKey[]): Promise<string[]>;
   lockById(id: string, db?: Db): Promise<LockedCollectionItem | null>;
+  lockForListing(id: string, db?: Db): Promise<LockedCollectionItem | null>;
   lockInOrder(ids: string[], db?: Db): Promise<Map<string, LockedCollectionItem | null>>;
   update(id: string, data: CollectionItemChanges, db?: Db): Promise<CollectionItemWithCard>;
   reserve(id: string, quantity: number, db?: Db): Promise<void>;

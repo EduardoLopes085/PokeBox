@@ -4,6 +4,7 @@ import { createListing } from "../../api/listings";
 import { errosPorCampo } from "../../api/mensagens";
 import { useAcao } from "../../hooks/useAcao";
 import { useCarregar } from "../../hooks/useCarregar";
+import { useMe } from "../../hooks/useMe";
 import { CONDICOES, variante } from "../../utils/rotulos";
 import Aviso from "../Aviso/Aviso";
 import FormNovoAnuncio from "../FormNovoAnuncio/FormNovoAnuncio";
@@ -11,6 +12,7 @@ import FormNovoAnuncio from "../FormNovoAnuncio/FormNovoAnuncio";
 export default function AnunciarCarta({ card, onCriado }) {
   const { dados, carregando, erro } = useCarregar(listCollection);
   const acao = useAcao();
+  const me = useMe();
   const [escolhidoId, setEscolhidoId] = useState(null);
 
   if (carregando) return <p>Carregando…</p>;
@@ -61,6 +63,8 @@ export default function AnunciarCarta({ card, onCriado }) {
       <FormNovoAnuncio
         key={itemEscolhido.id}
         disponivel={itemEscolhido.available}
+        cidadePerfil={me?.city}
+        estadoPerfil={me?.state}
         ocupado={acao.ocupado}
         onCriar={criar}
         erros={errosPorCampo(acao.erro?.details)}

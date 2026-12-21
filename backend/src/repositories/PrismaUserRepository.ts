@@ -56,7 +56,18 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   update(id: string, data: UserProfileChanges): Promise<AuthUser> {
-    return this.db.user.update({ where: { id }, data, select: profileUserFields });
+    const locationCleared =
+      (data.city !== undefined && (data.city === null || data.city.trim().length < 2)) ||
+      (data.state !== undefined && (data.state === null || data.state.trim() === ''));
+
+    return this.db.user.update({
+      where: { id },
+      data: {
+        ...data,
+        ...(locationCleared ? { regionalDiscoveryEnabled: false } : {}),
+      },
+      select: profileUserFields,
+    });
   }
 
   async deactivate(id: string): Promise<void> {

@@ -54,6 +54,7 @@ model User {
   neighborhood  String?
   city          String?
   state         String?
+  regionalDiscoveryEnabled Boolean @default(false)
   accountStatus AccountStatus @default(PENDING_VERIFICATION)
   role          UserRole      @default(USER)
   emailVerified Boolean       @default(false)
@@ -69,6 +70,8 @@ model User {
   tradesReceived   Trade[]          @relation("TradeRecipient")
   tradeItemsSent   TradeItem[]      @relation("TradeItemFrom")
   tradeItemsGotten TradeItem[]      @relation("TradeItemTo")
+
+  @@index([state, regionalDiscoveryEnabled])
 }
 
 model Card {
@@ -147,6 +150,8 @@ model Listing {
   id               String        @id @default(uuid())
   collectionItemId String
   quantity         Int
+  city             String?
+  state            String?
   description      String?
   status           ListingStatus @default(ACTIVE)
   auctionEndsAt         DateTime?
@@ -161,6 +166,7 @@ model Listing {
   @@index([collectionItemId])
   @@index([status, createdAt(sort: Desc), id])
   @@index([status, auctionEndsAt])
+  @@index([state, city])
 }
 
 model Offer {
