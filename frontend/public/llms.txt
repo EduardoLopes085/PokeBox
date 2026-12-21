@@ -1,0 +1,18 @@
+# PokeBox
+
+> O PokeBox é uma aplicação para organizar coleções de cartas Pokémon TCG, consultar cartas e encontrar anúncios de troca entre colecionadores.
+
+Base URL: https://poke-box-gt.vercel.app/
+
+As páginas públicas explicam o catálogo e os anúncios disponíveis. Recursos de conta, coleção e negociação podem exigir autenticação.
+
+## Páginas públicas
+
+- [Início](https://poke-box-gt.vercel.app/): apresentação da plataforma e acesso às áreas principais.
+- [Catálogo](https://poke-box-gt.vercel.app/catalogo): consulta e busca de cartas Pokémon TCG.
+- [Marketplace](https://poke-box-gt.vercel.app/marketplace): anúncios de cartas para troca e leilões.
+- [Sobre](https://poke-box-gt.vercel.app/sobre): informações sobre o projeto.
+
+## Escopo
+
+O PokeBox facilita a organização de coleções e a descoberta de anúncios. A plataforma não intermedeia nem garante a conclusão de encontros ou trocas presenciais.

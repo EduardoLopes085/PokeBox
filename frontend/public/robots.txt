@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://poke-box-gt.vercel.app/sitemap.xml
+Agentmap: https://poke-box-gt.vercel.app/.well-known/ard.json
