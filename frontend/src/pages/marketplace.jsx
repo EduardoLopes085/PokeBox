@@ -132,31 +132,73 @@ function VitrineMarketplace({ sessao }) {
 
   return (
     <div className={s.pagina}>
-      <header className={s.cabecalho}>
-        <span className={s.eyebrow}>Trocas entre colecionadores</span>
-        <h1>Marketplace</h1>
-        <p>Encontre quem tem a carta que você procura e proponha uma troca.</p>
-      </header>
-      <div className={s.barra}>
-        <label className={s.campo}>
-          Ordenar por
-          <select value={sort} onChange={(e) => atualizar({ sort: e.target.value })}>
-            <option value="">{ORDENACOES.recent}</option>
-            <option value="oldest">{ORDENACOES.oldest}</option>
-            <option value="name">{ORDENACOES.name}</option>
-          </select>
-        </label>
+      <div className={s.fixos}>
+        <header className={s.cabecalho}>
+          <h1>Marketplace</h1>
+          <p>Encontre cartas e proponha trocas com colecionadores.</p>
+        </header>
+        <div className={s.barra}>
+          <label className={`${s.campo} ${s.campoOrdenacao}`}>
+            Ordenar por
+            <select value={sort} onChange={(e) => atualizar({ sort: e.target.value })}>
+              <option value="">{ORDENACOES.recent}</option>
+              <option value="oldest">{ORDENACOES.oldest}</option>
+              <option value="name">{ORDENACOES.name}</option>
+            </select>
+          </label>
+          <div className={s.localidade}>
+            <label className={`${s.campo} ${s.campoEstado}`}>
+              Estado (UF)
+              <select
+                value={filtros.state}
+                onChange={(evento) => atualizar({ state: evento.target.value, city: "" })}
+              >
+                <option value="">Todas as UFs</option>
+                {UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
+              </select>
+            </label>
+            <label className={`${s.campo} ${s.campoCidade}`}>
+              Cidade
+              <input
+                type="search"
+                value={filtros.city}
+                placeholder={filtros.state ? "Todas as cidades" : "Selecione uma UF"}
+                maxLength={100}
+                disabled={!filtros.state}
+                onChange={(evento) => atualizar({ city: evento.target.value })}
+              />
+            </label>
+            {sessao?.user?.city && sessao?.user?.state && (
+              <button
+                type="button"
+                className={s.usarMinhaCidade}
+                onClick={() => atualizar({ city: sessao.user.city, state: sessao.user.state })}
+              >
+                Minha cidade
+              </button>
+            )}
+          </div>
+          <FiltrosMarketplace
+            variante="barra"
+            filtros={painel}
+            raridades={raridades}
+            logado={Boolean(sessao)}
+            onAlterar={(campo, valor) => atualizar({ [campo]: valor })}
+            onLimpar={limparFiltros}
+            onAplicar={atualizar}
+          />
+        </div>
+        <p className={s.ajudaLocalidade}>A busca inclui somente anúncios de pessoas que ativaram a descoberta regional.</p>
       </div>
       <div className={s.layout}>
         <FiltrosMarketplace
+          variante="painel"
           filtros={painel}
           raridades={raridades}
           logado={Boolean(sessao)}
-          localidadePessoal={sessao?.user?.city && sessao?.user?.state ? { city: sessao.user.city, state: sessao.user.state } : null}
-          onAlterar={(campo, valor) => atualizar(campo === "state" ? { state: valor, city: "" } : { [campo]: valor })}
+          onAlterar={(campo, valor) => atualizar({ [campo]: valor })}
           onLimpar={limparFiltros}
           onAplicar={atualizar}
-          onUsarMinhaCidade={({ city, state }) => atualizar({ city, state })}
         />
         <section className={s.resultados} aria-label="Anúncios do marketplace">
           <div className={s.resumo} role="status">

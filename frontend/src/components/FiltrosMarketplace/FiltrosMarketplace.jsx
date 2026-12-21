@@ -1,7 +1,6 @@
 import s from "../../styles/vitrine.module.css";
 import { usernameValido } from "../../utils/filtrosMarketplace";
 import { ACABAMENTOS, CONDICOES, TIPOS } from "../../utils/rotulos";
-import { UFS } from "../../utils/perfil";
 import Aviso from "../Aviso/Aviso";
 import CampoBusca from "../CampoBusca/CampoBusca";
 import PainelFiltros, { GrupoFiltro, GruposCarregando } from "../PainelFiltros/PainelFiltros";
@@ -15,7 +14,7 @@ function semUsernameInvalido(filtros) {
   return usernameValido(filtros.username) ? filtros : { ...filtros, username: "" };
 }
 
-export default function FiltrosMarketplace({ filtros, raridades, logado, localidadePessoal, onAlterar, onLimpar, onAplicar, onUsarMinhaCidade }) {
+export default function FiltrosMarketplace({ filtros, raridades, logado, onAlterar, onLimpar, onAplicar, variante = "completo" }) {
   return (
     <PainelFiltros
       rotulo="Filtros do marketplace"
@@ -24,9 +23,15 @@ export default function FiltrosMarketplace({ filtros, raridades, logado, localid
       onAlterar={onAlterar}
       onLimpar={onLimpar}
       onAplicar={(rascunho) => onAplicar(semUsernameInvalido(rascunho))}
+      variante={variante}
     >
       {(valores, alterar, noModal) => (
         <>
+          {noModal && valores.state && (
+            <p className={s.ajuda}>
+              Localidade ativa: {valores.city ? `${valores.city}, ` : ""}{valores.state}. Altere os campos de localidade no topo da página.
+            </p>
+          )}
           {logado && (
             <fieldset className={s.grupo}>
               <legend>Wishlist</legend>
@@ -82,50 +87,6 @@ export default function FiltrosMarketplace({ filtros, raridades, logado, localid
               onAlterar={(valor) => alterar("rarity", valor)}
             />
           )}
-          <fieldset className={s.grupo}>
-            <legend>Localidade</legend>
-            <p className={s.ajuda}>Só aparecem anúncios de pessoas que ativaram a descoberta regional.</p>
-            <label className={s.campo}>
-              Estado (UF)
-              <select
-                value={valores.state}
-                onChange={(evento) => {
-                  alterar("city", "");
-                  alterar("state", evento.target.value);
-                }}
-              >
-                <option value="">Selecione uma UF</option>
-                {UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
-              </select>
-            </label>
-            <label className={s.campo}>
-              Cidade
-              <input
-                type="search"
-                value={valores.city}
-                placeholder={valores.state ? "Opcional: digite a cidade" : "Escolha uma UF primeiro"}
-                maxLength={100}
-                disabled={!valores.state}
-                onChange={(evento) => alterar("city", evento.target.value)}
-              />
-            </label>
-            {localidadePessoal && (
-              <button
-                type="button"
-                className={s.limpar}
-                onClick={() => {
-                  if (noModal) {
-                    alterar("state", localidadePessoal.state);
-                    alterar("city", localidadePessoal.city);
-                  } else {
-                    onUsarMinhaCidade(localidadePessoal);
-                  }
-                }}
-              >
-                Usar minha cidade ({localidadePessoal.city}, {localidadePessoal.state})
-              </button>
-            )}
-          </fieldset>
           <fieldset className={s.grupo}>
             <legend>Colecionador</legend>
             <CampoBusca
