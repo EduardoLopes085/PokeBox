@@ -120,6 +120,19 @@ export class PrismaCollectionRepository implements CollectionRepository {
     return rows[0] ?? null;
   }
 
+  async lockForListing(id: string, db: Db = this.db): Promise<LockedCollectionItem | null> {
+    const rows = await db.$queryRaw<LockedCollectionItem[]>`
+      SELECT item."id", item."userId", item."cardId", item."quantity", item."reservedQuantity", item."condition",
+             owner."city", owner."state"
+      FROM "CollectionItem" AS item
+      JOIN "User" AS owner ON owner."id" = item."userId"
+      WHERE item."id" = ${id}
+      FOR UPDATE OF item, owner
+    `;
+
+    return rows[0] ?? null;
+  }
+
   async lockInOrder(ids: string[], db: Db = this.db): Promise<Map<string, LockedCollectionItem | null>> {
     const locked = new Map<string, LockedCollectionItem | null>();
     for (const id of [...new Set(ids)].sort()) {

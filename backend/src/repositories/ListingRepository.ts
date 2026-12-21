@@ -10,7 +10,7 @@ export const listingInclude = {
   collectionItem: {
     include: {
       card: true,
-      user: { select: { username: true, name: true, accountStatus: true, deletedAt: true } },
+      user: { select: { username: true, name: true, accountStatus: true, deletedAt: true, regionalDiscoveryEnabled: true } },
     },
   },
 } satisfies Prisma.ListingInclude;
@@ -47,6 +47,8 @@ export type ListingRef = Pick<OpenListing, 'id' | 'status'>;
 
 export interface NewListing extends AuctionDates {
   collectionItemId: string;
+  city: string;
+  state: string;
   quantity: number;
   description?: string | null;
 }

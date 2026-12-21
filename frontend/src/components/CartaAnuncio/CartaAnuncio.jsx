@@ -36,6 +36,7 @@ export default function CartaAnuncio({ anuncio, naWishlist, seuAnuncio }) {
             @{owner.username}
           </Link>
         </span>
+        {anuncio.location && <span className={styles.suave}>{anuncio.location.city}, {anuncio.location.state}</span>}
         {preco && <span className={styles.preco}>{preco}</span>}
       </div>
     </div>

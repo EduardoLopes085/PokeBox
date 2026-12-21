@@ -44,20 +44,24 @@ export class PrismaListingRepository implements ListingRepository {
     take,
   }: ActiveListingFilters): Promise<ListingWithItem[]> {
     const now = new Date();
-    const regionalOwnerIds = state
+    const regionalListingIds = state
       ? await this.db.$queryRaw<Array<{ id: string }>>`
-          SELECT id FROM "User"
-          WHERE "regionalDiscoveryEnabled" = TRUE
-            AND "deletedAt" IS NULL
-            AND "accountStatus" = ANY(${USABLE_STATUSES}::"AccountStatus"[])
-            AND upper(trim("state")) = ${state}
-            AND (${city ?? null}::text IS NULL OR lower(unaccent(trim("city"))) = lower(unaccent(trim(${city ?? null}::text))))
+          SELECT listing."id"
+          FROM "Listing" AS listing
+          JOIN "CollectionItem" AS item ON item."id" = listing."collectionItemId"
+          JOIN "User" AS owner ON owner."id" = item."userId"
+          WHERE owner."regionalDiscoveryEnabled" = TRUE
+            AND owner."deletedAt" IS NULL
+            AND owner."accountStatus" = ANY(${USABLE_STATUSES}::"AccountStatus"[])
+            AND upper(trim(COALESCE(listing."state", owner."state"))) = ${state}
+            AND (${city ?? null}::text IS NULL OR lower(unaccent(trim(COALESCE(listing."city", owner."city")))) = lower(unaccent(trim(${city ?? null}::text))))
         `.then((rows) => rows.map(({ id }) => id))
       : undefined;
-    if (regionalOwnerIds?.length === 0) return [];
+    if (regionalListingIds?.length === 0) return [];
 
     return this.db.listing.findMany({
       where: {
+        ...(regionalListingIds ? { id: { in: regionalListingIds } } : {}),
         ...(auction === undefined ? {} : { auctionEndsAt: auction ? { not: null } : null }),
         OR: [
           { auctionEndsAt: null },
@@ -79,7 +83,6 @@ export class PrismaListingRepository implements ListingRepository {
             username,
             deletedAt: null,
             accountStatus: { in: USABLE_STATUSES },
-            ...(regionalOwnerIds ? { id: { in: regionalOwnerIds } } : {}),
           },
         },
       },

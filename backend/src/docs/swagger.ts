@@ -2415,6 +2415,11 @@ export const swaggerSpec = {
               name: { type: "string", example: "Ash Ketchum" },
             },
           },
+          location: {
+            type: "object",
+            description: "Cidade da troca presencial. Retornada apenas se o dono ativou a descoberta regional no perfil.",
+            properties: { city: { type: "string" }, state: { type: "string", description: "UF brasileira" } },
+          },
           item: {
             type: "object",
             description: "Item da coleção que lastreia o anúncio.",
@@ -2633,6 +2638,8 @@ export const swaggerSpec = {
         properties: {
           auctionHours: { type: "integer", enum: [24, 48, 72], description: "Exige quantidade 1. Omitir para troca direta." },
           collectionItemId: { type: "string", format: "uuid", description: "Item da sua coleção (pegue em GET /collection)" },
+          city: { type: "string", minLength: 2, maxLength: 100, description: "Opcional. Cidade da troca; por padrao usa a cidade do cadastro." },
+          state: { type: "string", description: "Opcional junto com city. UF brasileira; por padrao usa a UF do cadastro." },
           quantity: { type: "integer", minimum: 1, example: 1 },
           description: { type: "string", maxLength: 500, example: "Charizard Base Set 1ª edição, sem marcas na frente." },
         },

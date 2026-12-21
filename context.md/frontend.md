@@ -20,7 +20,7 @@ O Vite entrega uma SPA. main.jsx monta BrowserRouter, os providers de sessão, t
 
 As seis últimas áreas exigem sessão. RotaPrivada preserva caminho e query para o retorno após login; sair voluntariamente de uma página protegida leva à home. RotaPublicaSo usa o destino salvo ao concluir o acesso. Todos os controles de propriedade e estado são reavaliados pela API. [Guarda privada](../frontend/src/components/RotaPrivada/RotaPrivada.jsx) · [Guarda de acesso](../frontend/src/components/RotaPublicaSo/RotaPublicaSo.jsx)
 
-O marketplace permite filtrar por UF e opcionalmente cidade; os valores ficam na URL e a paginação ocorre na API. “Minha cidade” reaproveita os dados da sessão quando disponíveis. A busca regional só retorna anúncios de contas com a descoberta regional ativa no perfil; não revela cidade nem endereço na resposta do anúncio. A escolha por cidade ainda usa texto livre; a normalização por código IBGE permanece pendente no roadmap.
+O marketplace filtra pela UF e cidade de cada anuncio; Minha cidade usa os dados do perfil. Ao publicar, cidade/UF usam o cadastro por padrao e podem ser substituidas para indicar onde ocorre a troca. Cidade/UF so aparecem em respostas publicas quando o dono ativou descoberta regional; CEP e endereco nunca sao retornados. A cidade ainda e texto livre; normalizacao por codigo IBGE permanece pendente.
 
 ## Sessão e cliente HTTP
 

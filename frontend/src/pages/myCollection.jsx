@@ -21,6 +21,7 @@ import SelosFiltro from "../components/SelosFiltro/SelosFiltro";
 import TabelaColecao from "../components/TabelaColecao/TabelaColecao";
 import { useAcao } from "../hooks/useAcao";
 import { useCarregar } from "../hooks/useCarregar";
+import { useMe } from "../hooks/useMe";
 import { useConfirmacao } from "../hooks/useConfirmacao";
 import s from "../styles/vitrine.module.css";
 import { LIMITE_BUSCA } from "../utils/busca";
@@ -42,6 +43,7 @@ const VAZIOS = Object.fromEntries(CAMPOS_FILTRO_COLECAO.map((campo) => [campo, "
 
 function AnunciarItem({ item, onCriado }) {
   const { erro, ocupado, executar } = useAcao();
+  const me = useMe();
 
   async function anunciar(dados) {
     const { ok } = await executar(
@@ -57,7 +59,7 @@ function AnunciarItem({ item, onCriado }) {
         <strong>{item.card.name}</strong> · {variante(item)} · {item.livre}{" "}
         {item.livre === 1 ? "livre para anunciar" : "livres para anunciar"}
       </p>
-      <FormNovoAnuncio disponivel={item.livre} ocupado={ocupado} onCriar={anunciar} erros={errosPorCampo(erro?.details)} />
+      <FormNovoAnuncio disponivel={item.livre} ocupado={ocupado} cidadePerfil={me?.city} estadoPerfil={me?.state} onCriar={anunciar} erros={errosPorCampo(erro?.details)} />
       <Aviso erro={erro} campos={["quantity", "description"]} />
     </div>
   );

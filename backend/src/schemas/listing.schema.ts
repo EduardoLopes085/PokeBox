@@ -27,6 +27,8 @@ export const createListingSchema = z
   .object({
     collectionItemId: z.uuid(),
     auctionHours: z.literal([24, 48, 72]).optional(),
+    city: z.string().trim().min(2).max(100).optional(),
+    state: z.string().trim().toUpperCase().pipe(z.enum(UFS)).optional(),
     quantity: z.number().int().min(1),
     description: description.optional(),
   })
@@ -34,6 +36,10 @@ export const createListingSchema = z
   .refine((input) => !input.auctionHours || input.quantity === 1, {
     message: 'Cada leilão deve anunciar uma única unidade.',
     path: ['quantity'],
+  })
+  .refine((input) => Boolean(input.city) === Boolean(input.state), {
+    message: 'Informe cidade e UF juntas.',
+    path: ['city'],
   });
 
 export const updateListingSchema = z

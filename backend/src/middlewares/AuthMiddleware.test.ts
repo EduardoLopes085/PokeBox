@@ -24,6 +24,7 @@ const ash: AuthUser = {
   neighborhood: null,
   city: null,
   state: null,
+  regionalDiscoveryEnabled: false,
 };
 
 function setup(user: AuthUser | null = ash) {

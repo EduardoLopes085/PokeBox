@@ -150,6 +150,8 @@ model Listing {
   id               String        @id @default(uuid())
   collectionItemId String
   quantity         Int
+  city             String?
+  state            String?
   description      String?
   status           ListingStatus @default(ACTIVE)
   auctionEndsAt         DateTime?
@@ -164,6 +166,7 @@ model Listing {
   @@index([collectionItemId])
   @@index([status, createdAt(sort: Desc), id])
   @@index([status, auctionEndsAt])
+  @@index([state, city])
 }
 
 model Offer {

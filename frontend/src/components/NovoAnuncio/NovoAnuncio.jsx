@@ -6,6 +6,7 @@ import { createListing } from "../../api/listings";
 import { errosPorCampo } from "../../api/mensagens";
 import { useAcao } from "../../hooks/useAcao";
 import { useCarregar } from "../../hooks/useCarregar";
+import { useMe } from "../../hooks/useMe";
 import p from "../../styles/paginas.module.css";
 import v from "../../styles/vitrine.module.css";
 import { livresParaAnunciar } from "../../utils/anuncios";
@@ -70,6 +71,7 @@ function EscolherItem({ itens, onEscolher }) {
 
 function Detalhes({ item, onVoltar, onCriado }) {
   const { erro, ocupado, executar } = useAcao();
+  const me = useMe();
 
   async function criar(dados) {
     const { ok } = await executar(() => createListing({ collectionItemId: item.id, ...dados }), "Anúncio criado.");
@@ -89,7 +91,7 @@ function Detalhes({ item, onVoltar, onCriado }) {
           <ArrowLeft size={16} aria-hidden="true" /> Trocar carta
         </button>
       </div>
-      <FormNovoAnuncio disponivel={item.livre} ocupado={ocupado} onCriar={criar} erros={errosPorCampo(erro?.details)} />
+      <FormNovoAnuncio disponivel={item.livre} ocupado={ocupado} cidadePerfil={me?.city} estadoPerfil={me?.state} onCriar={criar} erros={errosPorCampo(erro?.details)} />
       <Aviso erro={erro} campos={["quantity", "description"]} />
     </div>
   );

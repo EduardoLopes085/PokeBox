@@ -156,6 +156,8 @@ const listing = {
   id: 'listing-1',
   collectionItemId: 'item-1',
   quantity: 1,
+  city: 'Fortaleza',
+  state: 'CE',
   description: 'troco por Blastoise',
   status: 'ACTIVE' as ListingStatus,
   createdAt: new Date('2026-11-01'),
@@ -171,7 +173,7 @@ const listing = {
     firstEdition: true,
     isPublic: false,
     card: { id: 'base1-4', name: 'Charizard', marketPrice: '312.5' },
-    user: { username: 'ash', name: 'Ash Ketchum', accountStatus: 'ACTIVE' as AccountStatus, deletedAt: null as Date | null, email: 'ash@pokebox.dev' },
+    user: { username: 'ash', name: 'Ash Ketchum', accountStatus: 'ACTIVE' as AccountStatus, deletedAt: null as Date | null, regionalDiscoveryEnabled: false, email: 'ash@pokebox.dev' },
   },
 };
 
@@ -218,6 +220,11 @@ describe('toListingResponse', () => {
       item: { id: 'item-1', condition: 'NEAR_MINT', finish: 'HOLO', firstEdition: true },
       card: { id: 'base1-4', name: 'Charizard', marketPrice: 312.5 },
     });
+  });
+
+  it('expõe só cidade/UF quando o usuário ativou a descoberta regional', () => {
+    expect(toListingResponse({ ...listing, collectionItem: { ...listing.collectionItem, user: { ...listing.collectionItem.user, regionalDiscoveryEnabled: true } } })).toMatchObject({ location: { city: 'Fortaleza', state: 'CE' } });
+    expect(toListingResponse(listing)).not.toHaveProperty('location');
   });
 
   it.each(['userId', 'reservedQuantity', 'isPublic', 'email', 'collectionItemId', 'accountStatus'])(

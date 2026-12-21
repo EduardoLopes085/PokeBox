@@ -28,6 +28,7 @@ import { OfferService } from '../src/services/OfferService.js';
 import { TradeOpener } from '../src/services/TradeOpener.js';
 import { TradeService } from '../src/services/TradeService.js';
 import { assertVariant, type CardVariants } from '../src/utils/collectionRules.js';
+import type { CreateListingInput } from '../src/schemas/listing.schema.js';
 
 const env = loadSeedEnv();
 const prisma = createPrismaClient(env.DATABASE_URL);
@@ -43,7 +44,8 @@ interface SeedUser {
   email: string;
   role: UserRole;
   city?: string;
-  state?: string;
+  state?: NonNullable<CreateListingInput['state']>;
+  regionalDiscoveryEnabled?: boolean;
   accountStatus?: AccountStatus;
 }
 
@@ -69,6 +71,9 @@ interface SeedListing {
   description: string;
   daysAgo: number;
   status?: 'PAUSED' | 'CLOSED' | 'BLOCKED';
+  city?: string;
+  state?: NonNullable<CreateListingInput['state']>;
+  auctionHours?: 24 | 48 | 72;
 }
 
 interface SeedOfferItem {
@@ -143,8 +148,14 @@ const searchProfiles = [
   ['joao_vidal', 'João Vidal', 'base1-16', 'base1-15', 'base1-10'],
 ] as const;
 
-const searchUsers: SeedUser[] = searchProfiles.map(([username, name]) => ({
-  username, name, email: `${username}@pokebox.dev`, role: 'USER',
+const searchLocations = [
+  ['Fortaleza', 'CE'], ['Caucaia', 'CE'], ['Maracanaú', 'CE'], ['Sobral', 'CE'],
+  ['Juazeiro do Norte', 'CE'], ['Crato', 'CE'], ['Itapipoca', 'CE'], ['Quixadá', 'CE'],
+  ['Aracati', 'CE'], ['Iguatu', 'CE'], ['Canindé', 'CE'], ['Russas', 'CE'],
+  ['Recife', 'PE'], ['Salvador', 'BA'], ['Manaus', 'AM'],
+] as const;
+const searchUsers: SeedUser[] = searchProfiles.map(([username, name], index) => ({
+  username, name, email: `${username}@pokebox.dev`, role: 'USER', city: searchLocations[index][0], state: searchLocations[index][1],
 }));
 
 const searchCollection: SeedCollectionItem[] = searchProfiles.flatMap(([username, , ...cardIds]) =>
@@ -162,14 +173,14 @@ const searchCollection: SeedCollectionItem[] = searchProfiles.flatMap(([username
 
 const users: SeedUser[] = [
   ...searchUsers,
-  { username: 'admin', name: 'Admin PokeBox', email: 'admin@pokebox.dev', role: 'ADMIN' },
-  { username: 'ash', name: 'Ash Ketchum', email: 'ash@pokebox.dev', role: 'USER', city: 'São Paulo', state: 'SP' },
-  { username: 'misty', name: 'Misty Waterflower', email: 'misty@pokebox.dev', role: 'USER', city: 'Rio de Janeiro', state: 'RJ' },
-  { username: 'brock', name: 'Brock Harrison', email: 'brock@pokebox.dev', role: 'USER', city: 'Belo Horizonte', state: 'MG' },
+  { username: 'admin', name: 'Admin PokeBox', email: 'admin@pokebox.dev', role: 'ADMIN', city: 'Fortaleza', state: 'CE' },
+  { username: 'ash', name: 'Ash Ketchum', email: 'ash@pokebox.dev', role: 'USER', city: 'Fortaleza', state: 'CE' },
+  { username: 'misty', name: 'Misty Waterflower', email: 'misty@pokebox.dev', role: 'USER', city: 'Caucaia', state: 'CE' },
+  { username: 'brock', name: 'Brock Harrison', email: 'brock@pokebox.dev', role: 'USER', city: 'Sobral', state: 'CE' },
   { username: 'gary', name: 'Gary Oak', email: 'gary@pokebox.dev', role: 'USER', city: 'Curitiba', state: 'PR' },
   { username: 'erika', name: 'Erika Tamao', email: 'erika@pokebox.dev', role: 'USER', city: 'Porto Alegre', state: 'RS' },
   { username: 'dawn', name: 'Dawn Berlitz', email: 'dawn@pokebox.dev', role: 'USER', city: 'Recife', state: 'PE' },
-  { username: 'cynthia', name: 'Cynthia Shirona', email: 'cynthia@pokebox.dev', role: 'USER', city: 'Florianópolis', state: 'SC' },
+  { username: 'cynthia', name: 'Cynthia Shirona', email: 'cynthia@pokebox.dev', role: 'USER', city: 'Juazeiro do Norte', state: 'CE' },
   {
     username: 'lance',
     name: 'Lance Wataru',
@@ -380,6 +391,7 @@ const listings: SeedListing[] = [
   { item: 'cynthia-dragonite', quantity: 1, description: 'Dragonite Fossil 1ª edição.', daysAgo: 35, status: 'CLOSED' },
   { item: 'cynthia-arceus-vstar', quantity: 1, description: 'Arceus VSTAR de Brilliant Stars.', daysAgo: 28 },
   { item: 'cynthia-double-turbo', quantity: 2, description: 'Double Turbo Energy, duas unidades.', daysAgo: 16 },
+  { item: 'cynthia-garchomp-ex', quantity: 1, description: 'Garchomp ex de Paradox Rift. Leilão de demonstração.', daysAgo: 0, auctionHours: 48, city: 'Fortaleza', state: 'CE' },
   { item: 'lance-dragonite', quantity: 1, description: 'Dragonite holo de Fossil.', daysAgo: 45 },
 ];
 
@@ -566,6 +578,10 @@ async function loadCatalogPt(): Promise<CatalogData> {
 }
 
 function validateSeedData(cards: SeedCard[], catalogPt: CatalogData) {
+  const missingLocation = users.filter(({ city, state }) => !city?.trim() || !state);
+  if (missingLocation.length) throw new Error(`Usuários sem cidade/UF no seed: ${missingLocation.map(({ username }) => username).join(', ')}`);
+  const cearaUsers = users.filter(({ state }) => state === 'CE').length;
+  if (cearaUsers / users.length < 2 / 3) throw new Error(`Pelo menos 2/3 dos usuários seed devem ser do Ceará (${cearaUsers}/${users.length}).`);
   const cardsById = new Map(cards.map((card) => [card.id, card]));
   const owned = new Set<string>();
 
@@ -597,11 +613,11 @@ async function seedUsers(entries = users) {
   const demoHash = await bcrypt.hash(env.SEED_DEMO_PASSWORD, SALT_ROUNDS);
   const byUsername: UsersByUsername = {};
 
-  for (const { accountStatus = 'ACTIVE', city = null, state = null, ...user } of entries) {
+  for (const { accountStatus = 'ACTIVE', city = null, state = null, regionalDiscoveryEnabled = accountStatus === 'ACTIVE', ...user } of entries) {
     const passwordHash = user.role === 'ADMIN' ? adminHash : demoHash;
     const existing = await prisma.user.findUnique({ where: { username: user.username }, select: { deletedAt: true } });
     const deletedAt = accountStatus === 'ACTIVE' ? null : (existing?.deletedAt ?? new Date());
-    const profile = { name: user.name, city, state, accountStatus, deletedAt };
+    const profile = { name: user.name, city, state, regionalDiscoveryEnabled, accountStatus, deletedAt };
 
     byUsername[user.username] = await prisma.user.upsert({
       where: { username: user.username },
@@ -741,16 +757,22 @@ function ownerOf(items: ItemsByKey, byUsername: UsersByUsername, key: string): U
 async function seedListings(byUsername: UsersByUsername, items: ItemsByKey) {
   const byItem: ListingsByItem = {};
 
-  for (const { item, quantity, description, daysAgo: age, status } of listings) {
+  for (const { item, quantity, description, daysAgo: age, status, city, state, auctionHours } of listings) {
     const collectionItemId = items[item].id;
     const existing = await prisma.listing.findFirst({ where: { collectionItemId }, orderBy: { createdAt: 'asc' } });
     if (existing) {
+      const home = ownerOf(items, byUsername, item);
+      const targetCity = city ?? home.city;
+      const targetState = state ?? home.state;
+      if (targetCity && targetState && (existing.city !== targetCity || existing.state !== targetState)) {
+        await prisma.listing.update({ where: { id: existing.id }, data: { city: targetCity, state: targetState } });
+      }
       byItem[item] = existing;
       continue;
     }
 
     const owner = ownerOf(items, byUsername, item);
-    const created = await listingService.create(owner.id, { collectionItemId, quantity, description });
+    const created = await listingService.create(owner.id, { collectionItemId, quantity, description, ...(auctionHours ? { auctionHours } : {}), ...(city && state ? { city, state } : {}) });
     await prisma.listing.update({ where: { id: created.id }, data: { createdAt: daysAgo(age) } });
 
     if (status) {

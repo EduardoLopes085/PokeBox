@@ -22,7 +22,7 @@ O schema descreve relações, nulabilidade, enums e chaves. As migrations també
 
 ## Descoberta regional
 
-`User.regionalDiscoveryEnabled` controla se anúncios da conta podem aparecer nas buscas do marketplace por UF/cidade. A migration usa `false` para preservar privacidade das contas existentes. A busca não inclui cidade, CEP ou endereço nos resultados; limpar cidade/UF no perfil desativa a descoberta. A comparação de cidade usa `unaccent` e ignora caixa. [Migration](../backend/prisma/migrations/20261220120000_regional_discovery/migration.sql) · [Consulta](../backend/src/repositories/PrismaListingRepository.ts)
+`User.regionalDiscoveryEnabled` controla se uma conta aparece na busca regional e se cidade/UF do anuncio podem ser retornadas. `Listing.city/state` registra a cidade do encontro; a migration preenche anuncios antigos com os dados do perfil. Ao criar, cidade/UF do perfil sao o padrao e uma dupla opcional substitui esse local. Respostas publicas nunca incluem CEP ou endereco. A busca ignora caixa e acentos. Contas existentes continuam sem descoberta regional ate ativarem a opcao. [Migrations](../backend/prisma/migrations/20261220120000_regional_discovery/migration.sql) | [Listing location migration](../backend/prisma/migrations/20261220130000_listing_location/migration.sql) | [Consulta](../backend/src/repositories/PrismaListingRepository.ts)
 
 ## Três caminhos de leitura da carta
 
