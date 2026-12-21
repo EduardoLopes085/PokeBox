@@ -11,7 +11,8 @@
   z-index: var(--z-nav);
   margin: 0 calc(var(--esp-24) * -1) var(--esp-24);
   padding: var(--esp-12) var(--esp-24) var(--esp-16);
-  background: var(--superficie) var(--textura-feltro);
+  background: var(--fundo);
+  background-image: var(--textura-feltro);
   border-bottom: var(--borda-painel);
   box-shadow: var(--sombra-sm);
 }
