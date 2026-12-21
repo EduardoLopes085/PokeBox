@@ -11,8 +11,8 @@
   z-index: var(--z-nav);
   margin: 0 calc(var(--esp-24) * -1) var(--esp-24);
   padding: var(--esp-12) var(--esp-24) var(--esp-16);
-  background: var(--fundo);
-  border-bottom: 1px solid var(--borda);
+  background: var(--superficie) var(--textura-feltro);
+  border-bottom: var(--borda-painel);
   box-shadow: var(--sombra-sm);
 }
 .cabecalho { margin-bottom: var(--esp-12); }
