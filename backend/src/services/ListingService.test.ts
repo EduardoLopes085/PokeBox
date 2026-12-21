@@ -226,7 +226,7 @@ describe('create (RN-05)', () => {
 
   it('item que não existe dá 404', async () => {
     const { service, collection } = setup();
-    collection.lockById.mockResolvedValueOnce(null);
+    collection.lockForListing.mockResolvedValueOnce(null);
 
     await expect(service.create(OWNER_ID, input)).rejects.toMatchObject({ statusCode: 404 });
   });
