@@ -10,7 +10,7 @@ export const listingInclude = {
   collectionItem: {
     include: {
       card: true,
-      user: { select: { username: true, name: true, accountStatus: true, deletedAt: true, regionalDiscoveryEnabled: true } },
+      user: { select: { username: true, name: true, accountStatus: true, deletedAt: true, city: true, state: true, regionalDiscoveryEnabled: true } },
     },
   },
 } satisfies Prisma.ListingInclude;

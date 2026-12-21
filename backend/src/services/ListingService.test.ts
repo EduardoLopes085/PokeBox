@@ -48,7 +48,7 @@ const listing = {
     isPublic: true,
     createdAt: new Date(),
     updatedAt: new Date(),
-    user: { username: 'ash', name: 'Ash', accountStatus: 'ACTIVE', deletedAt: null, regionalDiscoveryEnabled: true },
+    user: { username: 'ash', name: 'Ash', city: 'Fortaleza', state: 'CE', accountStatus: 'ACTIVE', deletedAt: null, regionalDiscoveryEnabled: true },
     card: { id: 'base1-4', name: 'Charizard', marketPrice: null } as Card,
   },
 } satisfies ListingWithItem;

@@ -173,7 +173,7 @@ const listing = {
     firstEdition: true,
     isPublic: false,
     card: { id: 'base1-4', name: 'Charizard', marketPrice: '312.5' },
-    user: { username: 'ash', name: 'Ash Ketchum', accountStatus: 'ACTIVE' as AccountStatus, deletedAt: null as Date | null, regionalDiscoveryEnabled: false, email: 'ash@pokebox.dev' },
+    user: { username: 'ash', name: 'Ash Ketchum', accountStatus: 'ACTIVE' as AccountStatus, deletedAt: null as Date | null, city: 'Fortaleza', state: 'CE', regionalDiscoveryEnabled: false, email: 'ash@pokebox.dev' },
   },
 };
 
@@ -225,6 +225,11 @@ describe('toListingResponse', () => {
   it('expõe só cidade/UF quando o usuário ativou a descoberta regional', () => {
     expect(toListingResponse({ ...listing, collectionItem: { ...listing.collectionItem, user: { ...listing.collectionItem.user, regionalDiscoveryEnabled: true } } })).toMatchObject({ location: { city: 'Fortaleza', state: 'CE' } });
     expect(toListingResponse(listing)).not.toHaveProperty('location');
+  });
+
+  it('usa a cidade do perfil em anúncio legado sem localidade própria', () => {
+    const legacy = { ...listing, city: null, state: null, collectionItem: { ...listing.collectionItem, user: { ...listing.collectionItem.user, regionalDiscoveryEnabled: true } } };
+    expect(toListingResponse(legacy)).toMatchObject({ location: { city: 'Fortaleza', state: 'CE' } });
   });
 
   it.each(['userId', 'reservedQuantity', 'isPublic', 'email', 'collectionItemId', 'accountStatus'])(
