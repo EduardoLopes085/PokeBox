@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://poke-box-gt.vercel.app/sitemap.xml

@@ -1,9 +1,9 @@
 import styles from "./CtaColecao.module.css";
 import { Link } from "react-router-dom";
 import { useSession } from "../../auth/useSession";
-import blastoise from "../../assets/cards/blastoise.webp"
-import charizard from "../../assets/cards/charizard.webp"
-import venusaur from "../../assets/cards/venasaur.webp"
+import blastoise from "../../assets/cards/blastoise-cta.webp";
+import charizard from "../../assets/cards/charizard-cta.webp";
+import venusaur from "../../assets/cards/venasaur-cta.webp";
 
 const cartas = [
   {
@@ -203,6 +203,8 @@ export default function CtaColecao() {
                       className={styles.imagem}
                       src={carta.src}
                       alt=""
+                      width={268}
+                      height={374}
                       loading="lazy"
                       decoding="async"
                       draggable={false}

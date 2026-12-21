@@ -184,7 +184,7 @@
 
   .swiper :global(.swiper-wrapper) { transition-timing-function: var(--curva-entrar); }
 
-  .banner:not([inert]) .bannerImage {
+  .banner:not([inert]) .bannerImage:not([data-lcp-image]) {
     animation: revealArtwork var(--tempo-carta) var(--curva-entrar);
   }
 

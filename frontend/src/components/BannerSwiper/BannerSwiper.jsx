@@ -6,15 +6,14 @@ import { Link } from "react-router-dom";
 import "swiper/css";
 
 import styles from "./BannerSwiper.module.css";
-
-import colecionismoDesktop from "../../assets/banners/pokebox-colecionismo-desktop.webp";
-import colecionismoMobile from "../../assets/banners/pokebox-colecionismo-mobile.webp";
-
-import expansoesDesktop from "../../assets/banners/pokebox-expansoes-desktop.webp";
-import expansoesMobile from "../../assets/banners/pokebox-expansoes-mobile.webp";
-
-import batalhaDesktop from "../../assets/banners/pokebox-batalha-desktop.webp";
-import batalhaMobile from "../../assets/banners/pokebox-batalha-mobile.webp";
+import batalhaDesktop from "../../assets/banners/batalha-desktop.webp";
+import batalhaMobile414 from "../../assets/banners/batalha-mobile-414.webp";
+import batalhaMobile720 from "../../assets/banners/batalha-mobile-720.webp";
+import batalhaMobile828 from "../../assets/banners/batalha-mobile-828.webp";
+import expansoesDesktop from "../../assets/banners/expansoes-desktop.webp";
+import expansoesMobile414 from "../../assets/banners/expansoes-mobile-414.webp";
+import expansoesMobile720 from "../../assets/banners/expansoes-mobile-720.webp";
+import expansoesMobile828 from "../../assets/banners/expansoes-mobile-828.webp";
 
 import useSlideshow from "../../hooks/useSlideshow";
 
@@ -25,8 +24,8 @@ const banners = [
     descricao: "Troque suas cartas repetidas com outros colecionadores de Pokémon TCG.",
     textoBotao: "Explorar cartas",
     link: "/catalogo",
-    imagemDesktop: colecionismoDesktop,
-    imagemMobile: colecionismoMobile,
+    imagemDesktop: "/images/colecionismo-desktop.07e778d6.webp",
+    imagemMobile: "/images/colecionismo-mobile-414.cae4a660.webp 414w, /images/colecionismo-mobile-720.c4eca08e.webp 720w, /images/colecionismo-mobile-828.eefd34cc.webp 828w",
     alt: "Banner promocional de cartas raras de Pokémon TCG",
   },
   {
@@ -37,7 +36,7 @@ const banners = [
     textoBotao: "Ver marketplace",
     link: "/marketplace",
     imagemDesktop: batalhaDesktop,
-    imagemMobile: batalhaMobile,
+    imagemMobile: `${batalhaMobile414} 414w, ${batalhaMobile720} 720w, ${batalhaMobile828} 828w`,
     alt: "Banner promocional de troca de cartas repetidas",
   },
   {
@@ -47,7 +46,7 @@ const banners = [
     textoBotao: "Explorar o catálogo",
     link: "/catalogo",
     imagemDesktop: expansoesDesktop,
-    imagemMobile: expansoesMobile,
+    imagemMobile: `${expansoesMobile414} 414w, ${expansoesMobile720} 720w, ${expansoesMobile828} 828w`,
     alt: "Banner do catálogo de cartas de Pokémon TCG",
   },
 ];
@@ -77,12 +76,18 @@ export default function BannerSwiper() {
                 <source
                   media="(max-width: 768px)"
                   srcSet={banner.imagemMobile}
+                  sizes="100vw"
+                  width={720}
+                  height={866}
                 />
 
                 <img
                   className={styles.bannerImage}
                   src={banner.imagemDesktop}
+                  width={1920}
+                  height={600}
                   alt={banner.alt}
+                  data-lcp-image={banner.id === 1 ? "true" : undefined}
                   fetchPriority={banner.id === 1 ? "high" : "auto"}
                   loading={banner.id === 1 ? "eager" : "lazy"}
                 />

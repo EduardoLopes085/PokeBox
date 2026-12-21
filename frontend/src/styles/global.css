@@ -8,7 +8,8 @@
    ⚠ Conferir contraste AA das cores de tipo e do acento antes de travar.
    ========================================================================== */
 
-/* Fontes: se usar Vite, prefira <link> no index.html; se Next, use next/font */
+/* Fontes locais evitam a requisição bloqueante ao CSS do Google Fonts. */
+@import "./fonts.css";
 
 
 :root {

@@ -12,21 +12,21 @@ const destaques = [
     titulo: "Novas adições",
     texto: "Os lançamentos mais recentes do catálogo.",
     to: "/catalogo?sort=recent&order=desc",
-    src: "https://assets.tcgdex.net/en/base/base1/10/high.webp",
+    src: "https://assets.tcgdex.net/en/base/base1/10/low.webp",
   },
   {
     id: 2,
     titulo: "Trocas em alta",
     texto: "As cartas mais trocadas pela comunidade.",
     to: "/catalogo?sort=traded&order=desc",
-    src: "https://assets.tcgdex.net/en/base/base1/6/high.webp",
+    src: "https://assets.tcgdex.net/en/base/base1/6/low.webp",
   },
   {
     id: 3,
     titulo: "Mais desejadas",
     texto: "Cartas que aparecem em mais wishlists.",
     to: "/catalogo?sort=wanted&order=desc",
-    src: "https://assets.tcgdex.net/en/base/base1/16/high.webp",
+    src: "https://assets.tcgdex.net/en/base/base1/16/low.webp",
   },
 ];
 
@@ -48,6 +48,8 @@ export default function DestaquesHome() {
                     className={styles.imagem}
                     src={destaque.src}
                     alt=""
+                    width={245}
+                    height={342}
                     loading="lazy"
                     decoding="async"
                     draggable={false}
