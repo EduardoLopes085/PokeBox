@@ -5,7 +5,9 @@ import { listListings } from "../api/listings";
 import { useSession } from "../auth/useSession";
 import Atualizando from "../components/Atualizando/Atualizando";
 import Aviso from "../components/Aviso/Aviso";
+import CabecalhoVitrine from "../components/CabecalhoVitrine/CabecalhoVitrine";
 import CartaAnuncio from "../components/CartaAnuncio/CartaAnuncio";
+import ControlesMarketplace from "../components/ControlesMarketplace/ControlesMarketplace";
 import FiltrosMarketplace from "../components/FiltrosMarketplace/FiltrosMarketplace";
 import GradeCartas, { ItemGrade } from "../components/GradeCartas/GradeCartas";
 import Paginacao from "../components/Paginacao/Paginacao";
@@ -132,64 +134,22 @@ function VitrineMarketplace({ sessao }) {
 
   return (
     <div className={s.pagina}>
-      <div className={s.fixos}>
-        <header className={s.cabecalho}>
-          <h1>Marketplace</h1>
-          <p>Encontre cartas e proponha trocas com colecionadores.</p>
-        </header>
-        <div className={s.barra}>
-          <label className={`${s.campo} ${s.campoOrdenacao}`}>
-            Ordenar por
-            <select value={sort} onChange={(e) => atualizar({ sort: e.target.value })}>
-              <option value="">{ORDENACOES.recent}</option>
-              <option value="oldest">{ORDENACOES.oldest}</option>
-              <option value="name">{ORDENACOES.name}</option>
-            </select>
-          </label>
-          <div className={s.localidade}>
-            <label className={`${s.campo} ${s.campoEstado}`}>
-              Estado (UF)
-              <select
-                value={filtros.state}
-                onChange={(evento) => atualizar({ state: evento.target.value, city: "" })}
-              >
-                <option value="">Todas as UFs</option>
-                {UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
-              </select>
-            </label>
-            <label className={`${s.campo} ${s.campoCidade}`}>
-              Cidade
-              <input
-                type="search"
-                value={filtros.city}
-                placeholder={filtros.state ? "Todas as cidades" : "Selecione uma UF"}
-                maxLength={100}
-                disabled={!filtros.state}
-                onChange={(evento) => atualizar({ city: evento.target.value })}
-              />
-            </label>
-            {sessao?.user?.city && sessao?.user?.state && (
-              <button
-                type="button"
-                className={s.usarMinhaCidade}
-                onClick={() => atualizar({ city: sessao.user.city, state: sessao.user.state })}
-              >
-                Minha cidade
-              </button>
-            )}
-          </div>
-          <FiltrosMarketplace
-            variante="barra"
-            filtros={painel}
+      <CabecalhoVitrine
+        titulo="Marketplace"
+        descricao="Encontre cartas e proponha trocas com colecionadores."
+        nota="A busca inclui somente anúncios de pessoas que ativaram a descoberta regional."
+        controles={
+          <ControlesMarketplace
+            sort={sort}
+            filtros={filtros}
+            sessao={sessao}
+            painel={painel}
             raridades={raridades}
-            logado={Boolean(sessao)}
-            onAlterar={(campo, valor) => atualizar({ [campo]: valor })}
-            onLimpar={limparFiltros}
-            onAplicar={atualizar}
+            atualizar={atualizar}
+            limparFiltros={limparFiltros}
           />
-        </div>
-        <p className={s.ajudaLocalidade}>A busca inclui somente anúncios de pessoas que ativaram a descoberta regional.</p>
-      </div>
+        }
+      />
       <div className={s.layout}>
         <FiltrosMarketplace
           variante="painel"

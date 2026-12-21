@@ -26,6 +26,8 @@
 .campo input,
 .campo select { width: 100%; min-width: 0; min-height: var(--altura-controle); padding: var(--esp-12); color: var(--texto); background: var(--superficie-funda); border: 1px solid var(--borda); border-radius: var(--raio-botao); font: inherit; }
 .campoOrdenacao { width: 200px; flex-shrink: 0; }
+.campoIdioma,
+.campoCatalogoOrdenacao { width: 220px; flex-shrink: 0; }
 .localidade { display: flex; align-items: flex-end; gap: var(--esp-12); margin-left: auto; }
 .campoEstado { width: 144px; }
 .campoCidade { width: 220px; }
@@ -119,6 +121,10 @@
   .abrirFiltros { display: none; align-items: center; gap: var(--esp-12); min-height: var(--alvo-min); padding: var(--esp-8) var(--esp-16); border: 1px solid var(--borda); border-radius: var(--raio-botao); background: var(--superficie); color: var(--texto); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
   .abrirFiltros > svg { color: var(--acento); }
   .barra { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: end; gap: var(--esp-8) var(--esp-16); }
+  .catalogControls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalogControls .campoIdioma,
+  .catalogControls .campoCatalogoOrdenacao { width: auto; }
+  .catalogControls .filtrosBarra { grid-column: 1 / -1; grid-row: 2; }
   .localidade { display: grid; grid-template-columns: minmax(110px, 0.65fr) minmax(150px, 1fr); gap: var(--esp-8) var(--esp-12); margin-left: 0; }
   .campoEstado,
   .campoCidade { width: auto; }
@@ -144,8 +150,8 @@
   .busca { flex-wrap: wrap; }
   .busca > .campo:first-child { flex-basis: 100%; }
   .busca > .campo:nth-child(2) { flex: 1; }
-  .catalogControls { display: grid; grid-template-columns: 2fr 3fr; gap: var(--esp-8); margin-bottom: var(--esp-16); padding-bottom: var(--esp-16); }
-  .catalogControls select { padding-inline: var(--esp-4); }
+  .catalogControls .campoIdioma { grid-column: 1; grid-row: 1; }
+  .catalogControls .campoCatalogoOrdenacao { grid-column: 2; grid-row: 1; }
 }
 
 .chips .limparChips { border-style: dashed; color: var(--acento); }

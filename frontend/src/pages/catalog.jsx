@@ -9,8 +9,10 @@ import AcoesRapidas from "../components/AcoesRapidas/AcoesRapidas";
 import AdicionarNaColecao from "../components/AdicionarNaColecao/AdicionarNaColecao";
 import Atualizando from "../components/Atualizando/Atualizando";
 import Aviso from "../components/Aviso/Aviso";
+import CabecalhoVitrine from "../components/CabecalhoVitrine/CabecalhoVitrine";
 import ModalColecao from "../components/ModalColecao/ModalColecao";
 import EditarVersoesColecao from "../components/EditarVersoesColecao/EditarVersoesColecao";
+import ControlesCatalogo from "../components/ControlesCatalogo/ControlesCatalogo";
 import FiltrosCatalogo from "../components/FiltrosCatalogo/FiltrosCatalogo";
 import GradeCartas from "../components/GradeCartas/GradeCartas";
 import Paginacao from "../components/Paginacao/Paginacao";
@@ -20,7 +22,7 @@ import { useCarregar } from "../hooks/useCarregar";
 import { useMinhasCartas } from "../hooks/useMinhasCartas";
 import { useToast } from "../hooks/useToast";
 import s from "../styles/vitrine.module.css";
-import { IDIOMAS, IDIOMA_PADRAO, linkBuscaNaReserva } from "../utils/idioma";
+import { IDIOMA_PADRAO, linkBuscaNaReserva } from "../utils/idioma";
 import { CATEGORIAS, TIPOS } from "../utils/rotulos";
 
 const CAMPOS_FILTRO = ["category", "type", "rarity", "set"];
@@ -215,34 +217,24 @@ export default function CatalogPage() {
 
   return (
     <div className={s.pagina}>
-      <header className={s.cabecalho}>
-        <h1>Catálogo de cartas</h1>
-      </header>
-      <div className={`${s.barra} ${s.catalogControls}`}>
-        <label className={s.campo}>
-          Idioma
-          <select value={lang} onChange={(e) => trocarIdioma(e.target.value)}>
-            {Object.entries(IDIOMAS).map(([codigo, nome]) => (
-              <option key={codigo} value={codigo}>
-                {nome}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={s.campo}>
-          Ordenar por
-          <select value={ordenacao} onChange={(e) => ordenar(e.target.value)}>
-            <option value="relevance">Relevância</option>
-            <option value="name-asc">Nome: A–Z</option>
-            <option value="name-desc">Nome: Z–A</option>
-            <option value="recent">Mais recentes</option>
-            <option value="traded">Mais trocadas</option>
-            <option value="wanted">Mais desejadas</option>
-          </select>
-        </label>
-      </div>
+      <CabecalhoVitrine
+        titulo="Catálogo de cartas"
+        controles={
+          <ControlesCatalogo
+            lang={lang}
+            ordenacao={ordenacao}
+            opcoes={opcoes}
+            filtros={filtros}
+            trocarIdioma={trocarIdioma}
+            ordenar={ordenar}
+            atualizar={atualizar}
+            limparFiltros={limparFiltros}
+          />
+        }
+      />
       <div className={s.layout}>
         <FiltrosCatalogo
+          variante="painel"
           opcoes={opcoes}
           filtros={filtros}
           onAlterar={(campo, valor) => atualizar({ [campo]: valor })}
